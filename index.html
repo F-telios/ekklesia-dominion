@@ -121,6 +121,14 @@ tr.click{cursor:pointer}tr.click:hover{background:#fcf7ea}
 }
 @media (max-width:400px){.tiles{grid-template-columns:1fr 1fr}.tiles .tile:last-child{grid-column:span 2}}
 .pinbox{max-width:620px}
+.follow{display:flex;gap:10px;margin:6px 0 14px}.follow a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.follow .tt{background:#111}.follow .fb{background:#1877f2}
+.vcard .thumb.tt{background:linear-gradient(135deg,#111 0,#25f4ee 140%)}.vcard .thumb.fb{background:linear-gradient(135deg,#1877f2,#0b3d91)}
+.vcard .thumb .tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+.mbox iframe.tall{aspect-ratio:9/16;max-height:78vh;width:auto;margin:0 auto;display:block}
+.bar{height:10px;background:#f1ead9;border-radius:99px;overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .3s}
+.rec{cursor:pointer}.rec .when{font-size:20px}.rec .del{margin-left:auto;color:var(--bad);border:0;background:none;font-size:13px}
+.mbox iframe.audio{aspect-ratio:auto;height:110px;background:#fff}
 .qrpix{width:260px;height:260px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}</style>
 </head>
 <body>
@@ -143,6 +151,7 @@ tr.click{cursor:pointer}tr.click:hover{background:#fcf7ea}
       <div class="card" id="nowCard" hidden></div>
       <h2 class="h">This week</h2>
       <div class="list" id="weekList"></div>
+      <div id="followHome"></div>
       <h2 class="h">Latest messages</h2>
       <div class="media-grid" id="homeMedia"></div>
       <p class="mute center" id="homeEmpty" hidden>Sermons will appear here soon.</p>
@@ -188,9 +197,13 @@ tr.click{cursor:pointer}tr.click:hover{background:#fcf7ea}
     <!-- Sermons -->
     <section id="mMedia" class="page" hidden>
       <h2 class="h">Sermons &amp; messages</h2>
+      <div id="followMedia"></div>
       <div class="chips" id="mediaChips"></div>
       <div class="media-grid" id="mediaList"></div>
       <p class="mute center" id="mediaEmpty" hidden>No videos yet.</p>
+      <h2 class="h">🎙️ Voice recordings</h2>
+      <div class="list" id="recList"></div>
+      <p class="mute center" id="recEmpty" hidden>No recordings yet.</p>
     </section>
 
     <!-- Soul winning -->
@@ -329,10 +342,10 @@ tr.click{cursor:pointer}tr.click:hover{background:#fcf7ea}
       <section id="aMedia" class="apage" hidden>
         <div class="ahead"><h1>Sermons &amp; media</h1></div>
         <div class="card">
-          <h3>Add a video</h3>
-          <p class="mute">Upload the video to the church YouTube channel, then paste its link here. It appears in the members' app at once.</p>
+          <h3>Add a video (YouTube, TikTok or Facebook)</h3>
+          <p class="mute">Post the video on the church's YouTube, TikTok or Facebook page, open it, tap <b>Share → Copy link</b>, and paste the link here. It plays inside the members' app at once.</p>
           <div class="form2">
-            <label>YouTube link<input id="vUrl" placeholder="https://youtu.be/…"></label>
+            <label>Video link (YouTube, TikTok or Facebook)<input id="vUrl" placeholder="Paste the link of the video"></label>
             <label>Title<input id="vTitle" placeholder="e.g. Serving God"></label>
             <label>Preacher<input id="vBy" list="preachers" placeholder="e.g. Apostle Frederick Narlobie"></label>
             <label>Category<select id="vCat"><option>Preaching</option><option>Head Pastor's Message</option><option>Worship</option><option>Testimony</option><option>Other</option></select></label>
@@ -342,7 +355,24 @@ tr.click{cursor:pointer}tr.click:hover{background:#fcf7ea}
           <button class="btn gold" id="vSave">Add video</button>
           <p class="err" id="vErr"></p>
         </div>
+        <div class="card">
+          <h3>Upload a voice recording</h3>
+          <p class="mute">Choose an audio file from this phone or computer (MP3, M4A, WAV, up to 50 MB). It is saved in your Google Drive and members can listen in the app.</p>
+          <div class="form2">
+            <label>Audio file<input type="file" id="aFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.amr"></label>
+            <label>Title<input id="aTitle" placeholder="e.g. Sunday sermon: Serving God"></label>
+            <label>Speaker<input id="aBy" list="preachers" placeholder="e.g. Apostle Frederick Narlobie"></label>
+            <label>Category<select id="aCat"><option>Sermon</option><option>Head Pastor's Message</option><option>Prayer</option><option>Worship</option><option>Bible Study</option><option>Announcement</option><option>Other</option></select></label>
+            <label>Date<input type="date" id="aDate"></label>
+          </div>
+          <div class="bar" id="aBar" hidden><i id="aBarFill"></i></div>
+          <button class="btn gold" id="aSave">Upload recording</button>
+          <p class="err" id="aErr"></p>
+        </div>
+        <h2 class="h">Videos</h2>
         <div class="media-grid" id="vList"></div>
+        <h2 class="h">Voice recordings</h2>
+        <div class="list" id="aList"></div>
       </section>
 
       <!-- Reports -->
@@ -359,6 +389,14 @@ tr.click{cursor:pointer}tr.click:hover{background:#fcf7ea}
             <img id="qrImg" class="qrpix" alt="Attendance QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAApAQAAAACAGz1bAAABC0lEQVR42m3PsStEcQAH8O/ve7+4LnVvcNMr7wZ5dAOKGAyS7QyUssk/cKUsZ/LYLkVYDFI2l5KB7oVkMEjJLSJcPYNBvYsfcfd6vfsZbDJ95o/QALBIAAD+oNoGcnGgdi9uaw6j+dPLNCS4kQIITM8AjC0Fsx4YDO9bBqDVTVI7/MqcHKUhwmpLPvNKbamcC0rPG3HBaK+9NAiKtYq5C4bunN8JRtZQjwHZlD287gcbB2bCgFA7b5+PvZTrrR3nQH3V+Oh2ZDj5ZF4VxffY81RKUZSK5jjYMM6ym5AJ3668d1HZ9nYdbD6eYBmMFgqFOAh9cQcQ0dZLHoytPFQdMOgbXS5DJv1/7r/8AKTyWrWbHq2TAAAAAElFTkSuQmCC"><p class="mute">Scan to mark attendance<br>f-telios.github.io/ekklesia-dominion</p>
             <p><button class="btn sm gold" id="qrDl">Download QR code</button></p>
           </div>
+        </div>
+        <div class="card pinbox">
+          <h3>Church social media</h3>
+          <p class="mute">These show as “Follow us” buttons in the members' app. Copy each page's link from TikTok or Facebook.</p>
+          <label>TikTok page link<input id="sTik" placeholder="https://www.tiktok.com/@yourchurch"></label>
+          <label>Facebook page link<input id="sFb" placeholder="https://www.facebook.com/yourchurch"></label>
+          <button class="btn gold" id="sSoc">Save links</button>
+          <p class="err" id="sSocErr"></p>
         </div>
         <div class="card pinbox">
           <h3>Change admin PIN</h3>
@@ -415,19 +453,35 @@ const netMsg = e => e.server ? e.message : 'No internet connection. Please conne
 const qk = new URLSearchParams(location.search).get('k');
 if (qk) { store.set('key', qk); history.replaceState(null, '', location.pathname + location.hash); }
 
-/* ---------- YouTube helpers ---------- */
+/* ---------- video helpers (YouTube, TikTok, Facebook) ---------- */
 function ytId(url) { const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : ''; }
+function videoInfo(url) {
+  url = String(url || '').trim();
+  const y = ytId(url);
+  if (y) return { kind: 'YouTube', embed: `https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0`, thumb: `https://i.ytimg.com/vi/${y}/hqdefault.jpg` };
+  if (/tiktok\.com/i.test(url)) { const t = url.match(/\/video\/(\d+)/); return { kind: 'TikTok', embed: t ? `https://www.tiktok.com/embed/v2/${t[1]}` : '', tall: true }; }
+  if (/facebook\.com|fb\.watch/i.test(url)) return { kind: 'Facebook', embed: /fb\.watch/i.test(url) ? '' : `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true`, tall: /\/reel/i.test(url) };
+  return null;
+}
 function videoCard(m, admin) {
-  const id = ytId(m.url);
-  return `<div class="vcard" data-v="${esc(id)}" data-t="${esc(m.title)}" role="button" tabindex="0">
-    <div class="thumb" style="background-image:url(https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg)"></div>
+  const v = videoInfo(m.url) || { kind: 'Video', embed: '' };
+  const cls = v.kind === 'TikTok' ? 'tt' : v.kind === 'Facebook' ? 'fb' : '';
+  return `<div class="vcard" data-e="${esc(v.embed)}" data-u="${esc(m.url)}" data-tall="${v.tall ? 1 : ''}" data-t="${esc(m.title)}" role="button" tabindex="0">
+    <div class="thumb ${cls}" ${v.thumb ? `style="background-image:url(${esc(v.thumb)})"` : ''}><span class="tag">${esc(v.kind)}</span></div>
     <div class="meta">${admin ? `<button class="del" data-del="${esc(m.id)}">Remove</button>` : ''}<b>${esc(m.title)}</b>
     <small>${esc(m.preacher || '')}${m.preacher ? ' · ' : ''}${esc(m.category || '')} · ${esc(prettyDate(m.date))}</small></div></div>`;
 }
 document.addEventListener('click', e => {
   const v = e.target.closest('.vcard'); if (!v || e.target.closest('.del')) return;
-  openModal(`<h3>${esc(v.dataset.t)}</h3><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.dataset.v)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`);
+  if (!v.dataset.e) return window.open(v.dataset.u, '_blank', 'noopener');
+  openModal(`<h3>${esc(v.dataset.t)}</h3><iframe class="${v.dataset.tall ? 'tall' : ''}" src="${esc(v.dataset.e)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <p class="center"><a class="link" href="${esc(v.dataset.u)}" target="_blank" rel="noopener">Open in the app instead</a></p>`);
 });
+function renderFollow(social) {
+  const s = social || {};
+  const html = (s.tiktok || s.facebook) ? `<div class="follow">${s.tiktok ? `<a class="tt" href="${esc(s.tiktok)}" target="_blank" rel="noopener">♪ Follow us on TikTok</a>` : ''}${s.facebook ? `<a class="fb" href="${esc(s.facebook)}" target="_blank" rel="noopener">f Follow us on Facebook</a>` : ''}</div>` : '';
+  ['followHome', 'followMedia'].forEach(i => $(i).innerHTML = html);
+}
 function openModal(html) { $('mBody').innerHTML = html; $('modal').hidden = false; }
 function closeModal() { $('modal').hidden = true; $('mBody').innerHTML = ''; }
 $('mClose').onclick = closeModal; $('modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
@@ -441,7 +495,7 @@ function mShow(p) {
   mPages.forEach(x => $(x).hidden = x !== p);
   document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   if (p === 'mAttend') renderAttend();
-  if (p === 'mMedia') loadMedia();
+  if (p === 'mMedia') { loadMedia(); loadRecordings(); }
   scrollTo(0, 0);
 }
 document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => mShow(b.dataset.p));
@@ -467,6 +521,7 @@ function renderHome() {
   const media = info.media || [];
   $('homeMedia').innerHTML = media.slice(0, 4).map(m => videoCard(m)).join('');
   $('homeEmpty').hidden = media.length > 0;
+  renderFollow(info.social);
 }
 async function loadInfo() {
   try { info = await api('info'); store.set('info', info); } catch (e) {}
@@ -593,6 +648,25 @@ async function loadMedia() {
   $('mediaEmpty').hidden = list.length > 0;
 }
 $('mediaChips').onclick = e => { const b = e.target.closest('button'); if (b) { mediaCat = b.dataset.c; loadMedia(); } };
+
+
+/* ---------- voice recordings ---------- */
+function recItem(r, admin) {
+  return `<div class="item rec" data-f="${esc(r.file)}" data-t="${esc(r.title)}"><div class="when">▶</div>
+    <div><b>${esc(r.title)}</b><br><span class="mute">${esc(r.speaker || '')}${r.speaker ? ' · ' : ''}${esc(r.category || '')} · ${esc(prettyDate(r.date))}</span></div>
+    ${admin ? `<button class="del" data-rdel="${esc(r.id)}">Remove</button>` : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const r = e.target.closest('.rec'); if (!r || e.target.closest('.del')) return;
+  openModal(`<h3>🎙️ ${esc(r.dataset.t)}</h3><iframe class="audio" src="https://drive.google.com/file/d/${esc(r.dataset.f)}/preview" allow="autoplay"></iframe>
+    <p class="center"><a class="link" href="https://drive.google.com/file/d/${esc(r.dataset.f)}/view" target="_blank" rel="noopener">Open or download</a></p>`);
+});
+let recAll = null;
+async function loadRecordings() {
+  if (!recAll) { recAll = (info && info.recordings) || []; try { recAll = await api('recordings'); } catch (e) {} }
+  $('recList').innerHTML = recAll.map(r => recItem(r)).join('');
+  $('recEmpty').hidden = recAll.length > 0;
+}
 
 /* ---------- souls ---------- */
 let sOut = 'Church';
@@ -794,15 +868,49 @@ async function loadAdminMedia() {
   loading('vList');
   try { const list = await api('media'); mediaAll = list; $('vList').innerHTML = list.map(m => videoCard(m, true)).join('') || '<p class="empty">No videos yet.</p>'; }
   catch (e) { failed('vList', e); }
+  loadAdminRecordings();
 }
 $('vSave').onclick = async () => {
   $('vErr').textContent = '';
-  if (!ytId($('vUrl').value)) return $('vErr').textContent = 'Paste a full YouTube link, e.g. https://youtu.be/abc123XYZ00';
+  if (!videoInfo($('vUrl').value)) return $('vErr').textContent = 'Paste a full YouTube, TikTok or Facebook video link (it starts with https://).';
   $('vSave').disabled = true;
   try {
     await aapi('mediaSave', { m: { url: $('vUrl').value, title: $('vTitle').value, preacher: $('vBy').value, category: $('vCat').value, date: $('vDate').value, description: $('vDesc').value } });
     ['vUrl', 'vTitle', 'vDesc'].forEach(i => $(i).value = ''); toast('Video added'); loadAdminMedia();
   } catch (e) { $('vErr').textContent = netMsg(e); } finally { $('vSave').disabled = false; }
+};
+$('aDate').value = ymd();
+async function loadAdminRecordings() {
+  try { const list = await api('recordings'); recAll = list; $('aList').innerHTML = list.map(r => recItem(r, true)).join('') || '<p class="empty">No recordings yet.</p>'; }
+  catch (e) { $('aList').innerHTML = `<p class="err">${esc(netMsg(e))}</p>`; }
+}
+$('aList').onclick = async e => {
+  const b = e.target.closest('[data-rdel]'); if (!b) return;
+  if (!confirm('Remove this recording? The audio file is moved to the Google Drive bin.')) return;
+  try { await aapi('recordingDel', { id: b.dataset.rdel }); toast('Removed'); loadAdminRecordings(); } catch (err) { toast(netMsg(err)); }
+};
+$('aSave').onclick = async () => {
+  const f = $('aFile').files[0]; $('aErr').textContent = '';
+  if (!f) return $('aErr').textContent = 'Choose an audio file first.';
+  if (f.size > 50 * 1048576) return $('aErr').textContent = 'This file is over 50 MB. Please shorten it or save it as MP3/M4A at a lower quality.';
+  if (!$('aTitle').value.trim()) return $('aErr').textContent = 'Give the recording a title.';
+  const CH = 4 * 1048576, n = Math.ceil(f.size / CH), up = 'U' + uid();
+  $('aSave').disabled = true; $('aBar').hidden = false; $('aBarFill').style.width = '2%';
+  try {
+    for (let i = 0; i < n; i++) {
+      $('aSave').textContent = `Uploading… ${Math.round(i / n * 100)}%`;
+      const buf = new Uint8Array(await f.slice(i * CH, (i + 1) * CH).arrayBuffer());
+      let bin = ''; for (let j = 0; j < buf.length; j += 32768) bin += String.fromCharCode.apply(null, buf.subarray(j, j + 32768));
+      let tries = 0;
+      while (true) { try { await aapi('audioChunk', { c: { upload: up, index: i, data: btoa(bin) } }); break; } catch (e) { if (e.server || ++tries > 2) throw e; } }
+      $('aBarFill').style.width = Math.round((i + 1) / n * 90) + '%';
+    }
+    $('aSave').textContent = 'Saving…';
+    await aapi('audioFinish', { a: { upload: up, count: n, name: f.name, mime: f.type, title: $('aTitle').value, speaker: $('aBy').value, category: $('aCat').value, date: $('aDate').value } });
+    $('aBarFill').style.width = '100%'; toast('Recording uploaded');
+    $('aFile').value = ''; $('aTitle').value = ''; loadAdminRecordings();
+  } catch (e) { $('aErr').textContent = netMsg(e) + ' Please try again.'; }
+  finally { $('aSave').disabled = false; $('aSave').textContent = 'Upload recording'; setTimeout(() => $('aBar').hidden = true, 1500); }
 };
 $('vList').onclick = async e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
@@ -811,9 +919,17 @@ $('vList').onclick = async e => {
 };
 
 /* ---------- reports ---------- */
-const EXPORTS = { People: 'Members', Attendance: 'Attendance', Offerings: 'Offerings', Souls: 'Souls reached', Media: 'Sermons', Attempts: 'Refused check-ins', Events: 'Services timetable' };
+const EXPORTS = { People: 'Members', Attendance: 'Attendance', Offerings: 'Offerings', Souls: 'Souls reached', Media: 'Sermons', Recordings: 'Voice recordings', Attempts: 'Refused check-ins', Events: 'Services timetable' };
 $('expBtns').innerHTML = Object.entries(EXPORTS).map(([k, v]) => `<button data-x="${k}">⬇ ${v}</button>`).join('');
-function loadRep() { if (SHEET) $('sheetLink').href = SHEET; }
+function loadRep() {
+  if (SHEET) $('sheetLink').href = SHEET;
+  api('info').then(d => { const s = d.social || {}; $('sTik').value = s.tiktok || ''; $('sFb').value = s.facebook || ''; }).catch(() => {});
+}
+$('sSoc').onclick = async () => {
+  $('sSocErr').textContent = ''; $('sSoc').disabled = true;
+  try { const s = await aapi('socialSave', { s: { tiktok: $('sTik').value.trim(), facebook: $('sFb').value.trim() } }); if (info) { info.social = s; store.set('info', info); } toast('Links saved'); }
+  catch (e) { $('sSocErr').textContent = netMsg(e); } finally { $('sSoc').disabled = false; }
+};
 $('expBtns').onclick = async e => {
   const b = e.target.closest('[data-x]'); if (!b) return;
   try {
