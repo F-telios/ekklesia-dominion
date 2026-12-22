@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Ekklesia Dominion</title>
+<meta name="theme-color" content="#2a1606">
+<link rel="icon" href="data:image/jpeg;base64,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">
+<style>:root{
+  --brown:#2a1606; --brown2:#3d220c; --gold:#c9962b; --gold2:#f0c75e; --cream:#faf6ee; --card:#ffffff;
+  --ink:#24180c; --mute:#7a6a55; --line:#ece3d2; --ok:#2f8a4e; --bad:#c0392b; --blue:#2f5d8a;
+  --s1:#c9962b; --s2:#2f5d8a; --s3:#8e3b8a; --s4:#2f8a4e; --s5:#d0662a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;margin-top:4px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);border-color:var(--gold)}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 0}
+h1,h2,h3{margin:0 0 10px;line-height:1.2}
+[hidden]{display:none!important}
+.mute{color:var(--mute);font-size:14px}.center{text-align:center}.err{color:var(--bad);font-size:14px;min-height:1em}.ok-msg{color:var(--ok);font-weight:600}
+.link{background:none;border:0;color:var(--gold);text-decoration:underline;padding:6px 0;font-size:15px}
+.btn{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;font-weight:800;font-size:17px;text-align:center;text-decoration:none}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--brown)}
+.btn.sm{display:inline-block;width:auto;padding:9px 16px;font-size:14px;margin:0}
+.btn:disabled{opacity:.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(60,35,10,.05)}
+.logo{width:42px;height:42px;border-radius:50%;background:#fff;object-fit:contain}
+.logo.lg{width:96px;height:96px;box-shadow:0 0 0 3px var(--gold)}
+
+/* ---------- member app ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--brown);color:#fff}
+.top b{display:block;letter-spacing:.5px;color:var(--gold2);font-size:15px}.top small{color:#d9c7a6;font-size:12px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 96px}
+.hero{border-radius:20px;padding:24px 20px;color:#fff;margin-bottom:14px;background:radial-gradient(circle at 80% 0%,#6b4214 0,transparent 55%),linear-gradient(135deg,#2a1606,#4a2a0c)}
+.hero .eyebrow{margin:0;color:var(--gold2);font-weight:700;letter-spacing:2px;font-size:12px;text-transform:uppercase}
+.hero h1{font-size:26px;margin:6px 0 2px}.hero p{margin:0;color:#e8dcc4}
+.h{font-size:17px;margin:18px 2px 8px}
+.item{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.item .when{min-width:58px;text-align:center;background:var(--cream);border-radius:10px;padding:6px 4px;font-weight:800;color:var(--brown2);font-size:13px;line-height:1.2}
+.item .when small{display:block;font-weight:600;color:var(--mute)}
+.nowc{display:flex;align-items:center;gap:12px}.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 6px rgba(47,138,78,.18);flex:none}
+.seg{display:flex;gap:8px;margin-top:6px}.seg button{flex:1;padding:11px;border:1px solid var(--line);background:#fff;border-radius:10px}
+.seg button.on{background:var(--brown);color:var(--gold2);border-color:var(--brown);font-weight:700}
+.check{display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:14px}.check input{width:22px;height:22px;margin:0}
+.who{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;color:var(--ink)}
+.who input{width:22px;height:22px;margin:0}.who small{display:block;color:var(--mute)}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px;color:var(--ink)}
+.tile span{font-size:24px}.tile small{color:var(--mute);font-size:12px}
+.tile.main{width:100%;margin-bottom:10px;background:linear-gradient(135deg,var(--brown),#5a360f);color:#fff;border:0;padding:20px}
+.tile.main b{font-size:20px}.tile.main small{color:#e3cf9f}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile:disabled{opacity:.5}
+.big-ico{font-size:52px;line-height:1.1}
+.result .pill{margin-left:6px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#f1ead9;color:var(--brown2);white-space:nowrap}
+.pill.on{background:#e3f3e8;color:var(--ok)}.pill.late{background:#fbe6e3;color:var(--bad)}.pill.new{background:#fff1d6;color:#9a6a00}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-size:14px}
+.chips button.on{background:var(--brown);color:var(--gold2);border-color:var(--brown)}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.vcard{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;color:var(--ink)}
+.vcard .thumb{position:relative;aspect-ratio:16/9;background:#222 center/cover}
+.vcard .thumb::after{content:"▶";position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:20px}
+.vcard .meta{padding:10px 12px}.vcard b{display:block}.vcard small{color:var(--mute)}
+.vcard .del{float:right;color:var(--bad);border:0;background:none;font-size:13px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.bottom button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center}
+nav.bottom span{font-size:20px;filter:grayscale(1);opacity:.7}
+nav.bottom button.on{color:var(--brown);font-weight:700}nav.bottom button.on span{filter:none;opacity:1}
+.foot{margin-top:24px}
+
+/* ---------- admin ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(135deg,#2a1606,#4a2a0c)}
+.login .card{width:100%;max-width:380px}.pin{text-align:center;font-size:22px;letter-spacing:6px;margin-top:14px}
+.shell{display:flex;min-height:100vh}
+.side{width:240px;flex:none;background:var(--brown);color:#fff;padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px 18px}.brand b{display:block;color:var(--gold2);font-size:14px}.brand small{color:#cdb88f}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.side nav button{display:flex;gap:10px;align-items:center;border:0;background:none;color:#e9dcc2;padding:11px 12px;border-radius:10px;text-align:left;font-size:15px}
+.side nav button.on{background:rgba(240,199,94,.16);color:var(--gold2);font-weight:700}
+.side .out{margin-top:auto;color:#cdb88f}
+.content{flex:1;min-width:0;padding:24px 28px 60px;max-width:1200px}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ahead h1{margin:0;font-size:26px}.ahead input{width:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat small{color:var(--mute);font-size:13px}.stat b{display:block;font-size:28px;margin-top:4px;color:var(--brown2)}
+.stat i{font-style:normal;font-size:12px;color:var(--mute)}
+.stat.gold{background:linear-gradient(135deg,var(--brown),#5a360f);border:0}.stat.gold small,.stat.gold i{color:#e3cf9f}.stat.gold b{color:var(--gold2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2.wide-left{grid-template-columns:1.3fr 1fr}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.row{display:flex;gap:10px;margin-bottom:12px}.row>*{flex:1}.row label{margin:0}
+.total-line{margin-top:14px;font-size:18px}
+.chart svg{width:100%;height:auto;display:block}.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);font-weight:700;background:#fcfaf5;position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover{background:#fcf7ea}
+.scroll{overflow:auto;max-height:560px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.btns button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px}
+.qrimg{width:100%;max-width:300px;border-radius:12px;border:1px solid var(--line)}
+.evhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.absent{background:#fdf3f1;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+.modal{position:fixed;inset:0;background:rgba(20,10,2,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.mbox{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:560px;max-height:92vh;overflow:auto;position:relative}
+.mbox .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:20px;color:var(--mute)}
+.mbox iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 18px;border-radius:99px;z-index:60;font-size:14px}
+
+@media (max-width:860px){
+  .shell{flex-direction:column}
+  .side{width:auto;height:auto;position:sticky;top:0;z-index:5;padding:10px}
+  .brand{padding:0 4px 8px}.side .out{position:absolute;right:12px;top:14px;margin:0}
+  .side nav{flex-direction:row;overflow-x:auto;gap:2px}.side nav button{white-space:nowrap;padding:8px 10px;font-size:14px}
+  .content{padding:16px 14px 60px}
+  .grid2,.grid2.wide-left,.form2{grid-template-columns:1fr}
+}
+@media (max-width:400px){.tiles{grid-template-columns:1fr 1fr}.tiles .tile:last-child{grid-column:span 2}}
+.pinbox{max-width:620px}
+.qrpix{width:260px;height:260px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}</style>
+</head>
+<body>
+<!-- ======================= MEMBER APP ======================= -->
+<div id="member" hidden>
+  <header class="top">
+    <img data-logo alt="" class="logo">
+    <div><b>THE EKKLESIA DOMINION</b><small>Airport Ridge, Takoradi</small></div>
+  </header>
+
+  <main class="wrap">
+    <!-- Home -->
+    <section id="mHome" class="page">
+      <div class="hero">
+        <p class="eyebrow" id="greet">Welcome</p>
+        <h1 id="heroTitle">Raising a people of glory</h1>
+        <p id="heroSub">2 Corinthians 3:18</p>
+        <button class="btn gold" id="heroBtn">Mark attendance</button>
+      </div>
+      <div class="card" id="nowCard" hidden></div>
+      <h2 class="h">This week</h2>
+      <div class="list" id="weekList"></div>
+      <h2 class="h">Latest messages</h2>
+      <div class="media-grid" id="homeMedia"></div>
+      <p class="mute center" id="homeEmpty" hidden>Sermons will appear here soon.</p>
+    </section>
+
+    <!-- Attend -->
+    <section id="mAttend" class="page" hidden>
+      <div id="needScan" class="card center" hidden>
+        <div class="big-ico">📷</div>
+        <h2>Scan the QR code at church</h2>
+        <p class="mute">Open your phone camera and scan the attendance QR code at the church entrance. You can still mark cell service and evangelism below after registering.</p>
+      </div>
+      <div id="regBox" class="card" hidden>
+        <h2 id="regTitle">Register once</h2>
+        <p class="mute" id="regNote">Do this the first time only. After that, one tap marks you present.</p>
+        <label>Full name<input id="rName" autocomplete="name" placeholder="e.g. Ama Mensah"></label>
+        <label>Phone number<input id="rPhone" type="tel" inputmode="tel" placeholder="e.g. 024 000 0000"></label>
+        <label>I am a</label>
+        <div class="seg" id="rRole"><button type="button" data-v="Member" class="on">Member</button><button type="button" data-v="Worker">Church worker</button></div>
+        <label>Ministry (optional)<input id="rMinistry" list="ministries" placeholder="e.g. Ushering, Media, Choir"></label>
+        <label>Cell / home group (optional)<input id="rCell" placeholder="e.g. Airport Ridge Cell"></label>
+        <label class="check"><input type="checkbox" id="rChoir"> I am in the choir</label>
+        <button class="btn gold" id="rSave">Register</button>
+        <button class="link" id="rCancel" hidden>Cancel</button>
+        <p class="err" id="rErr"></p>
+      </div>
+      <div id="attBox" hidden>
+        <div class="card">
+          <h2>Who is marking?</h2>
+          <div id="people"></div>
+          <button class="link" id="addPerson">+ Add a family member on this phone</button>
+        </div>
+        <button class="tile main" id="markChurch"><span>⛪</span><b>I'm at church</b><small id="markSub">Sunday · Thursday · Friday · Choir rehearsal</small></button>
+        <div class="tiles">
+          <button class="tile" id="markCell"><span>🏠</span><b>Cell service</b><small id="cellName">Home group</small></button>
+          <button class="tile" id="markEvChurch"><span>📣</span><b>Evangelism</b><small>Church outreach</small></button>
+          <button class="tile" id="markEvTTU"><span>🎓</span><b>Evangelism</b><small>TTU outreach</small></button>
+        </div>
+        <p class="mute center">Church attendance checks your location (within 100 m of church).</p>
+      </div>
+    </section>
+
+    <!-- Sermons -->
+    <section id="mMedia" class="page" hidden>
+      <h2 class="h">Sermons &amp; messages</h2>
+      <div class="chips" id="mediaChips"></div>
+      <div class="media-grid" id="mediaList"></div>
+      <p class="mute center" id="mediaEmpty" hidden>No videos yet.</p>
+    </section>
+
+    <!-- Soul winning -->
+    <section id="mSouls" class="page" hidden>
+      <div class="card">
+        <h2>Record a soul reached</h2>
+        <p class="mute">For evangelism team members. Each person you reach goes to the follow-up list.</p>
+        <label>Outreach</label>
+        <div class="seg" id="sOut"><button type="button" data-v="Church" class="on">Church</button><button type="button" data-v="TTU">TTU</button></div>
+        <label>Name<input id="sName" placeholder="Full name"></label>
+        <label>Phone<input id="sPhone" type="tel" placeholder="e.g. 055 000 0000"></label>
+        <label>Location / hall / room<input id="sLoc" placeholder="e.g. Ahanta Hall, Rm 12"></label>
+        <label>Decision<select id="sDec"><option>Salvation</option><option>Rededication</option><option>Interested</option><option>Prayer request</option></select></label>
+        <label>Notes<textarea id="sNotes" rows="2" placeholder="Prayer needs, best time to call…"></textarea></label>
+        <button class="btn gold" id="sSave">Save</button>
+        <p class="ok-msg" id="sMsg"></p>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section id="mRes" class="page" hidden>
+      <div class="card center result">
+        <div class="big-ico" id="resIcon"></div>
+        <h2 id="resTitle"></h2>
+        <div id="resBody"></div>
+        <button class="btn gold" id="resBack">Done</button>
+      </div>
+    </section>
+    <p class="mute center" id="queueNote" hidden></p>
+    <p class="center foot"><a class="link" href="#admin">Admin</a> · <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=4.908352,-1.778365">Directions to church</a></p>
+  </main>
+
+  <nav class="bottom">
+    <button data-p="mHome" class="on"><span>🏠</span>Home</button>
+    <button data-p="mAttend"><span>✅</span>Attend</button>
+    <button data-p="mMedia"><span>▶️</span>Sermons</button>
+    <button data-p="mSouls"><span>📣</span>Souls</button>
+  </nav>
+</div>
+
+<!-- ======================= ADMIN ======================= -->
+<div id="admin" hidden>
+  <div id="login" class="login">
+    <div class="card center">
+      <img data-logo class="logo lg" alt="">
+      <h2>Admin dashboard</h2>
+      <p class="mute">The Ekklesia Dominion</p>
+      <input id="pin" type="password" inputmode="numeric" placeholder="Admin PIN" class="pin">
+      <button class="btn gold" id="loginBtn">Open dashboard</button>
+      <p class="err" id="loginErr"></p>
+      <a class="link" href="#">← Back to the app</a>
+    </div>
+  </div>
+
+  <div id="shell" class="shell" hidden>
+    <aside class="side">
+      <div class="brand"><img data-logo class="logo" alt=""><div><b>EKKLESIA DOMINION</b><small>Church admin</small></div></div>
+      <nav id="sideNav">
+        <button data-a="aDash" class="on"><span>📊</span>Dashboard</button>
+        <button data-a="aAtt"><span>✅</span>Attendance</button>
+        <button data-a="aOff"><span>💰</span>Offerings</button>
+        <button data-a="aEv"><span>📣</span>Evangelism</button>
+        <button data-a="aMem"><span>👥</span>Members</button>
+        <button data-a="aMedia"><span>▶️</span>Sermons &amp; media</button>
+        <button data-a="aRep"><span>⚙️</span>Reports &amp; settings</button>
+      </nav>
+      <button class="link out" id="logout">Log out</button>
+    </aside>
+
+    <main class="content">
+      <!-- Dashboard -->
+      <section id="aDash" class="apage">
+        <div class="ahead"><h1>Dashboard</h1><span class="mute" id="dToday"></span></div>
+        <div class="stats" id="dStats"></div>
+        <div class="grid2">
+          <div class="card"><h3>Attendance per week</h3><div id="dChartAtt" class="chart"></div></div>
+          <div class="card"><h3>Offerings per week (GH₵)</h3><div id="dChartOff" class="chart"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>Today</h3><div id="dTodayList"></div></div>
+          <div class="card"><h3>Services &amp; programmes</h3><div id="dUpcoming"></div></div>
+        </div>
+      </section>
+
+      <!-- Attendance -->
+      <section id="aAtt" class="apage" hidden>
+        <div class="ahead"><h1>Attendance</h1><input type="date" id="attDate"></div>
+        <div id="attOut"></div>
+      </section>
+
+      <!-- Offerings -->
+      <section id="aOff" class="apage" hidden>
+        <div class="ahead"><h1>Offerings</h1></div>
+        <div class="grid2 wide-left">
+          <div class="card">
+            <h3>Record offering</h3>
+            <div class="form2">
+              <label>Date<input type="date" id="oDate"></label>
+              <label>Service<select id="oSvc"></select></label>
+              <label>Offering (GH₵)<input id="oOff" inputmode="decimal" placeholder="0.00"></label>
+              <label>Tithe (GH₵)<input id="oTithe" inputmode="decimal" placeholder="0.00"></label>
+              <label>Thanksgiving (GH₵)<input id="oThanks" inputmode="decimal" placeholder="0.00"></label>
+              <label>Seed / special (GH₵)<input id="oSeed" inputmode="decimal" placeholder="0.00"></label>
+              <label>Counted by<input id="oBy" placeholder="Names of counters"></label>
+              <label>Notes<input id="oNotes" placeholder="Optional"></label>
+            </div>
+            <div class="total-line">Total: <b id="oTotal">GH₵ 0.00</b></div>
+            <button class="btn gold" id="oSave">Save offering</button>
+            <p class="err" id="oErr"></p>
+          </div>
+          <div class="card">
+            <h3>Summary</h3>
+            <div class="row"><label>From<input type="date" id="oFrom"></label><label>To<input type="date" id="oTo"></label></div>
+            <div id="oSum"></div>
+          </div>
+        </div>
+        <div class="card"><h3>Records</h3><div id="oList" class="scroll"></div></div>
+      </section>
+
+      <!-- Evangelism -->
+      <section id="aEv" class="apage" hidden>
+        <div class="ahead"><h1>Evangelism</h1><div class="chips" id="evChips"></div></div>
+        <div class="stats" id="evStats"></div>
+        <div class="card"><h3>Outings</h3><div id="evOutings" class="scroll"></div></div>
+        <div class="card"><h3>People reached · follow-up</h3><div id="evSouls" class="scroll"></div></div>
+      </section>
+
+      <!-- Members -->
+      <section id="aMem" class="apage" hidden>
+        <div class="ahead"><h1>Members</h1><button class="btn sm gold" id="memAdd">+ Add member</button></div>
+        <div class="row"><input id="memQ" placeholder="Search name, phone, ministry, cell…"><select id="memF"><option value="">Everyone</option><option>Church worker</option><option>Member</option><option value="choir">Choir</option><option value="inactive">Inactive</option><option value="away">Not seen in 30 days</option></select></div>
+        <div class="card"><div id="memList" class="scroll"></div></div>
+      </section>
+
+      <!-- Media -->
+      <section id="aMedia" class="apage" hidden>
+        <div class="ahead"><h1>Sermons &amp; media</h1></div>
+        <div class="card">
+          <h3>Add a video</h3>
+          <p class="mute">Upload the video to the church YouTube channel, then paste its link here. It appears in the members' app at once.</p>
+          <div class="form2">
+            <label>YouTube link<input id="vUrl" placeholder="https://youtu.be/…"></label>
+            <label>Title<input id="vTitle" placeholder="e.g. Serving God"></label>
+            <label>Preacher<input id="vBy" list="preachers" placeholder="e.g. Apostle Frederick Narlobie"></label>
+            <label>Category<select id="vCat"><option>Preaching</option><option>Head Pastor's Message</option><option>Worship</option><option>Testimony</option><option>Other</option></select></label>
+            <label>Date<input type="date" id="vDate"></label>
+            <label>Description<input id="vDesc" placeholder="Optional"></label>
+          </div>
+          <button class="btn gold" id="vSave">Add video</button>
+          <p class="err" id="vErr"></p>
+        </div>
+        <div class="media-grid" id="vList"></div>
+      </section>
+
+      <!-- Reports -->
+      <section id="aRep" class="apage" hidden>
+        <div class="ahead"><h1>Reports &amp; settings</h1></div>
+        <div class="grid2">
+          <div class="card">
+            <h3>Download records (Excel / CSV)</h3>
+            <div class="btns" id="expBtns"></div>
+            <p class="mute">Everything is also kept live in the Google Sheet: <a class="link" id="sheetLink" target="_blank" rel="noopener">open the church register</a>.</p>
+          </div>
+          <div class="card center">
+            <h3>Attendance QR code</h3>
+            <img id="qrImg" class="qrpix" alt="Attendance QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAApAQAAAACAGz1bAAABC0lEQVR42m3PsStEcQAH8O/ve7+4LnVvcNMr7wZ5dAOKGAyS7QyUssk/cKUsZ/LYLkVYDFI2l5KB7oVkMEjJLSJcPYNBvYsfcfd6vfsZbDJ95o/QALBIAAD+oNoGcnGgdi9uaw6j+dPLNCS4kQIITM8AjC0Fsx4YDO9bBqDVTVI7/MqcHKUhwmpLPvNKbamcC0rPG3HBaK+9NAiKtYq5C4bunN8JRtZQjwHZlD287gcbB2bCgFA7b5+PvZTrrR3nQH3V+Oh2ZDj5ZF4VxffY81RKUZSK5jjYMM6ym5AJ3668d1HZ9nYdbD6eYBmMFgqFOAh9cQcQ0dZLHoytPFQdMOgbXS5DJv1/7r/8AKTyWrWbHq2TAAAAAElFTkSuQmCC"><p class="mute">Scan to mark attendance<br>f-telios.github.io/ekklesia-dominion</p>
+            <p><button class="btn sm gold" id="qrDl">Download QR code</button></p>
+          </div>
+        </div>
+        <div class="card pinbox">
+          <h3>Change admin PIN</h3>
+          <p class="mute">Only people who know the PIN can open this dashboard. Use 4 to 10 digits.</p>
+          <div class="form2">
+            <label>Current PIN<input id="pCur" type="password" inputmode="numeric" autocomplete="off"></label>
+            <span></span>
+            <label>New PIN<input id="pNew" type="password" inputmode="numeric" autocomplete="off"></label>
+            <label>Confirm new PIN<input id="pNew2" type="password" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <button class="btn gold" id="pSave">Change PIN</button>
+          <p class="err" id="pErr"></p>
+          <p class="mute">Forgot the PIN? Open the Google Sheet, show the hidden “Settings” tab, and read or change cell B1.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- modal -->
+<div id="modal" class="modal" hidden><div class="mbox"><button class="x" id="mClose">✕</button><div id="mBody"></div></div></div>
+<datalist id="ministries"><option>Choir</option><option>Ushering</option><option>Media</option><option>Protocol</option><option>Evangelism</option><option>Prayer</option><option>Children</option><option>Welfare</option></datalist>
+<datalist id="preachers"><option>Apostle Frederick Narlobie</option></datalist>
+<script>/* ===== SETTINGS: paste your Google Apps Script web app URL here ===== */
+const API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec';
+const CHURCH = { lat: 4.908352, lng: -1.778365, radius: 100 };
+/* ==================================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const device = store.get('device') || (() => { const d = 'D' + uid(); store.set('device', d); return d; })();
+const ymd = (d = new Date()) => d.toLocaleDateString('en-CA');
+const money = n => 'GH₵ ' + Number(n || 0).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const prettyDate = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+const ampm = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+async function api(action, body = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, body)) });
+  const j = await r.json();
+  if (!j.ok) { const e = new Error(j.error || 'Something went wrong.'); e.server = true; throw e; }
+  return j.data;
+}
+const netMsg = e => e.server ? e.message : 'No internet connection. Please connect and try again.';
+
+// QR code opens ?k=KEY — remember it
+const qk = new URLSearchParams(location.search).get('k');
+if (qk) { store.set('key', qk); history.replaceState(null, '', location.pathname + location.hash); }
+
+/* ---------- YouTube helpers ---------- */
+function ytId(url) { const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : ''; }
+function videoCard(m, admin) {
+  const id = ytId(m.url);
+  return `<div class="vcard" data-v="${esc(id)}" data-t="${esc(m.title)}" role="button" tabindex="0">
+    <div class="thumb" style="background-image:url(https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg)"></div>
+    <div class="meta">${admin ? `<button class="del" data-del="${esc(m.id)}">Remove</button>` : ''}<b>${esc(m.title)}</b>
+    <small>${esc(m.preacher || '')}${m.preacher ? ' · ' : ''}${esc(m.category || '')} · ${esc(prettyDate(m.date))}</small></div></div>`;
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('.vcard'); if (!v || e.target.closest('.del')) return;
+  openModal(`<h3>${esc(v.dataset.t)}</h3><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.dataset.v)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`);
+});
+function openModal(html) { $('mBody').innerHTML = html; $('modal').hidden = false; }
+function closeModal() { $('modal').hidden = true; $('mBody').innerHTML = ''; }
+$('mClose').onclick = closeModal; $('modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+
+/* ======================================================================
+   MEMBER APP
+   ====================================================================== */
+let info = store.get('info', null);
+const mPages = ['mHome', 'mAttend', 'mMedia', 'mSouls', 'mRes'];
+function mShow(p) {
+  mPages.forEach(x => $(x).hidden = x !== p);
+  document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  if (p === 'mAttend') renderAttend();
+  if (p === 'mMedia') loadMedia();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => mShow(b.dataset.p));
+$('heroBtn').onclick = () => mShow('mAttend');
+
+function renderHome() {
+  const h = new Date().getHours(), people = store.get('people', []);
+  const first = people[0] ? ' ' + people[0].name.split(' ')[0] : '';
+  $('greet').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + first;
+  if (!info) return;
+  if (info.now) {
+    $('nowCard').hidden = false;
+    $('nowCard').innerHTML = `<div class="nowc"><span class="dot"></span><div><b>${esc(info.now.name)} is on now</b><br><span class="mute">Started ${ampm(info.now.start)} · tap Attend to mark yourself present</span></div></div>`;
+    $('heroTitle').textContent = info.now.name;
+    $('heroSub').textContent = 'Happening now · ' + ampm(info.now.start);
+  } else $('nowCard').hidden = true;
+  const order = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  const t = ymd(), soon = ymd(new Date(Date.now() + 14 * 864e5));
+  const evs = info.events.filter(e => e.date ? e.date >= t && e.date <= soon : true)
+    .sort((a, b) => (a.date ? -1 : order.indexOf(a.day)) - (b.date ? -1 : order.indexOf(b.day)));
+  $('weekList').innerHTML = evs.map(e => `<div class="item"><div class="when">${e.date ? esc(prettyDate(e.date).split(' ').slice(1).join(' ')) : esc(cap(e.day).slice(0, 3))}<small>${esc(ampm(e.start))}</small></div>
+    <div><b>${esc(e.name)}</b><br><span class="mute">${esc(e.kind)}${e.date ? ' · special programme' : ' · every ' + esc(cap(e.day))}</span></div></div>`).join('');
+  const media = info.media || [];
+  $('homeMedia').innerHTML = media.slice(0, 4).map(m => videoCard(m)).join('');
+  $('homeEmpty').hidden = media.length > 0;
+}
+async function loadInfo() {
+  try { info = await api('info'); store.set('info', info); } catch (e) {}
+  renderHome();
+}
+
+/* ---------- register ---------- */
+let role = 'Member';
+$('rRole').onclick = e => { const b = e.target.closest('button'); if (!b) return; role = b.dataset.v; [...$('rRole').children].forEach(x => x.classList.toggle('on', x === b)); };
+let regExtra = false;
+function openReg(extra) {
+  regExtra = extra;
+  $('regTitle').textContent = extra ? 'Add a family member' : 'Register once';
+  $('regNote').textContent = extra ? 'For someone who comes with you and has no phone of their own.' : 'Do this the first time only. After that, one tap marks you present.';
+  $('rCancel').hidden = !extra; $('rErr').textContent = '';
+  ['rName', 'rMinistry'].forEach(i => $(i).value = '');
+  const p0 = store.get('people', [])[0] || {};
+  $('rPhone').value = extra ? p0.phone || '' : ''; $('rCell').value = extra ? p0.cell || '' : ''; $('rChoir').checked = false;
+  $('regBox').hidden = false; $('attBox').hidden = true; $('needScan').hidden = true;
+}
+$('rCancel').onclick = () => renderAttend();
+$('addPerson').onclick = () => openReg(true);
+$('rSave').onclick = async () => {
+  const name = $('rName').value.trim(), phone = $('rPhone').value.trim();
+  if (name.split(/\s+/).length < 2) return $('rErr').textContent = 'Please enter the full name (first name and surname).';
+  if (phone.replace(/\D/g, '').length < 9) return $('rErr').textContent = 'Please enter a valid phone number.';
+  $('rSave').disabled = true; $('rSave').textContent = 'Registering…'; $('rErr').textContent = '';
+  try {
+    const p = await api('register', { p: { name, phone, role, choir: $('rChoir').checked, ministry: $('rMinistry').value, cell: $('rCell').value, device } });
+    const list = store.get('people', []).filter(x => x.id !== p.id);
+    list.push({ id: p.id, name: p.name, phone, role: p.role, choir: p.choir, cell: p.cell });
+    store.set('people', list); renderAttend(); renderHome(); toast('Registered — welcome!');
+  } catch (e) { $('rErr').textContent = netMsg(e); }
+  finally { $('rSave').disabled = false; $('rSave').textContent = 'Register'; }
+};
+
+/* ---------- attend ---------- */
+function renderAttend() {
+  const people = store.get('people', []);
+  $('regBox').hidden = true;
+  if (!people.length) { openReg(false); $('needScan').hidden = !!store.get('key'); return; }
+  $('needScan').hidden = true; $('attBox').hidden = false;
+  $('people').innerHTML = people.map(p => `<label class="who"><input type="checkbox" value="${esc(p.id)}" ${people.length === 1 ? 'checked' : ''}>
+    <span><b>${esc(p.name)}</b><small>${esc(p.role)}${p.choir ? ' · Choir' : ''}${p.cell ? ' · ' + esc(p.cell) : ''}</small></span></label>`).join('');
+  $('cellName').textContent = people[0].cell || 'Home group';
+  const hasKey = !!store.get('key');
+  $('markChurch').disabled = !hasKey;
+  $('markSub').textContent = hasKey ? (info && info.now ? 'Now: ' + info.now.name : 'Sunday · Thursday · Friday · Choir rehearsal') : 'Scan the QR code at church first';
+  updateQueueNote();
+}
+const chosen = () => [...$('people').querySelectorAll('input:checked')].map(i => i.value);
+function result(ok, title, html) {
+  $('resIcon').textContent = ok ? '✅' : '⚠️'; $('resTitle').textContent = title; $('resBody').innerHTML = html; mShow('mRes');
+}
+$('resBack').onclick = () => mShow('mHome');
+const resultHtml = r => r.results.map(x => `<p><b>${esc(x.name)}</b><br>${x.already ? 'Already marked at ' + esc(ampm(x.time)) : 'Present at ' + esc(ampm(x.time))}
+  <span class="pill ${/^Late/.test(x.status) ? 'late' : 'on'}">${esc(x.status)}</span></p>`).join('') + '<p class="mute">God bless you!</p>';
+
+function locate() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('This phone cannot share its location.'));
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
+      e => rej(new Error(e.code === 1 ? 'Location is blocked. Allow location for this app in your browser settings, then try again.' : 'Could not get your location. Turn on location (GPS), move near a door or window and try again.')),
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+}
+function distance(a, b) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+}
+async function send(c, btn) {
+  try {
+    const r = await api('checkin', { c });
+    if (r.far) return result(false, 'You are not at church', `<p>You are about <b>${r.distance} m</b> from the church.</p>`);
+    result(true, r.event + (r.detail && r.event === 'Cell Service' ? ' · ' + r.detail : ''), resultHtml(r));
+  } catch (e) {
+    if (e.server) return result(false, 'Not marked', `<p>${esc(e.message)}</p>`);
+    const q = store.get('queue', []); q.push(c); store.set('queue', q);
+    result(true, 'Saved on your phone', `<p>No internet right now. Your attendance (with the time${c.mode === 'service' ? ' and location' : ''}) is saved and will be sent automatically when you are back online.</p>`);
+  }
+}
+async function mark(mode, extra, btn) {
+  const ids = chosen(); if (!ids.length) return toast('Tick at least one name.');
+  const label = btn.querySelector('b').textContent; btn.disabled = true;
+  const c = Object.assign({ mode, ids, at: Date.now(), device, rid: uid(), key: store.get('key') }, extra);
+  try {
+    if (mode === 'service') {
+      btn.querySelector('b').textContent = 'Checking location…';
+      const pos = await locate(), d = distance(CHURCH, pos);
+      Object.assign(c, pos);
+      if (d > CHURCH.radius + Math.min(pos.acc, 50)) {
+        api('checkin', { c }).catch(() => {});
+        return result(false, 'You are not at church', `<p>You are about <b>${d >= 1000 ? (d / 1000).toFixed(1) + ' km' : d + ' m'}</b> from the church. Church attendance can only be marked on the premises.</p><p class="mute">If you are at church, step near a door or window for a better GPS signal and try again.</p>`);
+      }
+    }
+    btn.querySelector('b').textContent = 'Marking…';
+    await send(c, btn);
+  } catch (e) { result(false, 'Location needed', `<p>${esc(e.message)}</p>`); }
+  finally { btn.disabled = false; btn.querySelector('b').textContent = label; renderAttend(); }
+}
+$('markChurch').onclick = () => mark('service', {}, $('markChurch'));
+$('markCell').onclick = () => mark('cell', { cell: (store.get('people', [])[0] || {}).cell || '' }, $('markCell'));
+$('markEvChurch').onclick = () => mark('evangelism', { outreach: 'Church' }, $('markEvChurch'));
+$('markEvTTU').onclick = () => mark('evangelism', { outreach: 'TTU' }, $('markEvTTU'));
+
+async function flush() {
+  const q = store.get('queue', []); if (!q.length) return;
+  const left = [];
+  for (const c of q) { try { await api('checkin', { c }); } catch (e) { if (!e.server) left.push(c); } }
+  store.set('queue', left); updateQueueNote();
+}
+function updateQueueNote() { const n = store.get('queue', []).length; $('queueNote').hidden = !n; $('queueNote').textContent = n ? `${n} attendance record${n > 1 ? 's' : ''} waiting for internet…` : ''; }
+addEventListener('online', flush);
+
+/* ---------- sermons ---------- */
+let mediaAll = null, mediaCat = 'All';
+async function loadMedia() {
+  if (!mediaAll) { mediaAll = (info && info.media) || []; try { mediaAll = await api('media'); } catch (e) {} }
+  const cats = ['All'].concat([...new Set(mediaAll.map(m => m.category).filter(Boolean))]);
+  $('mediaChips').innerHTML = cats.map(c => `<button class="${c === mediaCat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  const list = mediaAll.filter(m => mediaCat === 'All' || m.category === mediaCat);
+  $('mediaList').innerHTML = list.map(m => videoCard(m)).join('');
+  $('mediaEmpty').hidden = list.length > 0;
+}
+$('mediaChips').onclick = e => { const b = e.target.closest('button'); if (b) { mediaCat = b.dataset.c; loadMedia(); } };
+
+/* ---------- souls ---------- */
+let sOut = 'Church';
+$('sOut').onclick = e => { const b = e.target.closest('button'); if (!b) return; sOut = b.dataset.v; [...$('sOut').children].forEach(x => x.classList.toggle('on', x === b)); };
+$('sSave').onclick = async () => {
+  const s = { outreach: sOut, name: $('sName').value, phone: $('sPhone').value, location: $('sLoc').value, decision: $('sDec').value, notes: $('sNotes').value, by: (store.get('people', [])[0] || {}).name || '' };
+  if (!s.name.trim()) return $('sMsg').textContent = 'Enter the name first.';
+  $('sSave').disabled = true; $('sMsg').textContent = '';
+  try { await api('soul', { s }); ['sName', 'sPhone', 'sLoc', 'sNotes'].forEach(i => $(i).value = ''); $('sMsg').textContent = '✓ Saved. Praise God! Add the next person.'; }
+  catch (e) { $('sMsg').textContent = netMsg(e); }
+  finally { $('sSave').disabled = false; }
+};
+
+/* ======================================================================
+   ADMIN
+   ====================================================================== */
+let PIN = store.get('pin', ''), SHEET = store.get('sheet', '');
+const aPages = ['aDash', 'aAtt', 'aOff', 'aEv', 'aMem', 'aMedia', 'aRep'];
+const loaders = { aDash: loadDash, aAtt: loadAtt, aOff: loadOff, aEv: loadEv, aMem: loadMem, aMedia: loadAdminMedia, aRep: loadRep };
+function aShow(p) {
+  aPages.forEach(x => $(x).hidden = x !== p);
+  document.querySelectorAll('#sideNav button').forEach(b => b.classList.toggle('on', b.dataset.a === p));
+  loaders[p](); scrollTo(0, 0);
+}
+document.querySelectorAll('#sideNav button').forEach(b => b.onclick = () => aShow(b.dataset.a));
+const aapi = (action, body = {}) => api(action, Object.assign({ pin: PIN }, body)).catch(e => { if (/PIN/.test(e.message)) logout(); throw e; });
+$('loginBtn').onclick = async () => {
+  PIN = $('pin').value.trim(); $('loginErr').textContent = '';
+  try { const r = await api('login', { pin: PIN }); store.set('pin', PIN); SHEET = r.sheet; store.set('sheet', SHEET); enterAdmin(); }
+  catch (e) { $('loginErr').textContent = netMsg(e); }
+};
+$('pin').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
+function logout() { PIN = ''; store.del('pin'); $('shell').hidden = true; $('login').hidden = false; }
+$('logout').onclick = logout;
+function enterAdmin() { $('login').hidden = true; $('shell').hidden = false; aShow('aDash'); }
+const loading = id => $(id).innerHTML = '<p class="empty">Loading…</p>';
+const failed = (id, e) => $(id).innerHTML = `<p class="err">${esc(netMsg(e))}</p>`;
+
+/* ---------- charts (hand-drawn SVG) ---------- */
+const COLORS = ['#c9962b', '#2f5d8a', '#8e3b8a', '#2f8a4e', '#d0662a'];
+function barChart(labels, series, opts = {}) {
+  const W = 560, H = 230, L = 36, B = 28, T = 12, R = 8, n = labels.length;
+  const keys = Object.keys(series);
+  const totals = labels.map((_, i) => keys.reduce((s, k) => s + (series[k][i] || 0), 0));
+  const max = Math.max(1, ...totals), step = niceStep(max), top = Math.ceil(max / step) * step;
+  const bw = (W - L - R) / n, y = v => T + (H - T - B) * (1 - v / top);
+  let g = '';
+  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eee4d2"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#7a6a55">${opts.money ? (v >= 1000 ? v / 1000 + 'k' : v) : v}</text>`;
+  labels.forEach((lab, i) => {
+    let acc = 0; const x = L + i * bw + bw * .18, w = bw * .64;
+    keys.forEach((k, j) => {
+      const v = series[k][i] || 0; if (!v) return;
+      g += `<rect x="${x}" y="${y(acc + v)}" width="${w}" height="${y(acc) - y(acc + v)}" fill="${opts.colors ? opts.colors[j] : COLORS[j % 5]}" rx="${j === keys.length - 1 ? 3 : 0}"><title>${esc(k)}: ${opts.money ? money(v) : v}</title></rect>`;
+      acc += v;
+    });
+    if (totals[i]) g += `<text x="${x + w / 2}" y="${y(totals[i]) - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#3d220c">${opts.money ? Math.round(totals[i]).toLocaleString() : totals[i]}</text>`;
+    g += `<text x="${x + w / 2}" y="${H - 9}" text-anchor="middle" font-size="11" fill="#7a6a55">${esc(lab)}</text>`;
+  });
+  const legend = keys.length > 1 ? `<div class="legend">${keys.map((k, j) => `<span><i style="background:${COLORS[j % 5]}"></i>${esc(k)}</span>`).join('')}</div>` : '';
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>${legend}`;
+}
+function niceStep(max) { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+const shortLabel = s => ({ 'Didaskalia Service (Bible Studies)': 'Didaskalia (Thu)', 'Rheo Pneumatikos Service': 'Rheo Pneumatikos (Fri)', 'Sophos Service': 'Sophos (Sun)' }[s] || s);
+
+/* ---------- dashboard ---------- */
+async function loadDash() {
+  $('dToday').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  loading('dStats');
+  try {
+    const d = await aapi('dashboard');
+    $('dStats').innerHTML = [
+      ['gold', 'Present today', d.todayCount, Object.keys(d.todayByEvent).length ? Object.entries(d.todayByEvent).map(([k, v]) => shortLabel(k) + ': ' + v).join(' · ') : 'No check-ins yet'],
+      ['', 'Members', d.members, `${d.workers} workers · ${d.choir} choir`],
+      ['', 'Offerings this month', money(d.offeringMonth), 'Tithe ' + money(d.titheMonth)],
+      ['', 'Souls reached this month', d.soulsMonth, `${d.followUps} awaiting follow-up`],
+      ['', 'Refused check-ins today', d.refusedToday, 'Tried from outside church']
+    ].map(([c, l, v, s]) => `<div class="stat ${c}"><small>${esc(l)}</small><b>${esc(v)}</b><i>${esc(s)}</i></div>`).join('');
+    const labels = d.weeks.map(w => new Date(w + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
+    const s = {}; Object.keys(d.series).forEach(k => s[shortLabel(k)] = d.series[k]);
+    $('dChartAtt').innerHTML = barChart(labels, s);
+    $('dChartOff').innerHTML = barChart(labels, { Offerings: d.money }, { money: true });
+    $('dTodayList').innerHTML = Object.keys(d.todayByEvent).length
+      ? Object.entries(d.todayByEvent).map(([k, v]) => `<div class="item"><div class="when">${v}<small>present</small></div><div><b>${esc(k)}</b></div></div>`).join('') + '<button class="link" onclick="aShow(\'aAtt\')">Open full attendance →</button>'
+      : '<p class="empty">No one has checked in today yet.</p>';
+    $('dUpcoming').innerHTML = d.upcoming.map(e => `<div class="item"><div class="when">${e.date ? esc(prettyDate(e.date).split(' ').slice(1).join(' ')) : esc(cap(e.day).slice(0, 3))}<small>${esc(ampm(e.start))}</small></div><div><b>${esc(e.name)}</b><br><span class="mute">${esc(e.kind)}</span></div></div>`).join('') + '<p class="mute">Change times in the “Events” tab of the Google Sheet.</p>';
+  } catch (e) { failed('dStats', e); }
+}
+
+/* ---------- attendance ---------- */
+$('attDate').value = ymd(); $('attDate').onchange = loadAtt;
+async function loadAtt() {
+  loading('attOut');
+  try {
+    const r = await aapi('attendance', { date: $('attDate').value });
+    let h = r.events.length ? '' : '<div class="card"><p class="empty">No service or check-ins on this date.</p></div>';
+    r.events.forEach(ev => {
+      h += `<div class="card"><div class="evhead"><h3>${esc(ev.event)}${ev.start ? ' · ' + esc(ampm(ev.start)) : ''}</h3>
+        <span class="mute">${ev.present.length} present · ${ev.late} late${ev.absent.length ? ' · ' + ev.absent.length + ' absent' : ''}</span></div>
+        ${ev.present.length ? `<div class="scroll"><table><tr><th>Name</th><th>Role</th><th>Time</th><th>Status</th></tr>${ev.present.map(p => `<tr><td>${esc(p.name)}${p.detail ? `<br><small class="mute">${esc(p.detail)}</small>` : ''}</td><td>${esc(p.role)}${p.choir === 'Yes' ? ' · Choir' : ''}</td><td>${esc(ampm(p.time))}</td><td><span class="pill ${/^Late/.test(p.status) ? 'late' : 'on'}">${esc(p.status)}</span></td></tr>`).join('')}</table></div>` : '<p class="empty">No one marked yet.</p>'}
+        ${ev.absent.length ? `<div class="absent"><b>Absent ${ev.who === 'Choir' ? 'choir members' : 'workers'}:</b> ${ev.absent.map(esc).join(', ')}</div>` : ''}</div>`;
+    });
+    if (r.refused.length) h += `<div class="card"><h3>Refused (not at church)</h3><table><tr><th>Time</th><th>Name</th><th class="num">Distance</th></tr>${r.refused.map(x => `<tr><td>${esc(ampm(x.time))}</td><td>${esc(x.names)}</td><td class="num">${esc(x.dist)} m</td></tr>`).join('')}</table></div>`;
+    $('attOut').innerHTML = h;
+  } catch (e) { failed('attOut', e); }
+}
+
+/* ---------- offerings ---------- */
+const SERVICES = ['Sophos Service', 'Didaskalia Service (Bible Studies)', 'Rheo Pneumatikos Service', 'Special programme'];
+$('oSvc').innerHTML = SERVICES.map(s => `<option>${esc(s)}</option>`).join('');
+function guessService() { const d = new Date($('oDate').value + 'T12:00:00').getDay(); $('oSvc').value = d === 4 ? SERVICES[1] : d === 5 ? SERVICES[2] : d === 0 ? SERVICES[0] : $('oSvc').value; }
+$('oDate').value = ymd(); guessService(); $('oDate').onchange = guessService;
+const amt = id => Number(String($(id).value).replace(/[^\d.]/g, '')) || 0;
+const oTot = () => amt('oOff') + amt('oTithe') + amt('oThanks') + amt('oSeed');
+['oOff', 'oTithe', 'oThanks', 'oSeed'].forEach(i => $(i).oninput = () => $('oTotal').textContent = money(oTot()));
+$('oFrom').value = ymd(new Date(Date.now() - 30 * 864e5)); $('oTo').value = ymd();
+$('oFrom').onchange = $('oTo').onchange = loadOff;
+$('oSave').onclick = async () => {
+  $('oErr').textContent = '';
+  if (!oTot()) return $('oErr').textContent = 'Enter at least one amount.';
+  if (!confirm(`Save ${money(oTot())} for ${$('oSvc').value} on ${prettyDate($('oDate').value)}?`)) return;
+  $('oSave').disabled = true;
+  try {
+    await aapi('offeringSave', { o: { date: $('oDate').value, service: $('oSvc').value, offering: amt('oOff'), tithe: amt('oTithe'), thanks: amt('oThanks'), seed: amt('oSeed'), by: $('oBy').value, notes: $('oNotes').value } });
+    ['oOff', 'oTithe', 'oThanks', 'oSeed', 'oNotes'].forEach(i => $(i).value = ''); $('oTotal').textContent = money(0); toast('Offering saved'); loadOff();
+  } catch (e) { $('oErr').textContent = netMsg(e); } finally { $('oSave').disabled = false; }
+};
+async function loadOff() {
+  loading('oList');
+  try {
+    const r = await aapi('offerings', { from: $('oFrom').value, to: $('oTo').value });
+    const t = r.totals;
+    $('oSum').innerHTML = `<table><tr><td>Offering</td><td class="num">${money(t.offering)}</td></tr><tr><td>Tithe</td><td class="num">${money(t.tithe)}</td></tr>
+      <tr><td>Thanksgiving</td><td class="num">${money(t.thanks)}</td></tr><tr><td>Seed / special</td><td class="num">${money(t.seed)}</td></tr>
+      <tr><th>Total</th><th class="num">${money(t.total)}</th></tr></table>
+      <h3 style="margin-top:16px">By service</h3><table>${Object.entries(r.byService).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${money(v)}</td></tr>`).join('') || '<tr><td class="empty">No records in this period.</td></tr>'}</table>`;
+    $('oList').innerHTML = r.list.length ? `<table><tr><th>Date</th><th>Service</th><th class="num">Offering</th><th class="num">Tithe</th><th class="num">Thanks.</th><th class="num">Seed</th><th class="num">Total</th><th>Counted by</th><th></th></tr>
+      ${r.list.map(o => `<tr><td>${esc(prettyDate(o.date))}</td><td>${esc(shortLabel(o.service))}</td><td class="num">${o.offering.toFixed(2)}</td><td class="num">${o.tithe.toFixed(2)}</td><td class="num">${o.thanks.toFixed(2)}</td><td class="num">${o.seed.toFixed(2)}</td><td class="num"><b>${o.total.toFixed(2)}</b></td><td>${esc(o.by)}</td><td><button class="link" data-odel="${esc(o.id)}">Delete</button></td></tr>`).join('')}</table>` : '<p class="empty">No offerings recorded in this period.</p>';
+  } catch (e) { failed('oList', e); }
+}
+$('oList').onclick = async e => {
+  const b = e.target.closest('[data-odel]'); if (!b) return;
+  if (!confirm('Delete this offering record? This cannot be undone.')) return;
+  try { await aapi('offeringDel', { id: b.dataset.odel }); toast('Deleted'); loadOff(); } catch (err) { toast(netMsg(err)); }
+};
+
+/* ---------- evangelism ---------- */
+let evData = null, evFilter = 'All';
+$('evChips').innerHTML = ['All', 'Church', 'TTU'].map(c => `<button data-c="${c}" class="${c === 'All' ? 'on' : ''}">${c}</button>`).join('');
+$('evChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; evFilter = b.dataset.c; [...$('evChips').children].forEach(x => x.classList.toggle('on', x === b)); renderEv(); };
+async function loadEv() { loading('evSouls'); try { evData = await aapi('evangelism'); renderEv(); } catch (e) { failed('evSouls', e); } }
+const FOLLOW = ['New', 'Called', 'Visited', 'Now in church', 'Not reachable'];
+function renderEv() {
+  const f = x => evFilter === 'All' || x.outreach === evFilter;
+  const souls = evData.souls.filter(f), outs = evData.outings.filter(f), month = ymd().slice(0, 7);
+  $('evStats').innerHTML = [['gold', 'People reached', souls.length], ['', 'This month', souls.filter(s => s.date.slice(0, 7) === month).length],
+    ['', 'Salvations', souls.filter(s => s.decision === 'Salvation').length], ['', 'Awaiting follow-up', souls.filter(s => s.follow === 'New').length], ['', 'Outings', outs.length]]
+    .map(([c, l, v]) => `<div class="stat ${c}"><small>${l}</small><b>${v}</b></div>`).join('');
+  $('evOutings').innerHTML = outs.length ? `<table><tr><th>Date</th><th>Outreach</th><th class="num">Team</th><th class="num">Reached</th><th>Team members</th></tr>${outs.map(o => `<tr><td>${esc(prettyDate(o.date))}</td><td>${esc(o.outreach)}</td><td class="num">${o.team.length}</td><td class="num">${o.reached}</td><td>${o.team.map(esc).join(', ')}</td></tr>`).join('')}</table>` : '<p class="empty">No outings marked yet. Team members tap “Evangelism” in the app when they go out.</p>';
+  $('evSouls').innerHTML = souls.length ? `<table><tr><th>Date</th><th>Name</th><th>Phone</th><th>Location</th><th>Decision</th><th>Reached by</th><th>Follow-up</th></tr>${souls.map(s => `<tr><td>${esc(prettyDate(s.date))}<br><small class="mute">${esc(s.outreach)}</small></td><td>${esc(s.name)}${s.notes ? `<br><small class="mute">${esc(s.notes)}</small>` : ''}</td><td><a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></td><td>${esc(s.location)}</td><td>${esc(s.decision)}</td><td>${esc(s.by)}</td>
+    <td><select data-soul="${esc(s.id)}">${FOLLOW.map(x => `<option ${x === s.follow ? 'selected' : ''}>${x}</option>`).join('')}</select></td></tr>`).join('')}</table>` : '<p class="empty">No one recorded yet. Use the “Souls” tab in the app.</p>';
+}
+$('evSouls').onchange = async e => {
+  const s = e.target.closest('[data-soul]'); if (!s) return;
+  try { await aapi('soulUpdate', { id: s.dataset.soul, follow: s.value }); const x = evData.souls.find(z => z.id === s.dataset.soul); if (x) x.follow = s.value; toast('Follow-up updated'); renderEv(); } catch (err) { toast(netMsg(err)); }
+};
+
+/* ---------- members ---------- */
+let members = [];
+async function loadMem() { loading('memList'); try { members = await aapi('members'); renderMem(); } catch (e) { failed('memList', e); } }
+$('memQ').oninput = renderMem; $('memF').onchange = renderMem;
+function renderMem() {
+  const q = $('memQ').value.toLowerCase(), f = $('memF').value;
+  const list = members.filter(m => (!q || [m.name, m.phone, m.ministry, m.cell, m.role].join(' ').toLowerCase().includes(q)) &&
+    (!f || (f === 'choir' ? m.choir === 'Yes' : f === 'inactive' ? m.status === 'Inactive' : f === 'away' ? m.visits30 === 0 && m.status !== 'Inactive' : m.role === f)));
+  $('memList').innerHTML = `<p class="mute">${list.length} of ${members.length} people</p>` + (list.length ? `<table><tr><th>Name</th><th>Phone</th><th>Role</th><th>Ministry</th><th>Cell</th><th class="num">Visits (30 days)</th><th>Last seen</th></tr>
+    ${list.map(m => `<tr class="click" data-m="${esc(m.id)}"><td><b>${esc(m.name)}</b>${m.status === 'Inactive' ? ' <span class="pill late">Inactive</span>' : ''}</td><td>${esc(m.phone)}</td><td>${esc(m.role)}${m.choir === 'Yes' ? ' · Choir' : ''}</td><td>${esc(m.ministry)}</td><td>${esc(m.cell)}</td><td class="num">${m.visits30}</td><td>${esc(prettyDate(m.last))}</td></tr>`).join('')}</table>` : '');
+}
+$('memList').onclick = e => { const r = e.target.closest('[data-m]'); if (r) editMember(members.find(m => m.id === r.dataset.m)); };
+$('memAdd').onclick = () => editMember({ name: '', phone: '', role: 'Member', choir: 'No', ministry: '', cell: '', status: 'Active' });
+function editMember(m) {
+  openModal(`<h3>${m.id ? 'Edit member' : 'Add member'}</h3>
+    <label>Full name<input id="eName" value="${esc(m.name)}"></label><label>Phone<input id="ePhone" value="${esc(m.phone)}"></label>
+    <div class="form2"><label>Role<select id="eRole"><option ${m.role === 'Member' ? 'selected' : ''}>Member</option><option ${m.role === 'Church worker' ? 'selected' : ''}>Church worker</option></select></label>
+    <label>Choir<select id="eChoir"><option ${m.choir !== 'Yes' ? 'selected' : ''}>No</option><option ${m.choir === 'Yes' ? 'selected' : ''}>Yes</option></select></label>
+    <label>Ministry<input id="eMin" list="ministries" value="${esc(m.ministry)}"></label><label>Cell<input id="eCell" value="${esc(m.cell)}"></label>
+    <label>Status<select id="eStatus"><option ${m.status !== 'Inactive' ? 'selected' : ''}>Active</option><option ${m.status === 'Inactive' ? 'selected' : ''}>Inactive</option></select></label></div>
+    <button class="btn gold" id="eSave">Save</button><p class="err" id="eErr"></p>`);
+  $('eSave').onclick = async () => {
+    try {
+      await aapi('memberSave', { m: { id: m.id, name: $('eName').value, phone: $('ePhone').value, role: $('eRole').value, choir: $('eChoir').value, ministry: $('eMin').value, cell: $('eCell').value, status: $('eStatus').value } });
+      closeModal(); toast('Saved'); loadMem();
+    } catch (e) { $('eErr').textContent = netMsg(e); }
+  };
+}
+
+/* ---------- media admin ---------- */
+$('vDate').value = ymd();
+async function loadAdminMedia() {
+  loading('vList');
+  try { const list = await api('media'); mediaAll = list; $('vList').innerHTML = list.map(m => videoCard(m, true)).join('') || '<p class="empty">No videos yet.</p>'; }
+  catch (e) { failed('vList', e); }
+}
+$('vSave').onclick = async () => {
+  $('vErr').textContent = '';
+  if (!ytId($('vUrl').value)) return $('vErr').textContent = 'Paste a full YouTube link, e.g. https://youtu.be/abc123XYZ00';
+  $('vSave').disabled = true;
+  try {
+    await aapi('mediaSave', { m: { url: $('vUrl').value, title: $('vTitle').value, preacher: $('vBy').value, category: $('vCat').value, date: $('vDate').value, description: $('vDesc').value } });
+    ['vUrl', 'vTitle', 'vDesc'].forEach(i => $(i).value = ''); toast('Video added'); loadAdminMedia();
+  } catch (e) { $('vErr').textContent = netMsg(e); } finally { $('vSave').disabled = false; }
+};
+$('vList').onclick = async e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  if (!confirm('Remove this video from the app?')) return;
+  try { await aapi('mediaDel', { id: b.dataset.del }); toast('Removed'); loadAdminMedia(); } catch (err) { toast(netMsg(err)); }
+};
+
+/* ---------- reports ---------- */
+const EXPORTS = { People: 'Members', Attendance: 'Attendance', Offerings: 'Offerings', Souls: 'Souls reached', Media: 'Sermons', Attempts: 'Refused check-ins', Events: 'Services timetable' };
+$('expBtns').innerHTML = Object.entries(EXPORTS).map(([k, v]) => `<button data-x="${k}">⬇ ${v}</button>`).join('');
+function loadRep() { if (SHEET) $('sheetLink').href = SHEET; }
+$('expBtns').onclick = async e => {
+  const b = e.target.closest('[data-x]'); if (!b) return;
+  try {
+    const r = await aapi('export', { name: b.dataset.x });
+    const csv = [r.header].concat(r.rows).map(row => row.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+    a.download = `ekklesia-dominion-${b.dataset.x.toLowerCase()}-${ymd()}.csv`; a.click();
+  } catch (err) { toast(netMsg(err)); }
+};
+
+/* ---------- change PIN ---------- */
+$('pSave').onclick = async () => {
+  const cur = $('pCur').value.trim(), n1 = $('pNew').value.trim(), n2 = $('pNew2').value.trim();
+  $('pErr').textContent = '';
+  if (!/^\d{4,10}$/.test(n1)) return $('pErr').textContent = 'The new PIN must be 4 to 10 digits.';
+  if (n1 !== n2) return $('pErr').textContent = 'The two new PINs do not match.';
+  $('pSave').disabled = true;
+  try {
+    await api('changePin', { pin: cur, newPin: n1 });
+    PIN = n1; store.set('pin', PIN);
+    ['pCur', 'pNew', 'pNew2'].forEach(i => $(i).value = '');
+    toast('Admin PIN changed. Use the new PIN next time.');
+  } catch (e) { $('pErr').textContent = e.server && /Wrong/.test(e.message) ? 'The current PIN is wrong.' : netMsg(e); }
+  finally { $('pSave').disabled = false; }
+};
+
+/* ======================================================================
+   ROUTING
+   ====================================================================== */
+function route() {
+  const isAdmin = location.hash === '#admin';
+  $('member').hidden = isAdmin; $('admin').hidden = !isAdmin;
+  if (isAdmin) { if (PIN) enterAdmin(); else { $('login').hidden = false; $('shell').hidden = true; } }
+  else { renderHome(); if (qk) mShow('mAttend'); }
+}
+addEventListener('hashchange', route);
+document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
+$('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
+route(); loadInfo(); flush();
+</script>
+</body>
+</html>
