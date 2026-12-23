@@ -843,6 +843,18 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
           <button class="btn gold" id="sSoc">Save links</button>
           <p class="err" id="sSocErr"></p>
         </div>
+        <div class="card pinbox" id="clCard" hidden>
+          <h3>📍 Church location &amp; attendance range</h3>
+          <p class="mute">“I'm at church” only works for phones near this spot. To set it exactly, stand <b>inside the church</b> (or at the main door) with location turned on, tap the button below, check it on the map, then tap Save.</p>
+          <p id="clNow" class="small"></p>
+          <button class="btn" id="clHere">📍 Use where I am standing now</button>
+          <p id="clNew" class="small" hidden></p>
+          <label>How far from that spot can people mark attendance?<select id="clRad">
+            <option value="50">50 m: inside the church only</option><option value="100">100 m: church and compound (recommended)</option><option value="150">150 m</option><option value="200">200 m: includes the roadside and nearby buildings</option><option value="300">300 m</option><option value="500">500 m: very wide</option></select></label>
+          <p class="mute small">The app also allows up to 50 m extra when a phone's GPS is weak. A bigger range lets people mark from further away, for example from the bus stop.</p>
+          <button class="btn gold" id="clSave">Save location and range</button>
+          <p class="err" id="clErr"></p>
+        </div>
         <div class="card" id="lgCard" hidden>
           <h3>🔐 Leader logins</h3>
           <p class="mute">Give each leader their own PIN. They see only their pages: <b>Pastor</b> (care, prayer, members, attendance, announcements, sermons), <b>Finance</b> (offerings and MoMo giving), <b>Media</b> (sermons, photos, announcements, devotions), <b>Secretary</b> (attendance, members, care, cell reports), <b>Choir leader</b> (attendance), <b>Evangelism leader</b> (evangelism and follow-up). Only the main admin PIN can open this card.</p>
@@ -1133,9 +1145,9 @@ async function mark(mode, extra, btn) {
   try {
     if (mode === 'service') {
       btn.querySelector('b').textContent = 'Checking location…';
-      const pos = await locate(), d = distance(CHURCH, pos);
+      const C = (info && info.church) || CHURCH, pos = await locate(), d = distance(C, pos);
       Object.assign(c, pos);
-      if (d > CHURCH.radius + Math.min(pos.acc, 50)) {
+      if (d > C.radius + Math.min(pos.acc, 50)) {
         api('checkin', { c }).catch(() => {});
         return result(false, 'You are not at church', `<p>You are about <b>${d >= 1000 ? (d / 1000).toFixed(1) + ' km' : d + ' m'}</b> from the church. Church attendance can only be marked on the premises.</p><p class="mute">If you are at church, step near a door or window for a better GPS signal and try again.</p>`);
       }
@@ -1666,12 +1678,39 @@ $('vList').onclick = async e => {
 /* ---------- reports ---------- */
 const EXPORTS = { People: ['Members', 'mem'], Attendance: ['Attendance', 'att'], Offerings: ['Offerings', 'off'], Giving: ['MoMo giving', 'give'], Visitors: ['First-timers', 'care'], Care: ['Care log', 'care'], Prayer: ['Prayer & testimonies', 'pray'], Souls: ['Souls reached', 'ev'], CellReports: ['Cell reports', 'cell'], Announcements: ['Announcements', 'ann'], Devotions: ['Devotions', 'ann'], Media: ['Sermons', 'media'], Recordings: ['Voice recordings', 'media'], Attempts: ['Refused check-ins', 'att'], Events: ['Services timetable', 'att'] };
 document.addEventListener('click', e => { if (e.target.closest('[data-links]')) { aShow('aRep'); setTimeout(() => { const c = $('sTik').closest('.card'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1800); }, 300); } });
+/* ---------- church location & attendance range ---------- */
+let newLoc = null;
+function showChurchLoc(c) {
+  c = c || (info && info.church) || CHURCH;
+  $('clNow').innerHTML = `Saved location: <b>${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}</b> · range <b>${c.radius} m</b> · <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${c.lat},${c.lng}">see it on the map</a>`;
+  $('clRad').value = String(c.radius); if (!$('clRad').value) $('clRad').value = '100';
+}
+$('clHere').onclick = async () => {
+  $('clErr').textContent = ''; $('clHere').disabled = true; $('clHere').textContent = 'Getting your location…';
+  try {
+    let best = null;
+    for (let i = 0; i < 3; i++) { const p = await locate(); if (!best || p.acc < best.acc) best = p; if (best.acc <= 15) break; await new Promise(r => setTimeout(r, 2000)); }
+    newLoc = best;
+    const old = (info && info.church) || CHURCH, moved = distance(old, best);
+    $('clNew').hidden = false;
+    $('clNew').innerHTML = `New location: <b>${best.lat.toFixed(6)}, ${best.lng.toFixed(6)}</b> (GPS accuracy about ${Math.round(best.acc)} m) — ${moved} m from the saved location. <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${best.lat},${best.lng}">check on the map</a>` + (best.acc > 30 ? '<br><span class="err">The GPS signal is weak. Stand near the church door or outside and try again for a better reading.</span>' : '');
+  } catch (e) { $('clErr').textContent = e.message; }
+  finally { $('clHere').disabled = false; $('clHere').textContent = '📍 Use where I am standing now'; }
+};
+$('clSave').onclick = async () => {
+  $('clErr').textContent = ''; const c = (info && info.church) || CHURCH;
+  const body = { lat: newLoc ? newLoc.lat : c.lat, lng: newLoc ? newLoc.lng : c.lng, radius: Number($('clRad').value) };
+  $('clSave').disabled = true;
+  try { const r = await aapi('churchSave', { c: body }); info = Object.assign(info || {}, { church: r }); store.set('info', info); newLoc = null; $('clNew').hidden = true; showChurchLoc(r); toast('Church location saved'); }
+  catch (e) { $('clErr').textContent = netMsg(e); } finally { $('clSave').disabled = false; }
+};
 function loadRep() {
   $('expBtns').innerHTML = Object.entries(EXPORTS).filter(([k, v]) => can(v[1])).map(([k, v]) => `<button data-x="${k}">⬇ ${v[0]}</button>`).join('');
   $('sheetLink').parentElement.hidden = !SHEET; if (SHEET) $('sheetLink').href = SHEET;
   const isAdmin = !ME || ME.role === 'Admin';
   $('pinCard').hidden = !isAdmin; $('sTik').closest('.card').hidden = !can('media');
   $('lgCard').hidden = true; if (isAdmin) loadLogins();
+  $('clCard').hidden = !isAdmin; showChurchLoc(); api('info').then(d => { if (d.church) { info = Object.assign(info || {}, { church: d.church }); showChurchLoc(d.church); } }).catch(() => {});
   api('info').then(d => { const s = d.social || {}; $('sTik').value = s.tiktok || ''; $('sFb').value = s.facebook || ''; $('sYt').value = s.youtube || ''; }).catch(() => {});
 }
 $('sSoc').onclick = async () => {
@@ -1903,7 +1942,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.23-4';
+const APP_VERSION = '2026.12.23-5';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
