@@ -287,6 +287,8 @@ nav.bottom button span{line-height:1.2}
 .pcard .del,.item .del{color:var(--bad);border:0;background:none;font-size:13px;flex:none}.rec .del.nt,.item .del.nt{color:var(--brown2)}
 button.del{color:var(--bad);border:0;background:none;font-size:13px}
 #gvList select,#careOut .ptop select,#prOut .ptop select{min-width:130px}
+.follow .yt{background:#e62117}.follow{flex-wrap:wrap}.follow a{min-width:30%}
+.card.flash{outline:3px solid var(--gold);transition:outline .3s}
 .qrpix{width:260px;height:260px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}</style>
 </head>
 <body>
@@ -615,6 +617,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
               <button data-qa="aCare">🤝 Follow-up</button>
               <button data-qa="aAnn">📢 Post announcement</button>
               <button data-qa="aMedia">🎙️ Upload sermon</button>
+              <button data-links data-qa="aRep">🔗 Church links</button>
             </div>
           </div>
         </div>
@@ -831,10 +834,12 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
           <button class="btn gold" id="installBtn2">📲 Install app</button>
         </div>
         <div class="card pinbox">
-          <h3>Church social media</h3>
-          <p class="mute">These show as “Follow us” buttons in the members' app. Copy each page's link from TikTok or Facebook.</p>
+          <h3>🔗 Church links: YouTube, TikTok, Facebook</h3>
+          <p class="mute">These show as “Follow us” buttons in the members' app. Open each page, tap Share → Copy link, and paste it here.</p>
           <label>TikTok page link<input id="sTik" placeholder="https://www.tiktok.com/@yourchurch"></label>
           <label>Facebook page link<input id="sFb" placeholder="https://www.facebook.com/yourchurch"></label>
+          <label>YouTube channel link<input id="sYt" placeholder="https://www.youtube.com/@yourchurch"></label>
+          <p class="mute small">Leave a box empty if you don't have that page yet. Empty links don't show in the app.</p>
           <button class="btn gold" id="sSoc">Save links</button>
           <p class="err" id="sSocErr"></p>
         </div>
@@ -931,7 +936,7 @@ document.addEventListener('click', e => {
 });
 function renderFollow(social) {
   const s = social || {};
-  const html = (s.tiktok || s.facebook) ? `<div class="follow">${s.tiktok ? `<a class="tt" href="${esc(s.tiktok)}" target="_blank" rel="noopener">♪ Follow us on TikTok</a>` : ''}${s.facebook ? `<a class="fb" href="${esc(s.facebook)}" target="_blank" rel="noopener">f Follow us on Facebook</a>` : ''}</div>` : '';
+  const html = (s.tiktok || s.facebook || s.youtube) ? `<div class="follow">${s.youtube ? `<a class="yt" href="${esc(s.youtube)}" target="_blank" rel="noopener">▶ YouTube</a>` : ''}${s.tiktok ? `<a class="tt" href="${esc(s.tiktok)}" target="_blank" rel="noopener">♪ TikTok</a>` : ''}${s.facebook ? `<a class="fb" href="${esc(s.facebook)}" target="_blank" rel="noopener">f Facebook</a>` : ''}</div>` : '';
   ['followHome', 'followMedia'].forEach(i => $(i).innerHTML = html);
 }
 function openModal(html) { $('mBody').innerHTML = html; $('modal').hidden = false; }
@@ -1660,17 +1665,18 @@ $('vList').onclick = async e => {
 
 /* ---------- reports ---------- */
 const EXPORTS = { People: ['Members', 'mem'], Attendance: ['Attendance', 'att'], Offerings: ['Offerings', 'off'], Giving: ['MoMo giving', 'give'], Visitors: ['First-timers', 'care'], Care: ['Care log', 'care'], Prayer: ['Prayer & testimonies', 'pray'], Souls: ['Souls reached', 'ev'], CellReports: ['Cell reports', 'cell'], Announcements: ['Announcements', 'ann'], Devotions: ['Devotions', 'ann'], Media: ['Sermons', 'media'], Recordings: ['Voice recordings', 'media'], Attempts: ['Refused check-ins', 'att'], Events: ['Services timetable', 'att'] };
+document.addEventListener('click', e => { if (e.target.closest('[data-links]')) { aShow('aRep'); setTimeout(() => { const c = $('sTik').closest('.card'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1800); }, 300); } });
 function loadRep() {
   $('expBtns').innerHTML = Object.entries(EXPORTS).filter(([k, v]) => can(v[1])).map(([k, v]) => `<button data-x="${k}">⬇ ${v[0]}</button>`).join('');
   $('sheetLink').parentElement.hidden = !SHEET; if (SHEET) $('sheetLink').href = SHEET;
   const isAdmin = !ME || ME.role === 'Admin';
   $('pinCard').hidden = !isAdmin; $('sTik').closest('.card').hidden = !can('media');
   $('lgCard').hidden = true; if (isAdmin) loadLogins();
-  api('info').then(d => { const s = d.social || {}; $('sTik').value = s.tiktok || ''; $('sFb').value = s.facebook || ''; }).catch(() => {});
+  api('info').then(d => { const s = d.social || {}; $('sTik').value = s.tiktok || ''; $('sFb').value = s.facebook || ''; $('sYt').value = s.youtube || ''; }).catch(() => {});
 }
 $('sSoc').onclick = async () => {
   $('sSocErr').textContent = ''; $('sSoc').disabled = true;
-  try { const s = await aapi('socialSave', { s: { tiktok: $('sTik').value.trim(), facebook: $('sFb').value.trim() } }); if (info) { info.social = s; store.set('info', info); } toast('Links saved'); }
+  try { const s = await aapi('socialSave', { s: { tiktok: $('sTik').value.trim(), facebook: $('sFb').value.trim(), youtube: $('sYt').value.trim() } }); if (info) { info.social = s; store.set('info', info); } toast('Links saved'); }
   catch (e) { $('sSocErr').textContent = netMsg(e); } finally { $('sSoc').disabled = false; }
 };
 $('expBtns').onclick = async e => {
@@ -1897,7 +1903,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.23-3';
+const APP_VERSION = '2026.12.23-4';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
