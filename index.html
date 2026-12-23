@@ -289,6 +289,8 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
 #gvList select,#careOut .ptop select,#prOut .ptop select{min-width:130px}
 .follow .yt{background:#e62117}.follow{flex-wrap:wrap}.follow a{min-width:30%}
 .card.flash{outline:3px solid var(--gold);transition:outline .3s}
+
+.queue{margin-top:10px}.qrow{padding:8px 0;border-bottom:1px solid #f1ead9;display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}.qrow .bar{grid-column:1/-1;margin-top:4px;height:6px}.qrow.ok b{color:#2e7d32}.qrow.no b{color:#c62828}
 .qrpix{width:260px;height:260px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}</style>
 </head>
 <body>
@@ -782,6 +784,20 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
           <p class="err" id="vErr"></p>
         </div>
         <div class="card">
+          <h3>Upload video files</h3>
+          <p class="mute">Choose one or more video files from this computer or phone (MP4 or MOV, up to 200 MB each). Hold <b>Ctrl</b> to pick several at once. They are saved in your Google Drive and play inside the members' app. Keep this page open until all are done.</p>
+          <div class="form2">
+            <label>Video files<input type="file" id="fvFiles" accept="video/*,.mp4,.mov,.m4v" multiple></label>
+            <label>Title start (optional)<input id="fvPre" placeholder="e.g. Sunday Service 20 Dec –"></label>
+            <label>Preacher<input id="fvBy" list="preachers" placeholder="e.g. Apostle Frederick Narlobie"></label>
+            <label>Category<select id="fvCat"><option>Preaching</option><option>Head Pastor's Message</option><option>Worship</option><option>Testimony</option><option>Devotion</option><option>Other</option></select></label>
+            <label>Date<input type="date" id="fvDate"></label>
+          </div>
+          <div id="fvQueue" class="queue"></div>
+          <button class="btn gold" id="fvSave">Upload videos</button>
+          <p class="err" id="fvErr"></p>
+        </div>
+        <div class="card">
           <h3>Upload a voice recording</h3>
           <p class="mute">Choose an audio file from this phone or computer (MP3, M4A, WAV, up to 200 MB). It is saved in your Google Drive and members can listen in the app.</p>
           <div class="form2">
@@ -930,6 +946,8 @@ function videoInfo(url) {
   if (y) return { kind: 'YouTube', embed: `https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0`, thumb: `https://i.ytimg.com/vi/${y}/hqdefault.jpg` };
   if (/tiktok\.com/i.test(url)) { const t = url.match(/\/video\/(\d+)/); return { kind: 'TikTok', embed: t ? `https://www.tiktok.com/embed/v2/${t[1]}` : '', tall: true }; }
   if (/facebook\.com|fb\.watch/i.test(url)) return { kind: 'Facebook', embed: /fb\.watch/i.test(url) ? '' : `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true`, tall: /\/reel/i.test(url) };
+  const d = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if (d) return { kind: 'Video', embed: `https://drive.google.com/file/d/${d[1]}/preview`, thumb: `https://drive.google.com/thumbnail?id=${d[1]}&sz=w640` };
   return null;
 }
 function videoCard(m, admin) {
@@ -1604,34 +1622,70 @@ $('aList').onclick = async e => {
   if (!confirm('Remove this recording? The audio file is moved to the Google Drive bin.')) return;
   try { await aapi('recordingDel', { id: b.dataset.rdel }); toast('Removed'); loadAdminRecordings(); } catch (err) { toast(netMsg(err)); }
 };
+// send a big file to Google Drive in 8 MB pieces (used for recordings and videos)
+async function driveUpload(f, meta, kind, onProg) {
+  const CH = 8 * 1048576;
+  const { session } = await aapi('audioStart', { a: Object.assign({ name: f.name, mime: f.type, size: f.size, kind }, meta) });
+  let off = 0, file = '';
+  while (!file) {
+    onProg(off);
+    const buf = new Uint8Array(await f.slice(off, Math.min(f.size, off + CH)).arrayBuffer());
+    let bin = ''; for (let j = 0; j < buf.length; j += 32768) bin += String.fromCharCode.apply(null, buf.subarray(j, j + 32768));
+    const data = btoa(bin); bin = '';
+    let r, tries = 0;
+    while (true) { try { r = await aapi('audioChunk', { c: { session, start: off, total: f.size, data } }); break; } catch (e) { if (e.server || ++tries > 4) throw e; await new Promise(z => setTimeout(z, 3000 * tries)); } }
+    if (r.done) file = r.file; else off = r.next;
+  }
+  onProg(f.size);
+  await aapi('audioFinish', { a: Object.assign({ file, kind }, meta) });
+  return file;
+}
 $('aSave').onclick = async () => {
   const f = $('aFile').files[0]; $('aErr').textContent = '';
   if (!f) return $('aErr').textContent = 'Choose an audio file first.';
   if (f.size > 200 * 1048576) return $('aErr').textContent = 'This file is over 200 MB. Please shorten it or save it as MP3/M4A at a lower quality.';
   if (!$('aTitle').value.trim()) return $('aErr').textContent = 'Give the recording a title.';
-  const CH = 8 * 1048576, meta = { title: $('aTitle').value, speaker: $('aBy').value, category: $('aCat').value, date: $('aDate').value };
+  const meta = { title: $('aTitle').value, speaker: $('aBy').value, category: $('aCat').value, date: $('aDate').value };
   $('aSave').disabled = true; $('aBar').hidden = false; $('aBarFill').style.width = '1%';
   const mb = n => (n / 1048576).toFixed(1);
   try {
     $('aSave').textContent = 'Starting…';
-    const { session } = await aapi('audioStart', { a: Object.assign({ name: f.name, mime: f.type, size: f.size }, meta) });
-    let off = 0, file = '';
-    while (!file) {
-      $('aSave').textContent = `Uploading… ${mb(off)} of ${mb(f.size)} MB`;
-      const buf = new Uint8Array(await f.slice(off, Math.min(f.size, off + CH)).arrayBuffer());
-      let bin = ''; for (let j = 0; j < buf.length; j += 32768) bin += String.fromCharCode.apply(null, buf.subarray(j, j + 32768));
-      const data = btoa(bin); bin = '';
-      let r, tries = 0;
-      while (true) { try { r = await aapi('audioChunk', { c: { session, start: off, total: f.size, data } }); break; } catch (e) { if (e.server || ++tries > 4) throw e; await new Promise(z => setTimeout(z, 3000 * tries)); } }
-      if (r.done) file = r.file; else off = r.next;
-      $('aBarFill').style.width = Math.max(1, Math.round((file ? f.size : off) / f.size * 95)) + '%';
-    }
-    $('aSave').textContent = 'Saving…';
-    await aapi('audioFinish', { a: Object.assign({ file }, meta) });
+    await driveUpload(f, meta, 'audio', off => {
+      $('aSave').textContent = off >= f.size ? 'Saving…' : `Uploading… ${mb(off)} of ${mb(f.size)} MB`;
+      $('aBarFill').style.width = Math.max(1, Math.round(off / f.size * 95)) + '%';
+    });
     $('aBarFill').style.width = '100%'; toast('Recording uploaded');
     $('aFile').value = ''; $('aTitle').value = ''; loadAdminRecordings();
   } catch (e) { $('aErr').textContent = netMsg(e) + ' Please try again.'; }
   finally { $('aSave').disabled = false; $('aSave').textContent = 'Upload recording'; setTimeout(() => $('aBar').hidden = true, 1500); }
+};
+// several video files at once
+$('fvDate').value = ymd();
+const vidTitle = f => (($('fvPre').value.trim() ? $('fvPre').value.trim() + ' ' : '') + f.name.replace(/\.[^.]+$/, '').replace(/^\d+\s*[-_.]\s*/, '').replace(/_/g, ' ')).trim();
+function showQueue() {
+  const fs = [...$('fvFiles').files];
+  $('fvQueue').innerHTML = fs.map((f, i) => `<div class="qrow" id="fvq${i}"><span>${esc(vidTitle(f))} <small>(${(f.size / 1048576).toFixed(0)} MB)</small></span><b>${f.size > 200 * 1048576 ? 'Too big' : 'Waiting'}</b><div class="bar"><i></i></div></div>`).join('');
+}
+$('fvFiles').onchange = showQueue; $('fvPre').oninput = showQueue;
+$('fvSave').onclick = async () => {
+  const fs = [...$('fvFiles').files]; $('fvErr').textContent = '';
+  if (!fs.length) return $('fvErr').textContent = 'Choose one or more video files first.';
+  $('fvSave').disabled = true; let ok = 0, bad = 0;
+  for (let i = 0; i < fs.length; i++) {
+    const f = fs[i], row = $('fvq' + i), lab = row.querySelector('b'), fill = row.querySelector('i');
+    if (f.size > 200 * 1048576) { bad++; continue; }
+    $('fvSave').textContent = `Uploading ${i + 1} of ${fs.length}…`;
+    try {
+      await driveUpload(f, { title: vidTitle(f), speaker: $('fvBy').value, category: $('fvCat').value, date: $('fvDate').value }, 'video', off => {
+        const p = Math.round(off / f.size * 100); fill.style.width = Math.max(1, p) + '%'; lab.textContent = off >= f.size ? 'Saving…' : p + '%';
+      });
+      lab.textContent = '✓ Done'; row.classList.add('ok'); ok++;
+    } catch (e) { lab.textContent = 'Failed'; row.classList.add('no'); bad++; $('fvErr').textContent = netMsg(e); }
+  }
+  $('fvSave').disabled = false; $('fvSave').textContent = 'Upload videos';
+  toast(`${ok} video${ok === 1 ? '' : 's'} uploaded${bad ? `, ${bad} not uploaded` : ''}`);
+  if (!bad) { $('fvFiles').value = ''; }
+  loadAdminMedia();
 };
 
 /* ---------- church photos (admin) ---------- */
@@ -1942,7 +1996,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.23-5';
+const APP_VERSION = '2026.12.23-6';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
