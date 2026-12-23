@@ -230,6 +230,63 @@ nav.bottom button.on span{transform:translateY(-2px)}
 #admin .upd{bottom:20px}
 .vision .mandate{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:17px;color:#fff;margin:4px 0 14px}
 .dmandate{margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-style:italic;color:var(--gold2);font-size:16px}
+
+/* ===== v4: announcements, devotions, prayer, giving, care ===== */
+.grow{flex:1;min-width:0}.small{font-size:13px}
+.quick{grid-template-columns:repeat(4,1fr)}
+.ann-strip,.testi-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px}
+.ann{flex:0 0 78%;max-width:320px;scroll-snap-align:start;border:0;padding:0;background:#fff;border-radius:18px;overflow:hidden;text-align:left;box-shadow:0 6px 18px rgba(60,35,10,.10);display:flex;flex-direction:column}
+.ann-img{display:block;aspect-ratio:16/10;background:#2a1606 center/cover}
+.ann-img.plain{display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,var(--brown),#6b4211)}
+.ann-t{display:block;padding:12px 14px 14px}.ann-t small{display:block;color:var(--gold);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.ann-t b{display:block;font-size:16px;color:var(--brown2);margin:2px 0}.ann-t i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.devcard{background:linear-gradient(135deg,#fffaf0,#f8ecd2);border-color:#efdcb4}
+.devcard .eyebrow,.dev summary small{display:block;color:var(--gold);font-weight:800;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.devcard h3{color:var(--brown2);font-size:20px;margin-bottom:4px}
+.scr{font-style:italic;color:var(--brown2);font-weight:600;margin:0 0 8px}
+.dev summary{cursor:pointer;list-style:none}.dev summary::-webkit-details-marker{display:none}.dev summary b{font-size:18px;color:var(--brown2)}
+.dev[open] summary{margin-bottom:10px}.dev-text{line-height:1.65}
+.testi{flex:0 0 80%;max-width:330px;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:14px}
+.testi p{margin:0 0 8px;font-style:italic}.testi small{color:var(--mute);font-weight:600}
+.testi.wide{max-width:none;margin-bottom:10px}
+.menu{display:flex;flex-direction:column;gap:10px}
+.menu button,.menu a{display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);text-decoration:none;box-shadow:0 2px 8px rgba(60,35,10,.05)}
+.menu span{font-size:24px;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#fff4dc,#f6e2b4)}
+.menu b{display:block;color:var(--brown2)}.menu small{color:var(--mute);font-size:13px}
+.give .verse{color:var(--mute);font-style:italic;font-size:14px}
+.momo{background:linear-gradient(135deg,#ffcc00,#f5b700);color:#1d1500;border-radius:18px;padding:18px;text-align:center;margin:14px 0}
+.momo small{display:block;font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:12px}
+.momo b{display:block;font-size:34px;letter-spacing:2px;margin:4px 0}.momo span{display:block;font-weight:600;min-height:1em}
+.momo .btns{justify-content:center;margin:12px 0 0}.momo .btns button,.momo .btns a{background:#1d1500;color:#ffcc00;border:0;font-weight:700;text-decoration:none;border-radius:10px;padding:10px 14px}
+.steps{padding-left:20px;margin:0 0 10px}.steps li{margin-bottom:6px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.checks .check{margin-top:10px;font-size:15px}
+.row.bday{margin:4px 0 0}.row.bday select{margin-top:0}
+.notes-btn{margin-top:6px;border:1px solid var(--line);background:#fff8e8;color:var(--brown2);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600}
+.item.rec .notes-btn{margin:0;flex:none}
+.notes{white-space:normal;line-height:1.65;background:var(--cream);border-radius:12px;padding:14px;max-height:60vh;overflow:auto}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.pcard.testi-c{border-left:4px solid var(--ok)}
+.pcard p{margin:8px 0}
+.ptop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.ptop select{width:auto;margin:0;padding:7px 10px;font-size:14px}
+.pact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cbtn{display:inline-flex;align-items:center;gap:4px;width:auto;margin:0;padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--brown2);font-size:14px;font-weight:600;text-decoration:none}
+.cbtn.wa{background:#e7f8ee;border-color:#bfe8cf;color:#127a3e}
+select.cbtn{padding-right:28px}
+.item .cbtn{flex:none}
+.thumbsq{width:58px;height:58px;flex:none;border-radius:10px;background:#2a1606 center/cover}
+button.item.attn{width:100%;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}button.item.attn span{color:var(--gold);font-weight:800}
+.check.inline{margin:0;font-size:14px}
+.form2.three{grid-template-columns:1fr 1fr 1fr}
+.vcard .del.nt{color:var(--brown2);margin-right:8px}
+code{background:var(--cream);padding:2px 6px;border-radius:6px;font-size:14px}
+img.full{width:100%;border-radius:12px;display:block;margin-bottom:10px}
+@media (max-width:860px){.form2.three{grid-template-columns:1fr}}
+@media (max-width:420px){.checks{grid-template-columns:1fr}.momo b{font-size:28px}}
+nav.bottom button span{line-height:1.2}
+.pcard .del,.item .del{color:var(--bad);border:0;background:none;font-size:13px;flex:none}.rec .del.nt,.item .del.nt{color:var(--brown2)}
+button.del{color:var(--bad);border:0;background:none;font-size:13px}
+#gvList select,#careOut .ptop select,#prOut .ptop select{min-width:130px}
 .qrpix{width:260px;height:260px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}</style>
 </head>
 <body>
@@ -260,19 +317,32 @@ nav.bottom button.on span{transform:translateY(-2px)}
         <button class="btn sm gold" id="installBtn">Install</button>
         <button class="x" id="installX" aria-label="Close">✕</button>
       </div>
+      <div id="annWrap" hidden>
+        <div class="sec-head"><h2>📢 Announcements</h2><span class="mute">What's coming up</span></div>
+        <div class="ann-strip" id="annList"></div>
+      </div>
+      <div class="card devcard" id="devCard" hidden></div>
       <div class="sec-head"><h2>Our services</h2><span class="mute">Airport Ridge, Takoradi</span></div>
       <div class="svc-strip" id="weekList"></div>
       <div class="quick">
         <button data-go="mAttend"><span>✅</span>Attendance</button>
         <button data-go="mMedia"><span>🎙️</span>Sermons</button>
+        <button data-go="mDev"><span>📖</span>Devotion</button>
+        <button data-go="mPray"><span>🙏</span>Prayer</button>
+        <button data-go="mGive"><span>🎁</span>Give</button>
+        <button data-go="mNew"><span>👋</span>I'm new</button>
+        <button data-go="mCell"><span>🏠</span>Cell report</button>
         <button data-go="mSouls"><span>📣</span>Evangelism</button>
-        <a href="tel:0240525520"><span>📞</span>Call us</a>
       </div>
       <div class="sec-head"><h2>Latest messages</h2><button class="link" data-go="mMedia">See all →</button></div>
       <div class="media-grid" id="homeMedia"></div>
       <p class="mute center" id="homeEmpty" hidden>Sermons will appear here soon.</p>
       <div class="sec-head"><h2>Moments</h2><span class="mute">Life at the Ekklesia Dominion</span></div>
       <div class="gallery" id="gallery"></div>
+      <div id="testiWrap" hidden>
+        <div class="sec-head"><h2>🙌 Testimonies</h2><button class="link" data-go="mPray">Share yours →</button></div>
+        <div class="testi-strip" id="testiList"></div>
+      </div>
       <div id="followHome"></div>
       <div class="vision">
         <img data-logo alt="" class="logo lg">
@@ -299,6 +369,8 @@ nav.bottom button.on span{transform:translateY(-2px)}
         <div class="seg" id="rRole"><button type="button" data-v="Member" class="on">Member</button><button type="button" data-v="Worker">Church worker</button></div>
         <label>Ministry (optional)<input id="rMinistry" list="ministries" placeholder="e.g. Ushering, Media, Choir"></label>
         <label>Cell / home group (optional)<input id="rCell" placeholder="e.g. Airport Ridge Cell"></label>
+        <label>Birthday (optional, day and month only)</label>
+        <div class="row bday"><select id="rBD"></select><select id="rBM"></select></div>
         <label class="check"><input type="checkbox" id="rChoir"> I am in the choir</label>
         <button class="btn gold" id="rSave">Register</button>
         <button class="link" id="rCancel" hidden>Cancel</button>
@@ -349,6 +421,126 @@ nav.bottom button.on span{transform:translateY(-2px)}
       </div>
     </section>
 
+    <!-- More -->
+    <section id="mMore" class="page" hidden>
+      <h2 class="h">More</h2>
+      <div class="menu">
+        <button data-go="mDev"><span>📖</span><div><b>Daily devotion</b><small>Today's word and earlier devotions</small></div></button>
+        <button data-go="mPray"><span>🙏</span><div><b>Prayer &amp; testimonies</b><small>Send a prayer request or share what God has done</small></div></button>
+        <button data-go="mGive"><span>🎁</span><div><b>Give</b><small>Tithes, offerings and seed by Mobile Money</small></div></button>
+        <button data-go="mNew"><span>👋</span><div><b>I'm new here</b><small>Fill the welcome card so we can know you</small></div></button>
+        <button data-go="mCell"><span>🏠</span><div><b>Cell report</b><small>For cell leaders after each meeting</small></div></button>
+        <button data-go="mSouls"><span>📣</span><div><b>Evangelism</b><small>Record a soul reached</small></div></button>
+        <a href="tel:0240525520"><span>📞</span><div><b>Call the church</b><small>024 052 5520 · 055 009 7973</small></div></a>
+        <a href="#admin"><span>🔐</span><div><b>Leaders' dashboard</b><small>For pastors and leaders with a PIN</small></div></a>
+      </div>
+    </section>
+
+    <!-- Devotion -->
+    <section id="mDev" class="page" hidden>
+      <h2 class="h">📖 Daily devotion</h2>
+      <div id="devList"></div>
+      <p class="mute center" id="devEmpty" hidden>Devotions will appear here every morning.</p>
+      <div id="devRecWrap" hidden><h2 class="h">🎙️ Devotion recordings</h2><div class="list" id="devRec"></div></div>
+    </section>
+
+    <!-- Prayer & testimonies -->
+    <section id="mPray" class="page" hidden>
+      <div class="card">
+        <h2>🙏 Prayer &amp; testimonies</h2>
+        <div class="seg" id="pType"><button type="button" data-v="Prayer" class="on">Prayer request</button><button type="button" data-v="Testimony">Testimony</button></div>
+        <label id="pTextL">What should we pray about?<textarea id="pText" rows="5" placeholder="Write your request. Only the pastors will see it."></textarea></label>
+        <div class="form2">
+          <label>Your name (optional)<input id="pName" autocomplete="name"></label>
+          <label>Phone (optional)<input id="pPhone" type="tel" inputmode="tel" placeholder="If you want a pastor to call"></label>
+        </div>
+        <label class="check" id="pShareL" hidden><input type="checkbox" id="pShare"> You may share my testimony in the church app</label>
+        <button class="btn gold" id="pSend">Send</button>
+        <p class="ok-msg" id="pMsg"></p>
+      </div>
+      <div id="pTestiWrap" hidden><h2 class="h">🙌 Testimonies</h2><div id="pTesti"></div></div>
+    </section>
+
+    <!-- Give -->
+    <section id="mGive" class="page" hidden>
+      <div class="card give">
+        <h2>🎁 Give to God's work</h2>
+        <p class="verse">“Each one must give as he has decided in his heart… for God loves a cheerful giver.” · 2 Corinthians 9:7</p>
+        <div class="momo">
+          <small id="gNet">MTN Mobile Money</small>
+          <b id="gNum">024 052 5520</b>
+          <span id="gName"></span>
+          <div class="btns"><button id="gCopy">📋 Copy number</button><a id="gDial" href="tel:*170%23">📱 Dial *170#</a></div>
+        </div>
+        <ol class="steps">
+          <li>Dial <b>*170#</b> (MTN) or open your MoMo app.</li>
+          <li>Choose <b>Transfer Money → MoMo User</b> and enter the number above.</li>
+          <li>Check that the name shown is the church's, then enter the amount and <b>your own PIN</b>.</li>
+          <li>Use the reference to say what it is for, e.g. “Tithe” or “Offering”.</li>
+        </ol>
+        <p class="mute small">🔒 The church will never ask for your MoMo PIN. This app does not take money; it only shows the church's number.</p>
+      </div>
+      <div class="card">
+        <h3>Sent it? Let the finance team know</h3>
+        <div class="form2">
+          <label>Your name<input id="gnName" autocomplete="name"></label>
+          <label>Phone used<input id="gnPhone" type="tel" inputmode="tel"></label>
+          <label>For<select id="gnFor"><option>Offering</option><option>Tithe</option><option>Thanksgiving</option><option>Seed / special</option><option>Building project</option><option>Welfare</option><option>Other</option></select></label>
+          <label>Amount (GH₵)<input id="gnAmt" inputmode="decimal" placeholder="0.00"></label>
+          <label>MoMo transaction ID (optional)<input id="gnRef" placeholder="From the MoMo message"></label>
+        </div>
+        <button class="btn gold" id="gnSend">Send</button>
+        <p class="ok-msg" id="gnMsg"></p>
+      </div>
+    </section>
+
+    <!-- First timer -->
+    <section id="mNew" class="page" hidden>
+      <div class="card">
+        <h2>👋 Welcome to the Ekklesia Dominion!</h2>
+        <p class="mute">We are glad you worshipped with us. Please fill this card so we can know you and keep in touch.</p>
+        <label>Full name<input id="ftName" autocomplete="name"></label>
+        <label>Phone number<input id="ftPhone" type="tel" inputmode="tel" placeholder="e.g. 024 000 0000"></label>
+        <div class="form2">
+          <label>Who invited you? (optional)<input id="ftInv"></label>
+          <label>Where do you live? (optional)<input id="ftArea" placeholder="e.g. Anaji, TTU hostel"></label>
+        </div>
+        <label>Is this your first time with us?</label>
+        <div class="seg" id="ftFirst"><button type="button" data-v="1" class="on">Yes, first time</button><button type="button" data-v="0">I've been before</button></div>
+        <label>I would like to… (tick any)</label>
+        <div class="checks" id="ftLike">
+          <label class="check"><input type="checkbox" value="Give my life to Christ"> Give my life to Christ</label>
+          <label class="check"><input type="checkbox" value="Become a member"> Become a member</label>
+          <label class="check"><input type="checkbox" value="Join a cell group"> Join a cell group</label>
+          <label class="check"><input type="checkbox" value="Talk to a pastor"> Talk to a pastor</label>
+          <label class="check"><input type="checkbox" value="Join a ministry"> Join a ministry</label>
+          <label class="check"><input type="checkbox" value="Be baptised"> Be baptised</label>
+        </div>
+        <label>Prayer request (optional)<textarea id="ftPrayer" rows="3"></textarea></label>
+        <button class="btn gold" id="ftSend">Send my welcome card</button>
+        <p class="ok-msg" id="ftMsg"></p>
+      </div>
+    </section>
+
+    <!-- Cell report -->
+    <section id="mCell" class="page" hidden>
+      <div class="card">
+        <h2>🏠 Cell meeting report</h2>
+        <p class="mute">For cell leaders, after each meeting.</p>
+        <div class="form2">
+          <label>Date<input type="date" id="cDate"></label>
+          <label>Cell name<input id="cCell" placeholder="e.g. Airport Ridge Cell"></label>
+          <label>Leader<input id="cLeader" autocomplete="name"></label>
+          <label>Number present<input id="cPresent" inputmode="numeric" placeholder="0"></label>
+          <label>New people<input id="cNew" inputmode="numeric" placeholder="0"></label>
+          <label>Offering (GH₵)<input id="cOff" inputmode="decimal" placeholder="0.00"></label>
+        </div>
+        <label>Report<textarea id="cRep" rows="4" placeholder="Topic, testimonies, people to follow up, needs…"></textarea></label>
+        <button class="btn gold" id="cSend">Send report</button>
+        <p class="ok-msg" id="cMsg"></p>
+      </div>
+    </section>
+
     <!-- Result -->
     <section id="mRes" class="page" hidden>
       <div class="card center result">
@@ -366,7 +558,8 @@ nav.bottom button.on span{transform:translateY(-2px)}
     <button data-p="mHome" class="on"><span>🏠</span>Home</button>
     <button data-p="mAttend"><span>✅</span>Attend</button>
     <button data-p="mMedia"><span>▶️</span>Sermons</button>
-    <button data-p="mSouls"><span>📣</span>Souls</button>
+    <button data-p="mGive"><span>🎁</span>Give</button>
+    <button data-p="mMore"><span>☰</span>More</button>
   </nav>
 </div>
 
@@ -387,13 +580,18 @@ nav.bottom button.on span{transform:translateY(-2px)}
 
   <div id="shell" class="shell" hidden>
     <aside class="side">
-      <div class="brand"><img data-logo class="logo" alt=""><div><b>EKKLESIA DOMINION</b><small>Church admin</small></div></div>
+      <div class="brand"><img data-logo class="logo" alt=""><div><b>EKKLESIA DOMINION</b><small id="whoAmI">Church admin</small></div></div>
       <nav id="sideNav">
         <button data-a="aDash" class="on"><span>📊</span>Dashboard</button>
         <button data-a="aAtt"><span>✅</span>Attendance</button>
         <button data-a="aOff"><span>💰</span>Offerings</button>
+        <button data-a="aCare"><span>🤝</span>Care &amp; follow-up</button>
+        <button data-a="aPray"><span>🙏</span>Prayer &amp; testimonies</button>
+        <button data-a="aGive"><span>🎁</span>MoMo giving</button>
         <button data-a="aEv"><span>📣</span>Evangelism</button>
         <button data-a="aMem"><span>👥</span>Members</button>
+        <button data-a="aCell"><span>🏠</span>Cell reports</button>
+        <button data-a="aAnn"><span>📢</span>Announcements &amp; devotions</button>
         <button data-a="aMedia"><span>▶️</span>Sermons &amp; media</button>
         <button data-a="aRep"><span>⚙️</span>Reports &amp; settings</button>
       </nav>
@@ -414,15 +612,20 @@ nav.bottom button.on span{transform:translateY(-2px)}
             <div class="qa">
               <button data-qa="aAtt">✅ Attendance</button>
               <button data-qa="aOff">💰 Record offering</button>
+              <button data-qa="aCare">🤝 Follow-up</button>
+              <button data-qa="aAnn">📢 Post announcement</button>
               <button data-qa="aMedia">🎙️ Upload sermon</button>
-              <button data-qa="aMem">👥 Members</button>
             </div>
           </div>
         </div>
         <div class="stats" id="dStats"></div>
         <div class="grid2">
           <div class="card"><h3>Attendance per week</h3><div id="dChartAtt" class="chart"></div></div>
-          <div class="card"><h3>Offerings per week (GH₵)</h3><div id="dChartOff" class="chart"></div></div>
+          <div class="card" id="dOffCard"><h3>Offerings per week (GH₵)</h3><div id="dChartOff" class="chart"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>🎂 Birthdays this week</h3><div id="dBdays"></div></div>
+          <div class="card"><h3>🤝 Needs attention</h3><div id="dAttn"></div></div>
         </div>
         <div class="grid2">
           <div class="card"><h3>Today</h3><div id="dTodayList"></div></div>
@@ -465,6 +668,84 @@ nav.bottom button.on span{transform:translateY(-2px)}
         <div class="card"><h3>Records</h3><div id="oList" class="scroll"></div></div>
       </section>
 
+      <!-- Care -->
+      <section id="aCare" class="apage" hidden>
+        <div class="ahead"><h1>Care &amp; follow-up</h1><div class="chips" id="careChips"></div></div>
+        <p class="mute" id="careNote"></p>
+        <div id="careOut"></div>
+      </section>
+
+      <!-- Prayer -->
+      <section id="aPray" class="apage" hidden>
+        <div class="ahead"><h1>Prayer &amp; testimonies</h1><div class="chips" id="prChips"></div></div>
+        <p class="mute">Prayer requests are private: only leaders who can open this page see them. A testimony shows in the app only when the person agreed and you tap “Show in app”.</p>
+        <div id="prOut"></div>
+      </section>
+
+      <!-- Giving -->
+      <section id="aGive" class="apage" hidden>
+        <div class="ahead"><h1>MoMo giving</h1></div>
+        <div class="stats" id="gvStats"></div>
+        <div class="grid2 wide-left">
+          <div class="card"><h3>“I have sent it” notices</h3><p class="mute">Check each one against the church MoMo statement, then mark it Confirmed or Not received. Confirmed gifts are not added to the service offerings automatically; record them in Offerings if you want them in those totals.</p><div id="gvList" class="scroll"></div></div>
+          <div class="card">
+            <h3>Church MoMo details</h3>
+            <p class="mute">Shown on the Give page of the app.</p>
+            <label>MoMo number<input id="gsNum" inputmode="tel" placeholder="0240525520"></label>
+            <label>Account name (as MoMo shows it)<input id="gsName" placeholder="e.g. The Ekklesia Dominion"></label>
+            <label>Network<select id="gsNet"><option>MTN Mobile Money</option><option>Telecel Cash</option><option>AirtelTigo Money</option></select></label>
+            <button class="btn gold" id="gsSave">Save</button>
+            <p class="err" id="gsErr"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cell reports -->
+      <section id="aCell" class="apage" hidden>
+        <div class="ahead"><h1>Cell reports</h1></div>
+        <p class="mute">Cell leaders send these from the app (More → Cell report).</p>
+        <div class="card"><h3>Last 30 days by cell</h3><div id="clSum" class="scroll"></div></div>
+        <div class="card"><h3>All reports</h3><div id="clList"></div></div>
+      </section>
+
+      <!-- Announcements & devotions -->
+      <section id="aAnn" class="apage" hidden>
+        <div class="ahead"><h1>Announcements &amp; devotions</h1></div>
+        <div class="grid2">
+          <div class="card">
+            <h3>📢 Post an announcement</h3>
+            <label>Title<input id="anTitle" placeholder="e.g. 31st Night of Glory"></label>
+            <label>Details<textarea id="anDet" rows="4" placeholder="Date, time, venue, what to bring…"></textarea></label>
+            <div class="form2">
+              <label>Event date (optional)<input type="date" id="anDate"></label>
+              <label>Show until (optional)<input type="date" id="anUntil"></label>
+              <label>Flyer or picture (optional)<input type="file" id="anImg" accept="image/*"></label>
+              <label>Link (optional)<input id="anLink" placeholder="https://…"></label>
+            </div>
+            <p class="mute small">It shows in the app until the “show until” date, or the event date, or for 45 days.</p>
+            <button class="btn gold" id="anSave">Post announcement</button>
+            <p class="err" id="anErr"></p>
+          </div>
+          <div class="card">
+            <h3>📖 Post a devotion</h3>
+            <div class="form2">
+              <label>Date<input type="date" id="dvDate"></label>
+              <label>By<input id="dvBy" list="preachers" placeholder="e.g. Apostle Frederick Narlobie"></label>
+            </div>
+            <label>Title<input id="dvTitle" placeholder="e.g. Morning Bites: Grace for today"></label>
+            <label>Scripture<input id="dvScr" placeholder="e.g. Psalm 23:1"></label>
+            <label>Message<textarea id="dvText" rows="7"></textarea></label>
+            <p class="mute small">A devotion with a future date appears on that morning.</p>
+            <button class="btn gold" id="dvSave">Post devotion</button>
+            <p class="err" id="dvErr"></p>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>Announcements</h3><div id="anList"></div></div>
+          <div class="card"><h3>Devotions</h3><div id="dvList" class="scroll"></div></div>
+        </div>
+      </section>
+
       <!-- Evangelism -->
       <section id="aEv" class="apage" hidden>
         <div class="ahead"><h1>Evangelism</h1><div class="chips" id="evChips"></div></div>
@@ -504,7 +785,7 @@ nav.bottom button.on span{transform:translateY(-2px)}
             <label>Audio file<input type="file" id="aFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.amr"></label>
             <label>Title<input id="aTitle" placeholder="e.g. Sunday sermon: Serving God"></label>
             <label>Speaker<input id="aBy" list="preachers" placeholder="e.g. Apostle Frederick Narlobie"></label>
-            <label>Category<select id="aCat"><option>Sermon</option><option>Head Pastor's Message</option><option>Prayer</option><option>Worship</option><option>Bible Study</option><option>Announcement</option><option>Other</option></select></label>
+            <label>Category<select id="aCat"><option>Sermon</option><option>Head Pastor's Message</option><option>Prayer</option><option>Worship</option><option>Bible Study</option><option>Devotion</option><option>Announcement</option><option>Other</option></select></label>
             <label>Date<input type="date" id="aDate"></label>
           </div>
           <div class="bar" id="aBar" hidden><i id="aBarFill"></i></div>
@@ -557,7 +838,19 @@ nav.bottom button.on span{transform:translateY(-2px)}
           <button class="btn gold" id="sSoc">Save links</button>
           <p class="err" id="sSocErr"></p>
         </div>
-        <div class="card pinbox">
+        <div class="card" id="lgCard" hidden>
+          <h3>🔐 Leader logins</h3>
+          <p class="mute">Give each leader their own PIN. They see only their pages: <b>Pastor</b> (care, prayer, members, attendance, announcements, sermons), <b>Finance</b> (offerings and MoMo giving), <b>Media</b> (sermons, photos, announcements, devotions), <b>Secretary</b> (attendance, members, care, cell reports), <b>Choir leader</b> (attendance), <b>Evangelism leader</b> (evangelism and follow-up). Only the main admin PIN can open this card.</p>
+          <div id="lgList" class="scroll"></div>
+          <div class="form2 three">
+            <label>Leader's name<input id="lgName"></label>
+            <label>Role<select id="lgRole"><option>Pastor</option><option>Finance</option><option>Media</option><option>Secretary</option><option>Choir leader</option><option>Evangelism leader</option></select></label>
+            <label>Their PIN (4–10 digits)<input id="lgPin" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <button class="btn gold" id="lgSave">Add login</button>
+          <p class="err" id="lgErr"></p>
+        </div>
+        <div class="card pinbox" id="pinCard">
           <h3>Change admin PIN</h3>
           <p class="mute">Only people who know the PIN can open this dashboard. Use 4 to 10 digits.</p>
           <div class="form2">
@@ -627,8 +920,8 @@ function videoCard(m, admin) {
   const cls = v.kind === 'TikTok' ? 'tt' : v.kind === 'Facebook' ? 'fb' : '';
   return `<div class="vcard" data-e="${esc(v.embed)}" data-u="${esc(m.url)}" data-tall="${v.tall ? 1 : ''}" data-t="${esc(m.title)}" role="button" tabindex="0">
     <div class="thumb ${cls}" ${v.thumb ? `style="background-image:url(${esc(v.thumb)})"` : ''}><span class="tag">${esc(v.kind)}</span></div>
-    <div class="meta">${admin ? `<button class="del" data-del="${esc(m.id)}">Remove</button>` : ''}<b>${esc(m.title)}</b>
-    <small>${esc(m.preacher || '')}${m.preacher ? ' · ' : ''}${esc(m.category || '')} · ${esc(prettyDate(m.date))}</small></div></div>`;
+    <div class="meta">${admin ? `<button class="del" data-del="${esc(m.id)}">Remove</button><button class="del nt" data-ednotes="${esc(m.id)}">📝 ${m.notes ? 'Edit notes' : 'Add notes'}</button>` : ''}<b>${esc(m.title)}</b>
+    <small>${esc(m.preacher || '')}${m.preacher ? ' · ' : ''}${esc(m.category || '')} · ${esc(prettyDate(m.date))}</small>${admin ? '' : notesBtn(m)}</div></div>`;
 }
 document.addEventListener('click', e => {
   const v = e.target.closest('.vcard'); if (!v || e.target.closest('.del')) return;
@@ -706,18 +999,21 @@ $('mClose').onclick = closeModal; $('modal').onclick = e => { if (e.target.id ==
    MEMBER APP
    ====================================================================== */
 let info = store.get('info', null);
-const mPages = ['mHome', 'mAttend', 'mMedia', 'mSouls', 'mRes'];
+const mPages = ['mHome', 'mAttend', 'mMedia', 'mSouls', 'mRes', 'mMore', 'mDev', 'mPray', 'mGive', 'mNew', 'mCell'];
 function mShow(p) {
-  mPages.forEach(x => $(x).hidden = x !== p);
+  mPages.forEach(x => $(x).hidden = x !== p); mCur = p; topSolid();
   document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   if (p === 'mAttend') renderAttend();
   if (p === 'mMedia') { loadMedia(); loadRecordings(); }
+  if (p === 'mDev') renderDev(); if (p === 'mPray') renderPray(); if (p === 'mGive') renderGive(); if (p === 'mCell') renderCell();
   scrollTo(0, 0);
 }
 document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => mShow(b.dataset.p));
 $('heroBtn').onclick = () => mShow('mAttend');
 $('heroWatch').onclick = () => mShow('mMedia');
-addEventListener('scroll', () => $('mTop').classList.toggle('solid', scrollY > 40), { passive: true });
+let mCur = 'mHome';
+const topSolid = () => $('mTop').classList.toggle('solid', scrollY > 40 || mCur !== 'mHome');
+addEventListener('scroll', topSolid, { passive: true });
 
 function renderHome() {
   const h = new Date().getHours(), people = store.get('people', []);
@@ -741,7 +1037,7 @@ function renderHome() {
   const media = info.media || [];
   $('homeMedia').innerHTML = media.slice(0, 4).map(m => videoCard(m)).join('');
   $('homeEmpty').hidden = media.length > 0;
-  renderFollow(info.social);
+  renderFollow(info.social); renderExtras();
   slideshow('slides', 'sdots', 1600); renderGallery();
 }
 async function loadInfo() {
@@ -760,7 +1056,7 @@ function openReg(extra) {
   $('rCancel').hidden = !extra; $('rErr').textContent = '';
   ['rName', 'rMinistry'].forEach(i => $(i).value = '');
   const p0 = store.get('people', [])[0] || {};
-  $('rPhone').value = extra ? p0.phone || '' : ''; $('rCell').value = extra ? p0.cell || '' : ''; $('rChoir').checked = false;
+  $('rPhone').value = extra ? p0.phone || '' : ''; $('rCell').value = extra ? p0.cell || '' : ''; $('rChoir').checked = false; fillBday('rBD', 'rBM');
   $('regBox').hidden = false; $('attBox').hidden = true; $('needScan').hidden = true;
 }
 $('rCancel').onclick = () => renderAttend();
@@ -771,7 +1067,7 @@ $('rSave').onclick = async () => {
   if (phone.replace(/\D/g, '').length < 9) return $('rErr').textContent = 'Please enter a valid phone number.';
   $('rSave').disabled = true; $('rSave').textContent = 'Registering…'; $('rErr').textContent = '';
   try {
-    const p = await api('register', { p: { name, phone, role, choir: $('rChoir').checked, ministry: $('rMinistry').value, cell: $('rCell').value, device } });
+    const p = await api('register', { p: { name, phone, role, choir: $('rChoir').checked, ministry: $('rMinistry').value, cell: $('rCell').value, birthday: readBday('rBD', 'rBM'), device } });
     const list = store.get('people', []).filter(x => x.id !== p.id);
     list.push({ id: p.id, name: p.name, phone, role: p.role, choir: p.choir, cell: p.cell });
     store.set('people', list); renderAttend(); renderHome(); toast('Registered — welcome!');
@@ -874,8 +1170,8 @@ $('mediaChips').onclick = e => { const b = e.target.closest('button'); if (b) { 
 /* ---------- voice recordings ---------- */
 function recItem(r, admin) {
   return `<div class="item rec" data-f="${esc(r.file)}" data-t="${esc(r.title)}"><div class="when">▶</div>
-    <div><b>${esc(r.title)}</b><br><span class="mute">${esc(r.speaker || '')}${r.speaker ? ' · ' : ''}${esc(r.category || '')} · ${esc(prettyDate(r.date))}</span></div>
-    ${admin ? `<button class="del" data-rdel="${esc(r.id)}">Remove</button>` : ''}</div>`;
+    <div class="grow"><b>${esc(r.title)}</b><br><span class="mute">${esc(r.speaker || '')}${r.speaker ? ' · ' : ''}${esc(r.category || '')} · ${esc(prettyDate(r.date))}</span></div>
+    ${admin ? `<button class="del nt" data-ednotes="${esc(r.id)}">📝 ${r.notes ? 'Edit notes' : 'Add notes'}</button><button class="del" data-rdel="${esc(r.id)}">Remove</button>` : notesBtn(r)}</div>`;
 }
 document.addEventListener('click', e => {
   const r = e.target.closest('.rec'); if (!r || e.target.closest('.del')) return;
@@ -901,13 +1197,169 @@ $('sSave').onclick = async () => {
   finally { $('sSave').disabled = false; }
 };
 
+
+/* ======================================================================
+   NEW: announcements, devotions, prayer, giving, first-timers, cells, notes
+   ====================================================================== */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const paras = s => esc(s).replace(/\n/g, '<br>');
+const intl = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 && d[0] === '0' ? '233' + d.slice(1) : d.length === 9 ? '233' + d : d; };
+const waLink = (phone, text) => `https://wa.me/${intl(phone)}?text=${encodeURIComponent(text)}`;
+const firstName = n => String(n || '').trim().split(/\s+/)[0] || '';
+const fmtMomo = n => String(n || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3');
+function fillBday(dSel, mSel, val) {
+  $(dSel).innerHTML = '<option value="">Day</option>' + Array.from({ length: 31 }, (_, i) => `<option>${i + 1}</option>`).join('');
+  $(mSel).innerHTML = '<option value="">Month</option>' + MONTHS.map(m => `<option>${m}</option>`).join('');
+  const p = String(val || '').split(' '); $(dSel).value = p[1] ? p[0] : ''; $(mSel).value = p[1] || '';
+}
+const readBday = (dSel, mSel) => $(dSel).value && $(mSel).value ? $(dSel).value + ' ' + $(mSel).value : '';
+fillBday('rBD', 'rBM');
+// sermon notes button (videos and recordings)
+const notesBtn = x => x.notes ? `<button class="notes-btn" data-notes="${esc(x.id)}">📝 Notes</button>` : '';
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-notes]'); if (!b) return;
+  e.stopPropagation();
+  const all = [].concat(mediaAll || [], recAll || [], (info && info.media) || [], (info && info.recordings) || []);
+  const x = all.find(m => m.id === b.dataset.notes); if (!x) return;
+  openModal(`<h3>📝 ${esc(x.title)}</h3><p class="mute">${esc(x.preacher || x.speaker || '')}${(x.preacher || x.speaker) ? ' · ' : ''}${esc(prettyDate(x.date))}</p><div class="notes">${paras(x.notes)}</div>
+    <p class="center"><button class="btn sm" id="shareNotes">Share</button></p>`);
+  $('shareNotes').onclick = () => { const t = x.title + '\n\n' + x.notes + '\n\n— The Ekklesia Dominion'; if (navigator.share) navigator.share({ title: x.title, text: t }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(t); toast('Notes copied'); } };
+}, true);
+
+/* ---------- home extras ---------- */
+function renderExtras() {
+  if (!info) return;
+  const ann = info.announcements || [];
+  $('annWrap').hidden = !ann.length;
+  $('annList').innerHTML = ann.map(a => `<button class="ann" data-ann="${esc(a.id)}">
+    ${a.image ? `<span class="ann-img" style="background-image:url('${pic(a.image, 900)}')"></span>` : '<span class="ann-img plain">📢</span>'}
+    <span class="ann-t">${a.date ? `<small>${esc(prettyDate(a.date))}</small>` : ''}<b>${esc(a.title)}</b>${a.details ? `<i>${esc(a.details.slice(0, 90))}${a.details.length > 90 ? '…' : ''}</i>` : ''}</span></button>`).join('');
+  const dev = (info.devotions || [])[0];
+  $('devCard').hidden = !dev;
+  if (dev) $('devCard').innerHTML = `<small class="eyebrow">📖 ${dev.date === ymd() ? "Today's devotion" : 'Latest devotion'} · ${esc(prettyDate(dev.date))}</small>
+    <h3>${esc(dev.title)}</h3>${dev.scripture ? `<p class="scr">${esc(dev.scripture)}</p>` : ''}<p>${esc(dev.text.slice(0, 180))}${dev.text.length > 180 ? '…' : ''}</p><button class="link" data-go="mDev">Read it all →</button>`;
+  const t = info.testimonies || [];
+  $('testiWrap').hidden = !t.length;
+  $('testiList').innerHTML = t.slice(0, 8).map(x => `<div class="testi"><p>“${esc(x.text.slice(0, 220))}${x.text.length > 220 ? '…' : ''}”</p><small>— ${esc(x.name)} · ${esc(prettyDate(x.date))}</small></div>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ann]'); if (!b || !info) return;
+  const a = (info.announcements || []).find(x => x.id === b.dataset.ann); if (!a) return;
+  openModal(`${a.image ? `<img class="full" src="${pic(a.image, 1600)}" alt="">` : ''}<h3>${esc(a.title)}</h3>${a.date ? `<p class="mute">📅 ${esc(new Date(a.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p>` : ''}
+    <p>${paras(a.details)}</p>${a.link ? `<p><a class="btn sm gold" href="${esc(a.link)}" target="_blank" rel="noopener">Open link</a></p>` : ''}
+    <p class="center"><button class="btn sm" id="annShare">Share on WhatsApp</button></p>`);
+  $('annShare').onclick = () => open(`https://wa.me/?text=${encodeURIComponent(a.title + (a.date ? ' · ' + prettyDate(a.date) : '') + '\n\n' + (a.details || '') + '\n\nThe Ekklesia Dominion, Airport Ridge, Takoradi\n' + location.origin + location.pathname)}`, '_blank', 'noopener');
+});
+
+/* ---------- devotions ---------- */
+function renderDev() {
+  const list = (info && info.devotions) || [];
+  $('devEmpty').hidden = list.length > 0;
+  $('devList').innerHTML = list.map((d, i) => `<details class="card dev" ${i ? '' : 'open'}><summary><small>${esc(prettyDate(d.date))}</small><b>${esc(d.title)}</b></summary>
+    ${d.scripture ? `<p class="scr">${esc(d.scripture)}</p>` : ''}<div class="dev-text">${paras(d.text)}</div>${d.by ? `<p class="mute">— ${esc(d.by)}</p>` : ''}
+    <button class="link" data-devshare="${i}">Share on WhatsApp</button></details>`).join('');
+  const recs = ((info && info.recordings) || []).filter(r => /devotion/i.test(r.category || ''));
+  $('devRecWrap').hidden = !recs.length; $('devRec').innerHTML = recs.map(r => recItem(r)).join('');
+}
+$('devList').onclick = e => {
+  const b = e.target.closest('[data-devshare]'); if (!b) return;
+  const d = info.devotions[+b.dataset.devshare];
+  open(`https://wa.me/?text=${encodeURIComponent('📖 ' + d.title + (d.scripture ? '\n' + d.scripture : '') + '\n\n' + d.text + (d.by ? '\n\n— ' + d.by : '') + '\n\nThe Ekklesia Dominion')}`, '_blank', 'noopener');
+};
+
+/* ---------- prayer & testimonies ---------- */
+let pType = 'Prayer';
+$('pType').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; pType = b.dataset.v;
+  [...$('pType').children].forEach(x => x.classList.toggle('on', x === b));
+  $('pShareL').hidden = pType !== 'Testimony';
+  $('pTextL').firstChild.textContent = pType === 'Testimony' ? 'What has God done for you?' : 'What should we pray about?';
+  $('pText').placeholder = pType === 'Testimony' ? 'Share your testimony…' : 'Write your request. Only the pastors will see it.';
+};
+function renderPray() {
+  const me = store.get('people', [])[0] || {};
+  if (!$('pName').value) $('pName').value = me.name || ''; if (!$('pPhone').value) $('pPhone').value = me.phone || '';
+  const t = (info && info.testimonies) || [];
+  $('pTestiWrap').hidden = !t.length;
+  $('pTesti').innerHTML = t.map(x => `<div class="testi wide"><p>${paras(x.text)}</p><small>— ${esc(x.name)} · ${esc(prettyDate(x.date))}</small></div>`).join('');
+}
+$('pSend').onclick = async () => {
+  const text = $('pText').value.trim(); $('pMsg').textContent = '';
+  if (text.length < 5) return $('pMsg').textContent = pType === 'Testimony' ? 'Please write your testimony.' : 'Please write your prayer request.';
+  $('pSend').disabled = true;
+  try {
+    await api('prayer', { p: { type: pType, text, name: $('pName').value, phone: $('pPhone').value, share: pType === 'Testimony' && $('pShare').checked } });
+    $('pText').value = ''; $('pShare').checked = false;
+    $('pMsg').textContent = pType === 'Testimony' ? '✓ Thank you! Glory to God. The pastors have received your testimony.' : '✓ Received. The pastors will stand with you in prayer.';
+  } catch (e) { $('pMsg').textContent = netMsg(e); } finally { $('pSend').disabled = false; }
+};
+
+/* ---------- give ---------- */
+function renderGive() {
+  const g = (info && info.giving) || { momo: '0240525520', name: '', network: 'MTN Mobile Money' };
+  $('gNum').textContent = fmtMomo(g.momo); $('gNet').textContent = g.network; $('gName').textContent = g.name ? 'Name: ' + g.name : '';
+  const mtn = /mtn/i.test(g.network); $('gDial').hidden = !mtn;
+  const me = store.get('people', [])[0] || {};
+  if (!$('gnName').value) $('gnName').value = me.name || ''; if (!$('gnPhone').value) $('gnPhone').value = me.phone || '';
+}
+$('gCopy').onclick = () => { const n = String(((info && info.giving) || {}).momo || '0240525520'); (navigator.clipboard ? navigator.clipboard.writeText(n) : Promise.reject()).then(() => toast('Number copied: ' + n), () => toast(n)); };
+$('gnSend').onclick = async () => {
+  $('gnMsg').textContent = '';
+  const g = { name: $('gnName').value, phone: $('gnPhone').value, purpose: $('gnFor').value, amount: $('gnAmt').value, ref: $('gnRef').value };
+  if (!g.name.trim() || g.phone.replace(/\D/g, '').length < 9) return $('gnMsg').textContent = 'Please enter your name and the phone number you sent from.';
+  if (!(Number(String(g.amount).replace(/[^\d.]/g, '')) > 0)) return $('gnMsg').textContent = 'Enter the amount you sent.';
+  $('gnSend').disabled = true;
+  try { await api('giveNotice', { g }); $('gnAmt').value = ''; $('gnRef').value = ''; $('gnMsg').textContent = '✓ Thank you! God bless you. The finance team will confirm it.'; }
+  catch (e) { $('gnMsg').textContent = netMsg(e); } finally { $('gnSend').disabled = false; }
+};
+
+/* ---------- first-timers ---------- */
+let ftFirst = true;
+$('ftFirst').onclick = e => { const b = e.target.closest('button'); if (!b) return; ftFirst = b.dataset.v === '1'; [...$('ftFirst').children].forEach(x => x.classList.toggle('on', x === b)); };
+$('ftSend').onclick = async () => {
+  $('ftMsg').textContent = '';
+  const v = { name: $('ftName').value, phone: $('ftPhone').value, invited: $('ftInv').value, area: $('ftArea').value, first: ftFirst, prayer: $('ftPrayer').value,
+    like: [...$('ftLike').querySelectorAll('input:checked')].map(i => i.value) };
+  if (!v.name.trim() || v.phone.replace(/\D/g, '').length < 9) return $('ftMsg').textContent = 'Please enter your name and phone number.';
+  $('ftSend').disabled = true;
+  try {
+    await api('visitor', { v });
+    ['ftName', 'ftPhone', 'ftInv', 'ftArea', 'ftPrayer'].forEach(i => $(i).value = ''); $('ftLike').querySelectorAll('input').forEach(i => i.checked = false);
+    $('ftMsg').textContent = `✓ Thank you, ${firstName(v.name)}! You are welcome to the Ekklesia Dominion. Someone from the church will get in touch.`;
+  } catch (e) { $('ftMsg').textContent = netMsg(e); } finally { $('ftSend').disabled = false; }
+};
+
+/* ---------- cell reports ---------- */
+function renderCell() {
+  const me = store.get('people', [])[0] || {}, last = store.get('cellLast', {});
+  $('cDate').value = $('cDate').value || ymd();
+  if (!$('cCell').value) $('cCell').value = last.cell || me.cell || '';
+  if (!$('cLeader').value) $('cLeader').value = last.leader || me.name || '';
+}
+$('cSend').onclick = async () => {
+  $('cMsg').textContent = '';
+  const c = { date: $('cDate').value, cell: $('cCell').value, leader: $('cLeader').value, present: $('cPresent').value, newPeople: $('cNew').value, offering: $('cOff').value, report: $('cRep').value };
+  if (!c.cell.trim() || !c.leader.trim()) return $('cMsg').textContent = 'Enter the cell name and the leader’s name.';
+  $('cSend').disabled = true;
+  try { await api('cellReport', { c }); store.set('cellLast', { cell: c.cell, leader: c.leader }); ['cPresent', 'cNew', 'cOff', 'cRep'].forEach(i => $(i).value = ''); $('cMsg').textContent = '✓ Report sent. Thank you, leader!'; }
+  catch (e) { $('cMsg').textContent = netMsg(e); } finally { $('cSend').disabled = false; }
+};
+
 /* ======================================================================
    ADMIN
    ====================================================================== */
 let PIN = store.get('pin', ''), SHEET = store.get('sheet', '');
-const aPages = ['aDash', 'aAtt', 'aOff', 'aEv', 'aMem', 'aMedia', 'aRep'];
-const loaders = { aDash: loadDash, aAtt: loadAtt, aOff: loadOff, aEv: loadEv, aMem: loadMem, aMedia: loadAdminMedia, aRep: loadRep };
+const aPages = ['aDash', 'aAtt', 'aOff', 'aCare', 'aPray', 'aGive', 'aEv', 'aMem', 'aCell', 'aAnn', 'aMedia', 'aRep'];
+const loaders = { aDash: loadDash, aAtt: loadAtt, aOff: loadOff, aCare: loadCare, aPray: loadPr, aGive: loadGive, aEv: loadEv, aMem: loadMem, aCell: loadCells, aAnn: loadAnn, aMedia: loadAdminMedia, aRep: loadRep };
+const PAGE_AREA = { aDash: 'dash', aAtt: 'att', aOff: 'off', aCare: 'care', aPray: 'pray', aGive: 'give', aEv: 'ev', aMem: 'mem', aCell: 'cell', aAnn: 'ann', aMedia: 'media', aRep: 'rep' };
+let ME = store.get('me', null);
+const can = a => !ME || !ME.areas || ME.areas.includes(a);
+function applyAreas() {
+  document.querySelectorAll('#sideNav button, [data-qa]').forEach(b => { const p = b.dataset.a || b.dataset.qa; b.hidden = !can(PAGE_AREA[p]); });
+  $('whoAmI').textContent = ME ? (ME.role === 'Admin' ? 'Church admin' : ME.name + ' · ' + ME.role) : 'Church admin';
+}
 function aShow(p) {
+  if (!can(PAGE_AREA[p])) p = 'aDash';
   aPages.forEach(x => $(x).hidden = x !== p);
   document.querySelectorAll('#sideNav button').forEach(b => b.classList.toggle('on', b.dataset.a === p));
   loaders[p](); scrollTo(0, 0);
@@ -917,13 +1369,17 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-qa]'
 const aapi = (action, body = {}) => api(action, Object.assign({ pin: PIN }, body)).catch(e => { if (/PIN/.test(e.message)) logout(); throw e; });
 $('loginBtn').onclick = async () => {
   PIN = $('pin').value.trim(); $('loginErr').textContent = '';
-  try { const r = await api('login', { pin: PIN }); store.set('pin', PIN); SHEET = r.sheet; store.set('sheet', SHEET); enterAdmin(); }
+  try { const r = await api('login', { pin: PIN }); store.set('pin', PIN); SHEET = r.sheet; store.set('sheet', SHEET); ME = { role: r.role, name: r.name, areas: r.areas }; store.set('me', ME); enterAdmin(); }
   catch (e) { $('loginErr').textContent = netMsg(e); }
 };
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
-function logout() { PIN = ''; store.del('pin'); $('shell').hidden = true; $('login').hidden = false; }
+function logout() { PIN = ''; ME = null; store.del('pin'); store.del('me'); $('shell').hidden = true; $('login').hidden = false; }
 $('logout').onclick = logout;
-function enterAdmin() { $('login').hidden = true; $('shell').hidden = false; aShow('aDash'); }
+function enterAdmin() {
+  $('login').hidden = true; $('shell').hidden = false; applyAreas(); aShow('aDash');
+  api('login', { pin: PIN }).then(r => { ME = { role: r.role, name: r.name, areas: r.areas }; store.set('me', ME); SHEET = r.sheet; store.set('sheet', SHEET); applyAreas(); })
+    .catch(e => { if (e.server && /PIN/.test(e.message)) logout(); });
+}
 const loading = id => $(id).innerHTML = '<p class="empty">Loading…</p>';
 const failed = (id, e) => $(id).innerHTML = `<p class="err">${esc(netMsg(e))}</p>`;
 
@@ -961,17 +1417,33 @@ async function loadDash() {
   loading('dStats');
   try {
     const d = await aapi('dashboard');
+    const x = d.extra || {};
     $('dStats').innerHTML = [
       ['c1', '✅', 'Present today', d.todayCount, Object.keys(d.todayByEvent).length ? Object.entries(d.todayByEvent).map(([k, v]) => shortLabel(k) + ': ' + v).join(' · ') : 'No check-ins yet'],
-      ['c2', '👥', 'Members', d.members, `${d.workers} workers · ${d.choir} choir`],
-      ['c3', '💰', 'Offerings this month', money(d.offeringMonth), 'Tithe ' + money(d.titheMonth)],
-      ['c4', '📣', 'Souls reached this month', d.soulsMonth, `${d.followUps} awaiting follow-up`],
+      ['c2', '👥', 'Members', d.members, `${d.workers} worker${d.workers === 1 ? '' : 's'} · ${d.choir} choir`],
+      d.offeringMonth == null ? null : ['c3', '💰', 'Offerings this month', money(d.offeringMonth), 'Tithe ' + money(d.titheMonth)],
+      can('care') ? ['c4', '👋', 'First-timers this month', x.visitorsMonth || 0, `${x.visitorsNew || 0} not yet followed up`] : null,
+      can('care') ? ['c5', '💛', 'Missed 2+ weeks', x.missed || 0, 'Call or WhatsApp them'] : null,
+      x.prayerNew == null ? null : ['c2', '🙏', 'New prayer requests', x.prayerNew, 'Not yet prayed for'],
+      !can('ev') ? null : ['c4', '📣', 'Souls reached this month', d.soulsMonth, `${d.followUps} awaiting follow-up`],
+      x.givingPending == null ? null : ['c3', '🎁', 'MoMo notices to check', x.givingPending, 'Pending'],
+      can('cell') ? ['c1', '🏠', 'Cell reports this month', x.cellMonth || 0, 'From cell leaders'] : null,
       ['c5', '🚫', 'Refused check-ins today', d.refusedToday, 'Tried from outside church']
-    ].map(([c, ic, l, v, s]) => `<div class="stat ${c}"><span class="ic">${ic}</span><small>${esc(l)}</small><b>${esc(v)}</b><i>${esc(s)}</i></div>`).join('');
+    ].filter(Boolean).map(([c, ic, l, v, s]) => `<div class="stat ${c}"><span class="ic">${ic}</span><small>${esc(l)}</small><b>${esc(v)}</b><i>${esc(s)}</i></div>`).join('');
     const labels = d.weeks.map(w => new Date(w + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
     const s = {}; Object.keys(d.series).forEach(k => s[shortLabel(k)] = d.series[k]);
     $('dChartAtt').innerHTML = barChart(labels, s);
-    $('dChartOff').innerHTML = barChart(labels, { Offerings: d.money }, { money: true });
+    $('dOffCard').hidden = !d.money; if (d.money) $('dChartOff').innerHTML = barChart(labels, { Offerings: d.money }, { money: true });
+    const bd = x.birthdays || []; $('dBdays').parentElement.hidden = !x.birthdays;
+    $('dBdays').innerHTML = bd.length ? bd.map(b => `<div class="item"><div class="when">🎂<small>${b.inDays === 0 ? 'today' : b.inDays === 1 ? 'tomorrow' : esc(b.birthday)}</small></div><div class="grow"><b>${esc(b.name)}</b><br><span class="mute">${esc(b.birthday)}</span></div>${contactBtns(b.phone, `Happy birthday, ${firstName(b.name)}! 🎉 The whole family of The Ekklesia Dominion celebrates you. May the Lord bless you and keep you. You are going from glory to glory!`)}</div>`).join('') : '<p class="empty">No birthdays this week. Members add theirs when they register.</p>';
+    const attn = [
+      can('care') && x.visitorsNew ? ['aCare', '👋', `${x.visitorsNew} first-timer${x.visitorsNew > 1 ? 's' : ''} to follow up`] : null,
+      can('care') && x.missed ? ['aCare', '💛', `${x.missed} member${x.missed > 1 ? 's' : ''} not seen for 2+ weeks`] : null,
+      x.prayerNew ? ['aPray', '🙏', `${x.prayerNew} prayer request${x.prayerNew > 1 ? 's' : ''} waiting`] : null,
+      x.givingPending ? ['aGive', '🎁', `${x.givingPending} MoMo notice${x.givingPending > 1 ? 's' : ''} to check`] : null,
+      can('ev') && d.followUps ? ['aEv', '📣', `${d.followUps} soul${d.followUps > 1 ? 's' : ''} awaiting follow-up`] : null
+    ].filter(Boolean);
+    $('dAttn').innerHTML = attn.length ? attn.map(([p, ic, t]) => `<button class="item attn" data-qa="${p}"><div class="when">${ic}</div><div class="grow"><b>${esc(t)}</b></div><span>→</span></button>`).join('') : '<p class="empty">All caught up. Praise God!</p>';
     $('dTodayList').innerHTML = Object.keys(d.todayByEvent).length
       ? Object.entries(d.todayByEvent).map(([k, v]) => `<div class="item"><div class="when">${v}<small>present</small></div><div><b>${esc(k)}</b></div></div>`).join('') + '<button class="link" onclick="aShow(\'aAtt\')">Open full attendance →</button>'
       : '<p class="empty">No one has checked in today yet.</p>';
@@ -1065,8 +1537,8 @@ function renderMem() {
   const q = $('memQ').value.toLowerCase(), f = $('memF').value;
   const list = members.filter(m => (!q || [m.name, m.phone, m.ministry, m.cell, m.role].join(' ').toLowerCase().includes(q)) &&
     (!f || (f === 'choir' ? m.choir === 'Yes' : f === 'inactive' ? m.status === 'Inactive' : f === 'away' ? m.visits30 === 0 && m.status !== 'Inactive' : m.role === f)));
-  $('memList').innerHTML = `<p class="mute">${list.length} of ${members.length} people</p>` + (list.length ? `<table><tr><th>Name</th><th>Phone</th><th>Role</th><th>Ministry</th><th>Cell</th><th class="num">Visits (30 days)</th><th>Last seen</th></tr>
-    ${list.map(m => `<tr class="click" data-m="${esc(m.id)}"><td><b>${esc(m.name)}</b>${m.status === 'Inactive' ? ' <span class="pill late">Inactive</span>' : ''}</td><td>${esc(m.phone)}</td><td>${esc(m.role)}${m.choir === 'Yes' ? ' · Choir' : ''}</td><td>${esc(m.ministry)}</td><td>${esc(m.cell)}</td><td class="num">${m.visits30}</td><td>${esc(prettyDate(m.last))}</td></tr>`).join('')}</table>` : '');
+  $('memList').innerHTML = `<p class="mute">${list.length} of ${members.length} people</p>` + (list.length ? `<table><tr><th>Name</th><th>Phone</th><th>Role</th><th>Ministry</th><th>Cell</th><th>Birthday</th><th class="num">Visits (30 days)</th><th>Last seen</th></tr>
+    ${list.map(m => `<tr class="click" data-m="${esc(m.id)}"><td><b>${esc(m.name)}</b>${m.status === 'Inactive' ? ' <span class="pill late">Inactive</span>' : ''}</td><td>${esc(m.phone)}</td><td>${esc(m.role)}${m.choir === 'Yes' ? ' · Choir' : ''}</td><td>${esc(m.ministry)}</td><td>${esc(m.cell)}</td><td>${esc(m.birthday || '')}</td><td class="num">${m.visits30}</td><td>${esc(prettyDate(m.last))}</td></tr>`).join('')}</table>` : '');
 }
 $('memList').onclick = e => { const r = e.target.closest('[data-m]'); if (r) editMember(members.find(m => m.id === r.dataset.m)); };
 $('memAdd').onclick = () => editMember({ name: '', phone: '', role: 'Member', choir: 'No', ministry: '', cell: '', status: 'Active' });
@@ -1076,11 +1548,13 @@ function editMember(m) {
     <div class="form2"><label>Role<select id="eRole"><option ${m.role === 'Member' ? 'selected' : ''}>Member</option><option ${m.role === 'Church worker' ? 'selected' : ''}>Church worker</option></select></label>
     <label>Choir<select id="eChoir"><option ${m.choir !== 'Yes' ? 'selected' : ''}>No</option><option ${m.choir === 'Yes' ? 'selected' : ''}>Yes</option></select></label>
     <label>Ministry<input id="eMin" list="ministries" value="${esc(m.ministry)}"></label><label>Cell<input id="eCell" value="${esc(m.cell)}"></label>
-    <label>Status<select id="eStatus"><option ${m.status !== 'Inactive' ? 'selected' : ''}>Active</option><option ${m.status === 'Inactive' ? 'selected' : ''}>Inactive</option></select></label></div>
+    <label>Status<select id="eStatus"><option ${m.status !== 'Inactive' ? 'selected' : ''}>Active</option><option ${m.status === 'Inactive' ? 'selected' : ''}>Inactive</option></select></label>
+    <label>Birthday<span class="row bday"><select id="eBD"></select><select id="eBM"></select></span></label></div>
     <button class="btn gold" id="eSave">Save</button><p class="err" id="eErr"></p>`);
+  fillBday('eBD', 'eBM', m.birthday);
   $('eSave').onclick = async () => {
     try {
-      await aapi('memberSave', { m: { id: m.id, name: $('eName').value, phone: $('ePhone').value, role: $('eRole').value, choir: $('eChoir').value, ministry: $('eMin').value, cell: $('eCell').value, status: $('eStatus').value } });
+      await aapi('memberSave', { m: { id: m.id, name: $('eName').value, phone: $('ePhone').value, role: $('eRole').value, choir: $('eChoir').value, ministry: $('eMin').value, cell: $('eCell').value, status: $('eStatus').value, birthday: readBday('eBD', 'eBM') } });
       closeModal(); toast('Saved'); loadMem();
     } catch (e) { $('eErr').textContent = netMsg(e); }
   };
@@ -1185,10 +1659,13 @@ $('vList').onclick = async e => {
 };
 
 /* ---------- reports ---------- */
-const EXPORTS = { People: 'Members', Attendance: 'Attendance', Offerings: 'Offerings', Souls: 'Souls reached', Media: 'Sermons', Recordings: 'Voice recordings', Attempts: 'Refused check-ins', Events: 'Services timetable' };
-$('expBtns').innerHTML = Object.entries(EXPORTS).map(([k, v]) => `<button data-x="${k}">⬇ ${v}</button>`).join('');
+const EXPORTS = { People: ['Members', 'mem'], Attendance: ['Attendance', 'att'], Offerings: ['Offerings', 'off'], Giving: ['MoMo giving', 'give'], Visitors: ['First-timers', 'care'], Care: ['Care log', 'care'], Prayer: ['Prayer & testimonies', 'pray'], Souls: ['Souls reached', 'ev'], CellReports: ['Cell reports', 'cell'], Announcements: ['Announcements', 'ann'], Devotions: ['Devotions', 'ann'], Media: ['Sermons', 'media'], Recordings: ['Voice recordings', 'media'], Attempts: ['Refused check-ins', 'att'], Events: ['Services timetable', 'att'] };
 function loadRep() {
-  if (SHEET) $('sheetLink').href = SHEET;
+  $('expBtns').innerHTML = Object.entries(EXPORTS).filter(([k, v]) => can(v[1])).map(([k, v]) => `<button data-x="${k}">⬇ ${v[0]}</button>`).join('');
+  $('sheetLink').parentElement.hidden = !SHEET; if (SHEET) $('sheetLink').href = SHEET;
+  const isAdmin = !ME || ME.role === 'Admin';
+  $('pinCard').hidden = !isAdmin; $('sTik').closest('.card').hidden = !can('media');
+  $('lgCard').hidden = true; if (isAdmin) loadLogins();
   api('info').then(d => { const s = d.social || {}; $('sTik').value = s.tiktok || ''; $('sFb').value = s.facebook || ''; }).catch(() => {});
 }
 $('sSoc').onclick = async () => {
@@ -1222,6 +1699,190 @@ $('pSave').onclick = async () => {
   finally { $('pSave').disabled = false; }
 };
 
+
+/* ======================================================================
+   NEW ADMIN PAGES: care, prayer, giving, cells, announcements, logins
+   ====================================================================== */
+const contactBtns = (phone, msg) => phone && phone.replace(/\D/g, '').length >= 9 ? `<a class="cbtn" href="tel:${esc(phone.replace(/\s/g, ''))}">📞 Call</a><a class="cbtn wa" href="${esc(waLink(phone, msg))}" target="_blank" rel="noopener">💬 WhatsApp</a>` : '';
+const lastCare = c => c ? `<span class="pill on">${esc(c.action)} ${esc(prettyDate(c.date))}${c.by ? ' · ' + esc(c.by) : ''}</span>` : '<span class="pill new">Not contacted yet</span>';
+const CARE_ACTIONS = ['Called', 'WhatsApp', 'Visited', 'Prayed with', 'Birthday wish'];
+const logBtn = (id, name, def) => `<select class="cbtn" data-log="${esc(id)}" data-name="${esc(name)}"><option value="">✔ Log contact…</option>${CARE_ACTIONS.map(a => `<option ${a === def ? 'data-def' : ''}>${a}</option>`).join('')}</select>`;
+
+/* ---------- care & follow-up ---------- */
+let careData = null, careTab = 'visitors';
+const CARE_TABS = { visitors: '👋 First-timers', missed: '💛 We missed you', birthdays: '🎂 Birthdays' };
+$('careChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; careTab = b.dataset.c; renderCare(); };
+async function loadCare() { loading('careOut'); try { careData = await aapi('care'); renderCare(); } catch (e) { failed('careOut', e); } }
+const V_FOLLOW = ['New', 'Called', 'Visited', 'Now in church', 'Not reachable'];
+function renderCare() {
+  const d = careData;
+  $('careChips').innerHTML = Object.entries(CARE_TABS).map(([k, v]) => `<button data-c="${k}" class="${k === careTab ? 'on' : ''}">${v} <span class="pill">${d[k].length}</span></button>`).join('');
+  const church = 'The Ekklesia Dominion';
+  if (careTab === 'visitors') {
+    $('careNote').textContent = 'People who filled the welcome card in the app (More → I’m new here). Call or WhatsApp them within the week.';
+    $('careOut').innerHTML = d.visitors.length ? d.visitors.map(v => `<div class="pcard">
+      <div class="ptop"><div><b>${esc(v.name)}</b> <span class="mute">${esc(v.phone)}</span><br><small class="mute">Visited ${esc(prettyDate(v.date))}${v.first === 'Yes' ? ' · first time' : ''}${v.invited ? ' · invited by ' + esc(v.invited) : ''}${v.area ? ' · ' + esc(v.area) : ''}</small></div>
+      <select data-vf="${esc(v.id)}">${V_FOLLOW.map(x => `<option ${x === v.follow ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      ${v.like ? `<p>🙋 Would like to: <b>${esc(v.like)}</b></p>` : ''}${v.prayer ? `<p>🙏 ${esc(v.prayer)}</p>` : ''}
+      <div class="pact">${lastCare(v.care)}${contactBtns(v.phone, `Hello ${firstName(v.name)}, thank you for worshipping with us at ${church}! We were glad to have you. God bless you, and we look forward to seeing you again on Sunday at 8:30 AM.`)}${logBtn(v.id, v.name)}</div></div>`).join('')
+      : '<p class="empty card">No welcome cards yet. Invite first-timers to tap “I’m new” in the app, or show them the QR code.</p>';
+  } else if (careTab === 'missed') {
+    $('careNote').textContent = 'Active members not seen at any service, rehearsal or meeting for 14 days or more (people registered at least two weeks ago). Mark someone Inactive in Members to remove them from this list.';
+    $('careOut').innerHTML = d.missed.length ? d.missed.map(m => `<div class="pcard">
+      <div class="ptop"><div><b>${esc(m.name)}</b> <span class="mute">${esc(m.phone)}</span><br><small class="mute">${esc(m.role)}${m.ministry ? ' · ' + esc(m.ministry) : ''}${m.cell ? ' · ' + esc(m.cell) : ''}</small></div>
+      <span class="pill late">${m.last ? 'Last seen ' + esc(prettyDate(m.last)) + ' · ' + m.days + ' days' : 'Never checked in with the app'}</span></div>
+      <div class="pact">${lastCare(m.care)}${contactBtns(m.phone, `Hello ${firstName(m.name)}, we have missed you at ${church}! We hope you and your family are well. We're praying for you, and we'd love to see you on Sunday at 8:30 AM. God bless you.`)}${logBtn(m.id, m.name)}</div></div>`).join('')
+      : '<p class="empty card">Everyone has been in church in the last two weeks. Praise God!</p>';
+  } else {
+    $('careNote').textContent = 'Birthdays in the next 31 days. Members add their birthday when they register, or you can add it in Members.';
+    $('careOut').innerHTML = d.birthdays.length ? d.birthdays.map(b => `<div class="pcard"><div class="ptop"><div><b>${esc(b.name)}</b> <span class="mute">${esc(b.phone)}</span></div>
+      <span class="pill ${b.inDays ? '' : 'on'}">🎂 ${esc(b.birthday)} · ${b.inDays === 0 ? 'today!' : b.inDays === 1 ? 'tomorrow' : 'in ' + b.inDays + ' days'}</span></div>
+      <div class="pact">${contactBtns(b.phone, `Happy birthday, ${firstName(b.name)}! 🎉 The whole family of ${church} celebrates you today. May the Lord bless you, keep you and make His face shine upon you. You are going from glory to glory!`)}${logBtn(b.id, b.name, 'Birthday wish')}</div></div>`).join('')
+      : '<p class="empty card">No birthdays in the next month, or no one has added a birthday yet.</p>';
+  }
+}
+$('careOut').onchange = async e => {
+  const f = e.target.closest('[data-vf]');
+  if (f) { try { await aapi('visitorUpdate', { id: f.dataset.vf, follow: f.value }); careData.visitors.find(v => v.id === f.dataset.vf).follow = f.value; toast('Updated'); } catch (err) { toast(netMsg(err)); } return; }
+  const l = e.target.closest('[data-log]'); if (!l || !l.value) return;
+  try {
+    const r = await aapi('careLog', { c: { id: l.dataset.log, name: l.dataset.name, action: l.value } });
+    ['visitors', 'missed'].forEach(k => careData[k].forEach(x => { if (x.id === l.dataset.log) x.care = r; }));
+    toast('Logged: ' + l.value); renderCare();
+  } catch (err) { toast(netMsg(err)); l.value = ''; }
+};
+
+/* ---------- prayer & testimonies ---------- */
+let prData = [], prTab = 'New';
+const PR_STATUS = ['New', 'Prayed for', 'Answered'];
+$('prChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; prTab = b.dataset.c; renderPr(); };
+async function loadPr() { loading('prOut'); try { prData = await aapi('prayers'); renderPr(); } catch (e) { failed('prOut', e); } }
+function renderPr() {
+  const tabs = { New: x => x.status === 'New', Prayer: x => x.type === 'Prayer', Testimony: x => x.type === 'Testimony', All: () => true };
+  $('prChips').innerHTML = Object.keys(tabs).map(k => `<button data-c="${k}" class="${k === prTab ? 'on' : ''}">${k === 'New' ? 'Not yet prayed for' : k === 'Prayer' ? 'Prayer requests' : k === 'Testimony' ? 'Testimonies' : 'All'} <span class="pill">${prData.filter(tabs[k]).length}</span></button>`).join('');
+  const list = prData.filter(tabs[prTab]);
+  $('prOut').innerHTML = list.length ? list.map(p => `<div class="pcard ${p.type === 'Testimony' ? 'testi-c' : ''}">
+    <div class="ptop"><div><span class="pill ${p.type === 'Testimony' ? 'on' : 'new'}">${p.type === 'Testimony' ? '🙌 Testimony' : '🙏 Prayer'}</span> <b>${esc(p.name)}</b> <small class="mute">${esc(prettyDate(p.date.slice(0, 10)))}</small></div>
+    <select data-ps="${esc(p.id)}">${PR_STATUS.map(x => `<option ${x === p.status ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    <p>${paras(p.text)}</p>
+    <div class="pact">${p.type === 'Testimony' ? (p.share === 'Yes' ? `<label class="check inline"><input type="checkbox" data-show="${esc(p.id)}" ${p.show === 'Yes' ? 'checked' : ''}> Show in app</label>` : '<span class="pill">Private: did not agree to share</span>') : ''}
+    ${contactBtns(p.phone, `Hello ${firstName(p.name)}, this is ${'The Ekklesia Dominion'}. We received your ${p.type === 'Testimony' ? 'testimony. Glory to God!' : 'prayer request and we are standing with you in prayer.'} God bless you.`)}</div></div>`).join('')
+    : '<p class="empty card">Nothing here.</p>';
+}
+$('prOut').onchange = async e => {
+  const s = e.target.closest('[data-ps]'), c = e.target.closest('[data-show]');
+  try {
+    if (s) { await aapi('prayerUpdate', { id: s.dataset.ps, status: s.value }); prData.find(x => x.id === s.dataset.ps).status = s.value; toast('Updated'); renderPr(); }
+    if (c) { await aapi('prayerUpdate', { id: c.dataset.show, show: c.checked }); prData.find(x => x.id === c.dataset.show).show = c.checked ? 'Yes' : 'No'; toast(c.checked ? 'Shown in the app' : 'Hidden from the app'); }
+  } catch (err) { toast(netMsg(err)); if (c) c.checked = !c.checked; }
+};
+
+/* ---------- MoMo giving ---------- */
+let gvData = null;
+const GV_STATUS = ['Pending', 'Confirmed', 'Not received'];
+async function loadGive() {
+  loading('gvList');
+  try {
+    gvData = await aapi('givingList');
+    const s = gvData.settings; $('gsNum').value = s.momo; $('gsName').value = s.name; $('gsNet').value = s.network;
+    $('gvStats').innerHTML = [['c3', '✅', 'Confirmed this month', money(gvData.monthConfirmed), 'MoMo gifts checked'], ['c5', '⏳', 'Waiting to be checked', gvData.pending, 'Pending notices'], ['c1', '📱', 'Church MoMo', fmtMomo(s.momo), s.network]]
+      .map(([c, ic, l, v, sub]) => `<div class="stat ${c}"><span class="ic">${ic}</span><small>${esc(l)}</small><b>${esc(v)}</b><i>${esc(sub)}</i></div>`).join('');
+    $('gvList').innerHTML = gvData.list.length ? `<table><tr><th>Date</th><th>Name</th><th>For</th><th class="num">Amount</th><th>MoMo ID</th><th>Status</th></tr>${gvData.list.map(g => `<tr><td>${esc(prettyDate(g.date.slice(0, 10)))}</td><td>${esc(g.name)}<br><small class="mute">${esc(g.phone)}</small></td><td>${esc(g.purpose)}</td><td class="num">${money(g.amount)}</td><td>${esc(g.ref)}</td>
+      <td><select data-gv="${esc(g.id)}">${GV_STATUS.map(x => `<option ${x === g.status ? 'selected' : ''}>${x}</option>`).join('')}</select>${g.checked ? `<br><small class="mute">${esc(g.checked)}</small>` : ''}</td></tr>`).join('')}</table>`
+      : '<p class="empty">No notices yet. Members send one from the Give page after sending MoMo.</p>';
+  } catch (e) { failed('gvList', e); }
+}
+$('gvList').onchange = async e => { const s = e.target.closest('[data-gv]'); if (!s) return; try { await aapi('givingUpdate', { id: s.dataset.gv, status: s.value }); toast('Marked ' + s.value); loadGive(); } catch (err) { toast(netMsg(err)); } };
+$('gsSave').onclick = async () => {
+  $('gsErr').textContent = ''; $('gsSave').disabled = true;
+  try { const g = await aapi('givingSettings', { g: { momo: $('gsNum').value, name: $('gsName').value, network: $('gsNet').value } }); if (info) { info.giving = g; store.set('info', info); } toast('MoMo details saved'); loadGive(); }
+  catch (e) { $('gsErr').textContent = netMsg(e); } finally { $('gsSave').disabled = false; }
+};
+
+/* ---------- cell reports ---------- */
+async function loadCells() {
+  loading('clList');
+  try {
+    const d = await aapi('cellReports');
+    $('clSum').innerHTML = d.cells.length ? `<table><tr><th>Cell</th><th class="num">Meetings</th><th class="num">Average present</th><th class="num">New people</th><th class="num">Offering</th></tr>${d.cells.map(c => `<tr><td><b>${esc(c.cell)}</b></td><td class="num">${c.meetings}</td><td class="num">${Math.round(c.present / c.meetings)}</td><td class="num">${c.newPeople}</td><td class="num">${money(c.offering)}</td></tr>`).join('')}</table>` : '<p class="empty">No reports in the last 30 days.</p>';
+    $('clList').innerHTML = d.list.length ? d.list.map(r => `<div class="pcard"><div class="ptop"><div><b>${esc(r.cell)}</b> <small class="mute">${esc(prettyDate(r.date))} · led by ${esc(r.leader)}</small></div><button class="del" data-cdel="${esc(r.id)}">Remove</button></div>
+      <p><span class="pill">👥 ${r.present} present</span> <span class="pill new">🆕 ${r.newPeople} new</span> <span class="pill on">${money(r.offering)}</span></p>${r.report ? `<p>${paras(r.report)}</p>` : ''}</div>`).join('') : '<p class="empty">No cell reports yet. Cell leaders send them from the app: More → Cell report.</p>';
+  } catch (e) { failed('clList', e); }
+}
+$('clList').onclick = async e => { const b = e.target.closest('[data-cdel]'); if (!b || !confirm('Remove this report?')) return; try { await aapi('cellDel', { id: b.dataset.cdel }); toast('Removed'); loadCells(); } catch (err) { toast(netMsg(err)); } };
+
+/* ---------- announcements & devotions ---------- */
+$('dvDate').value = ymd();
+async function loadAnn() {
+  loading('anList'); loading('dvList');
+  try {
+    const [an, inf] = await Promise.all([aapi('annList'), api('info')]);
+    info = inf; store.set('info', info);
+    const t = ymd(), live = new Set((info.announcements || []).map(a => a.id));
+    $('anList').innerHTML = an.length ? an.map(a => `<div class="item">${a.image ? `<span class="thumbsq" style="background-image:url('${pic(a.image, 300)}')"></span>` : '<div class="when">📢</div>'}
+      <div class="grow"><b>${esc(a.title)}</b><br><small class="mute">Posted ${esc(prettyDate(a.posted))}${a.date ? ' · event ' + esc(prettyDate(a.date)) : ''}${a.until ? ' · until ' + esc(prettyDate(a.until)) : ''}</small> ${live.has(a.id) ? '<span class="pill on">Showing</span>' : '<span class="pill">Ended</span>'}</div>
+      <button class="del" data-andel="${esc(a.id)}">Remove</button></div>`).join('') : '<p class="empty">No announcements yet.</p>';
+    loadDevAdmin();
+  } catch (e) { failed('anList', e); }
+}
+async function loadDevAdmin(list) {
+  try {
+    if (!list) list = (await aapi('export', { name: 'Devotions' })).rows.map(r => ({ date: String(r[0]).slice(0, 10), title: r[1], scripture: r[2], by: r[4], id: r[5] })).sort((a, b) => a.date < b.date ? 1 : -1);
+    const t = ymd();
+    $('dvList').innerHTML = list.length ? list.map(d => `<div class="item"><div class="when">${esc(prettyDate(d.date).split(' ').slice(1).join(' '))}<small>${d.date > t ? 'coming' : d.date === t ? 'today' : ''}</small></div><div class="grow"><b>${esc(d.title)}</b><br><small class="mute">${esc(d.scripture || '')}${d.by ? ' · ' + esc(d.by) : ''}</small></div><button class="del" data-dvdel="${esc(d.id)}">Remove</button></div>`).join('') : '<p class="empty">No devotions yet.</p>';
+  } catch (e) { failed('dvList', e); }
+}
+$('anList').onclick = async e => { const b = e.target.closest('[data-andel]'); if (!b || !confirm('Remove this announcement from the app?')) return; try { await aapi('annDel', { id: b.dataset.andel }); toast('Removed'); loadAnn(); } catch (err) { toast(netMsg(err)); } };
+$('dvList').onclick = async e => { const b = e.target.closest('[data-dvdel]'); if (!b || !confirm('Remove this devotion?')) return; try { await aapi('devDel', { id: b.dataset.dvdel }); toast('Removed'); loadDevAdmin(); } catch (err) { toast(netMsg(err)); } };
+$('anSave').onclick = async () => {
+  $('anErr').textContent = '';
+  if (!$('anTitle').value.trim()) return $('anErr').textContent = 'Give the announcement a title.';
+  const link = $('anLink').value.trim(); if (link && !/^https:\/\//i.test(link)) return $('anErr').textContent = 'The link must start with https://';
+  $('anSave').disabled = true; $('anSave').textContent = 'Posting…';
+  try {
+    const f = $('anImg').files[0], image = f ? await shrink(f, 1400) : '';
+    await aapi('annSave', { a: { title: $('anTitle').value, details: $('anDet').value, date: $('anDate').value, until: $('anUntil').value, link, image } });
+    ['anTitle', 'anDet', 'anDate', 'anUntil', 'anLink', 'anImg'].forEach(i => $(i).value = ''); toast('Announcement posted'); loadAnn();
+  } catch (e) { $('anErr').textContent = netMsg(e); } finally { $('anSave').disabled = false; $('anSave').textContent = 'Post announcement'; }
+};
+$('dvSave').onclick = async () => {
+  $('dvErr').textContent = '';
+  if (!$('dvTitle').value.trim() || $('dvText').value.trim().length < 10) return $('dvErr').textContent = 'Enter the title and the message.';
+  $('dvSave').disabled = true;
+  try {
+    const r = await aapi('devSave', { d: { date: $('dvDate').value, title: $('dvTitle').value, scripture: $('dvScr').value, text: $('dvText').value, by: $('dvBy').value } });
+    ['dvTitle', 'dvScr', 'dvText'].forEach(i => $(i).value = ''); toast('Devotion posted'); loadDevAdmin(r.list);
+  } catch (e) { $('dvErr').textContent = netMsg(e); } finally { $('dvSave').disabled = false; }
+};
+
+/* ---------- sermon notes (admin) ---------- */
+function editNotes(x) {
+  openModal(`<h3>📝 Notes: ${esc(x.title)}</h3><p class="mute">Outline, scriptures and key points. Members see a “Notes” button on this sermon.</p>
+    <textarea id="ntText" rows="14">${esc(x.notes || '')}</textarea><button class="btn gold" id="ntSave">Save notes</button><p class="err" id="ntErr"></p>`);
+  $('ntSave').onclick = async () => {
+    try { await aapi('notesSave', { n: { id: x.id, title: x.title, notes: $('ntText').value } }); x.notes = $('ntText').value.trim(); closeModal(); toast('Notes saved'); loadAdminMedia(); }
+    catch (e) { $('ntErr').textContent = netMsg(e); }
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ednotes]'); if (!b) return;
+  e.stopPropagation(); const x = [].concat(mediaAll || [], recAll || []).find(m => m.id === b.dataset.ednotes); if (x) editNotes(x);
+}, true);
+
+/* ---------- leader logins ---------- */
+async function loadLogins() {
+  try {
+    const d = await aapi('logins'); $('lgCard').hidden = false;
+    $('lgList').innerHTML = d.list.length ? `<table><tr><th>Name</th><th>Role</th><th>PIN</th><th>Added</th><th></th></tr>${d.list.map(l => `<tr><td><b>${esc(l.name)}</b></td><td>${esc(l.role)}</td><td><code>${esc(l.pin)}</code></td><td>${esc(prettyDate(l.added))}</td><td><button class="del" data-lgdel="${esc(l.id)}">Remove</button></td></tr>`).join('')}</table>` : '<p class="empty">No leader logins yet. Only the main admin PIN works.</p>';
+  } catch (e) { $('lgCard').hidden = true; }
+}
+$('lgSave').onclick = async () => {
+  $('lgErr').textContent = ''; $('lgSave').disabled = true;
+  try { await aapi('loginSave', { l: { name: $('lgName').value, role: $('lgRole').value, pin: $('lgPin').value } }); $('lgName').value = ''; $('lgPin').value = ''; toast('Login added'); loadLogins(); }
+  catch (e) { $('lgErr').textContent = netMsg(e); } finally { $('lgSave').disabled = false; }
+};
+$('lgList').onclick = async e => { const b = e.target.closest('[data-lgdel]'); if (!b || !confirm('Remove this login? That PIN will stop working.')) return; try { await aapi('loginDel', { id: b.dataset.lgdel }); toast('Removed'); loadLogins(); } catch (err) { toast(netMsg(err)); } };
+
 /* ======================================================================
    ROUTING
    ====================================================================== */
@@ -1236,10 +1897,10 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.23-2';
+const APP_VERSION = '2026.12.23-3';
 async function checkVersion() {
   try {
-    const v = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+    const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
     if (v && v !== APP_VERSION && !document.getElementById('upd')) {
       const d = document.createElement('div'); d.id = 'upd'; d.className = 'upd';
       d.innerHTML = '<span>✨ A new version of the app is ready</span><button>Refresh</button>';
