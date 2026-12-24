@@ -291,6 +291,16 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
 .card.flash{outline:3px solid var(--gold);transition:outline .3s}
 
 .queue{margin-top:10px}.qrow{padding:8px 0;border-bottom:1px solid #f1ead9;display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}.qrow .bar{grid-column:1/-1;margin-top:4px;height:6px}.qrow.ok b{color:#2e7d32}.qrow.no b{color:#c62828}
+
+.voicebox{margin:4px 0 14px;padding:12px 14px;border:1px dashed var(--gold,#c9962b);border-radius:14px;background:rgba(201,150,43,.06)}
+.voicebox .vb-or{margin:0 0 8px}
+.voicebox .vb-row{display:flex;gap:10px;flex-wrap:wrap}
+.voicebox .vb-done{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.voicebox audio{width:100%}
+.voicebox .rec-on{animation:recpulse 1s infinite}
+@keyframes recpulse{50%{opacity:.6}}
+.vplay{margin:6px 0}
+.vplay audio{width:100%;margin-top:6px}
 .qrpix{width:260px;height:260px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}</style>
 </head>
 <body>
@@ -454,6 +464,15 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <h2>🙏 Prayer &amp; testimonies</h2>
         <div class="seg" id="pType"><button type="button" data-v="Prayer" class="on">Prayer request</button><button type="button" data-v="Testimony">Testimony</button></div>
         <label id="pTextL">What should we pray about?<textarea id="pText" rows="5" placeholder="Write your request. Only the pastors will see it."></textarea></label>
+        <div class="voicebox" id="pVoice">
+          <p class="mute vb-or">Can't type? Record your voice instead (up to 3 minutes).</p>
+          <div class="vb-row">
+            <button type="button" class="btn ghost" id="pRec">🎙️ Record voice</button>
+            <button type="button" class="btn gold" id="pStop" hidden>⏹ Stop <span id="pTime">0:00</span></button>
+          </div>
+          <div class="vb-done" id="pDone" hidden><audio id="pAudio" controls></audio><button type="button" class="link" id="pDel">Delete and record again</button></div>
+          <p class="err" id="pRecErr"></p>
+        </div>
         <div class="form2">
           <label>Your name (optional)<input id="pName" autocomplete="name"></label>
           <label>Phone (optional)<input id="pPhone" type="tel" inputmode="tel" placeholder="If you want a pastor to call"></label>
@@ -1318,13 +1337,40 @@ function renderPray() {
   $('pTestiWrap').hidden = !t.length;
   $('pTesti').innerHTML = t.map(x => `<div class="testi wide"><p>${paras(x.text)}</p><small>— ${esc(x.name)} · ${esc(prettyDate(x.date))}</small></div>`).join('');
 }
+/* voice note for prayer / testimony */
+let pBlob = null, pRecorder = null, pTimer = null;
+const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
+function pResetVoice() { pBlob = null; $('pDone').hidden = true; $('pAudio').removeAttribute('src'); $('pRec').hidden = false; $('pStop').hidden = true; $('pRecErr').textContent = ''; }
+$('pRec').onclick = async () => {
+  $('pRecErr').textContent = '';
+  if (!navigator.mediaDevices || !window.MediaRecorder) return $('pRecErr').textContent = 'This phone\'s browser cannot record here. Please type instead, or open the app in Chrome.';
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { return $('pRecErr').textContent = 'Please allow the microphone to record your voice.'; }
+  const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  const chunks = []; pRecorder = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 48000 } : undefined);
+  pRecorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  pRecorder.onstop = () => {
+    stream.getTracks().forEach(t => t.stop()); clearInterval(pTimer);
+    pBlob = new Blob(chunks, { type: pRecorder.mimeType || type || 'audio/webm' });
+    $('pAudio').src = URL.createObjectURL(pBlob); $('pDone').hidden = false; $('pStop').hidden = true; $('pRec').hidden = true;
+  };
+  pRecorder.start(1000);
+  const t0 = Date.now(); $('pRec').hidden = true; $('pStop').hidden = false; $('pStop').classList.add('rec-on'); $('pTime').textContent = '0:00';
+  pTimer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('pTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 180) pRecorder.stop(); }, 500);
+};
+$('pStop').onclick = () => { if (pRecorder && pRecorder.state === 'recording') pRecorder.stop(); };
+$('pDel').onclick = pResetVoice;
 $('pSend').onclick = async () => {
   const text = $('pText').value.trim(); $('pMsg').textContent = '';
-  if (text.length < 5) return $('pMsg').textContent = pType === 'Testimony' ? 'Please write your testimony.' : 'Please write your prayer request.';
-  $('pSend').disabled = true;
+  if (pRecorder && pRecorder.state === 'recording') return $('pMsg').textContent = 'Tap Stop to finish your recording first.';
+  if (text.length < 5 && !pBlob) return $('pMsg').textContent = pType === 'Testimony' ? 'Please write or record your testimony.' : 'Please write or record your prayer request.';
+  if (pBlob && pBlob.size > 6 * 1024 * 1024) return $('pMsg').textContent = 'The recording is too long. Please keep it under 3 minutes.';
+  $('pSend').disabled = true; if (pBlob) $('pMsg').textContent = 'Sending your voice note…';
   try {
-    await api('prayer', { p: { type: pType, text, name: $('pName').value, phone: $('pPhone').value, share: pType === 'Testimony' && $('pShare').checked } });
-    $('pText').value = ''; $('pShare').checked = false;
+    const voice = pBlob ? { mime: pBlob.type, data: await blobB64(pBlob) } : null;
+    await api('prayer', { p: { type: pType, text, name: $('pName').value, phone: $('pPhone').value, share: pType === 'Testimony' && $('pShare').checked, voice } });
+    $('pText').value = ''; $('pShare').checked = false; pResetVoice();
     $('pMsg').textContent = pType === 'Testimony' ? '✓ Thank you! Glory to God. The pastors have received your testimony.' : '✓ Received. The pastors will stand with you in prayer.';
   } catch (e) { $('pMsg').textContent = netMsg(e); } finally { $('pSend').disabled = false; }
 };
@@ -1863,11 +1909,18 @@ function renderPr() {
   $('prOut').innerHTML = list.length ? list.map(p => `<div class="pcard ${p.type === 'Testimony' ? 'testi-c' : ''}">
     <div class="ptop"><div><span class="pill ${p.type === 'Testimony' ? 'on' : 'new'}">${p.type === 'Testimony' ? '🙌 Testimony' : '🙏 Prayer'}</span> <b>${esc(p.name)}</b> <small class="mute">${esc(prettyDate(p.date.slice(0, 10)))}</small></div>
     <select data-ps="${esc(p.id)}">${PR_STATUS.map(x => `<option ${x === p.status ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-    <p>${paras(p.text)}</p>
+    ${p.text && p.text !== '(voice note)' ? `<p>${paras(p.text)}</p>` : ''}${p.voice ? `<div class="vplay" data-vp="${esc(p.id)}"><button class="btn sm gold">▶ Play voice note</button></div>` : ''}
     <div class="pact">${p.type === 'Testimony' ? (p.share === 'Yes' ? `<label class="check inline"><input type="checkbox" data-show="${esc(p.id)}" ${p.show === 'Yes' ? 'checked' : ''}> Show in app</label>` : '<span class="pill">Private: did not agree to share</span>') : ''}
     ${contactBtns(p.phone, `Hello ${firstName(p.name)}, this is ${'The Ekklesia Dominion'}. We received your ${p.type === 'Testimony' ? 'testimony. Glory to God!' : 'prayer request and we are standing with you in prayer.'} God bless you.`)}</div></div>`).join('')
     : '<p class="empty card">Nothing here.</p>';
 }
+$('prOut').addEventListener('click', async e => {
+  const w = e.target.closest('[data-vp] button'); if (!w) return;
+  const box = w.parentElement; w.disabled = true; w.textContent = 'Loading…';
+  try { const r = await aapi('prayerVoice', { id: box.dataset.vp }); const bin = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
+    box.innerHTML = `<audio controls autoplay src="${URL.createObjectURL(new Blob([bin], { type: r.mime }))}"></audio>`; }
+  catch (err) { toast(netMsg(err)); w.disabled = false; w.textContent = '▶ Play voice note'; }
+});
 $('prOut').onchange = async e => {
   const s = e.target.closest('[data-ps]'), c = e.target.closest('[data-show]');
   try {
@@ -1996,7 +2049,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.23-6';
+const APP_VERSION = '2026.12.24-1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
