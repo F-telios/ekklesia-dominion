@@ -54,6 +54,19 @@ html.hidecur #stage{cursor:none}
 #scr.box .body{background:rgba(18,10,3,.95);-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);max-height:calc(min(60cqh, 27cqh * var(--ss)))}
 #scr.box .track{position:relative;top:0;white-space:normal;padding:2cqh 2cqw;font-size:calc(3.8cqh * var(--ss));line-height:1.4;transform:none}
 #scr.box .track .ln{display:block;text-align:center}
+/* half screen: preacher in the top half, scripture filling the bottom half */
+#stage.half #scr{top:50cqh;height:auto;max-height:none;background:rgba(14,8,2,.96)}
+#stage.half #scr .tag{font-size:4.4cqh;padding:1.2cqh 2.2cqw}
+#stage.half #scr .body{max-height:none;flex:1;background:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent)}
+#stage.half #scr.box .track{font-size:7cqh;line-height:1.3;padding:1.6cqh 2.4cqw;font-weight:600}
+#stage.half #scr .track sup{font-size:3.4cqh;vertical-align:2.6cqh}
+#stage.half #nameStrip{max-width:92cqw}
+#stage.half #nameStrip b{font-size:7cqh}
+#stage.half #nameStrip span{font-size:4.2cqh}
+#stage.half #nameStrip .body{padding:2cqh 3cqw}
+#stage.half #nameStrip .tag{font-size:7cqh;padding:0 1.6cqw}
+#stage.half #bug img{width:12cqh;height:12cqh}
+#stage.half #bug span{font-size:3.2cqh}
 #nameStrip{width:max-content;max-width:70cqw;right:auto;height:auto}
 #nameStrip .body{padding:1.4cqh 2.2cqw;display:flex;flex-direction:column;justify-content:center}
 #nameStrip b{font-size:3.6cqh;font-weight:900;letter-spacing:.1cqh}
@@ -149,7 +162,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <div id="liveDot">LIVE</div>
     <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
     <div id="nameStrip" class="lt"><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
-    <div id="scr" class="lt"><div class="tag"><span>📖</span><span id="scrRef"></span></div><div class="body"><div class="track" id="scrTrack"></div></div></div>
+    <div id="scr" class="lt"><div class="tag"><span>📖</span><span id="scrRef"></span><span id="scrPage" style="margin-left:auto;opacity:.6;font-size:.75em"></span></div><div class="body"><div class="track" id="scrTrack"></div></div></div>
     <div id="ann"><div class="tag">ANNOUNCEMENTS</div><div class="body"><div class="track" id="annTrack"></div></div><div class="clock" id="clock"></div></div>
   </div>
   <div id="outHelp">Double-click (or press <b>F</b>) for full screen · drag this window to the TV first</div>
@@ -196,7 +209,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         </div>
         <div class="row">
           <span style="font-size:13px;font-weight:700">Text size</span>
-          <div class="seg" style="flex:1" id="sizeSeg"><button data-size="1">Normal</button><button data-size="1.5">Large</button><button data-size="2">Extra large</button></div>
+          <div class="seg" style="flex:1" id="sizeSeg"><button data-size="1">Normal</button><button data-size="1.5">Large</button><button data-size="2">Extra large</button><button data-size="half">Half screen</button></div>
         </div>
         <div class="row"><span style="font-size:13px;font-weight:700;width:90px">Speed</span><input type="range" id="scrSpeed" min="3" max="20" step="1"><span id="scrSpeedV" style="font-size:12px;width:26px"></span></div>
         <div class="now" id="scrNow">Nothing showing yet.</div>
@@ -347,7 +360,7 @@ function remoteControl(code) {
 }
 function defaults() {
   return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false }, follow: true, live: false,
-    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 1.5 }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' } };
+    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' } };
 }
 let lastScr = '', lastAnn = '';
 function applyState(s) {
@@ -355,13 +368,14 @@ function applyState(s) {
   applyCam(s.cam || {});
   const stage = $('stage'), scrOn = !!(s.scr && s.scr.on && s.scr.item);
   // scripture / song lower third
-  const ss = s.scr.size || 1.5; stage.style.setProperty('--ss', ss); stage.style.setProperty('--as', ss >= 2 ? 1.45 : ss >= 1.5 ? 1.25 : 1);
-  const key = JSON.stringify([scrOn && s.scr.item, s.scr.style, s.scr.speed, ss]);
+  const half = (s.scr.size || 'half') === 'half', ss = half ? 2 : (+s.scr.size || 1.5);
+  stage.classList.toggle('half', half); stage.style.setProperty('--ss', ss); stage.style.setProperty('--as', ss >= 2 ? 1.45 : ss >= 1.5 ? 1.25 : 1);
+  const key = JSON.stringify([scrOn && s.scr.item, s.scr.style, s.scr.speed, ss, half]);
   if (key !== lastScr) {
     lastScr = key;
     const it = s.scr.item;
     if (scrOn) {
-      const box = s.scr.style === 'box' || it.kind === 'lines';
+      const box = half || s.scr.style === 'box' || it.kind === 'lines';
       $('scr').classList.toggle('box', box);
       $('scrRef').textContent = it.ref || '';
       $('scrTrack').innerHTML = it.kind === 'lines' ? (it.lines || []).map(l => `<span class="ln">${esc(l)}</span>`).join('')
@@ -402,10 +416,31 @@ function crawl(name, track, body, speed, onLoop) {
 function crawlScr() {
   const t = $('scrTrack'), b = $('scr').querySelector('.body');
   if (anims.scr) { anims.scr.cancel(); anims.scr = null; }
+  clearTimeout(pageT);
   if (!S || !$('scr').classList.contains('on')) return;
   if ($('scr').classList.contains('box')) {
     // box: scroll upwards slowly only if the passage is taller than the box
     requestAnimationFrame(() => {
+      clearTimeout(pageT); $('scrPage').textContent = '';
+      if ($('stage').classList.contains('half')) {
+        const it = S.scr.item || {}, fit = min => { let f = 8.5; t.style.fontSize = f + 'cqh'; while (f > min && t.scrollHeight > b.clientHeight) { f -= 0.25; t.style.fontSize = f + 'cqh'; } return t.scrollHeight <= b.clientHeight; };
+        if (fit(6.2) || !(it.verses && it.verses.length > 1)) { if (!fit(6.2)) fit(4.6); }
+        else {
+          // too long to read at a large size: show it a few verses at a time
+          const vs = it.verses, pages = []; let cur = [];
+          const html = arr => arr.map(v => `<sup>${v.n}</sup>` + esc(v.t)).join(' ');
+          t.style.fontSize = '6.2cqh';
+          vs.forEach(v => { t.innerHTML = html(cur.concat(v)); if (cur.length && t.scrollHeight > b.clientHeight) { pages.push(cur); cur = [v]; } else cur.push(v); });
+          if (cur.length) pages.push(cur);
+          let i = 0;
+          const show = () => {
+            t.innerHTML = html(pages[i]); fit(4.6); $('scrPage').textContent = (i + 1) + ' / ' + pages.length;
+            const words = pages[i].reduce((n, v) => n + v.t.split(' ').length, 0);
+            pageT = setTimeout(() => { i = (i + 1) % pages.length; show(); }, Math.max(6000, words * 520 * 8 / Math.max(3, S.scr.speed || 8)));
+          };
+          show(); return;
+        }
+      } else t.style.fontSize = '';
       const over = t.scrollHeight - b.clientHeight; if (over <= 4) return;
       const H = $('stage').clientHeight, px = H * Math.max(2, S.scr.speed) / 400;
       const dur = over / px * 1000;
@@ -420,6 +455,7 @@ function crawlAnn() {
   if (!S || !$('ann').classList.contains('on')) return;
   requestAnimationFrame(() => crawl('ann', $('annTrack'), $('ann').querySelector('.body'), S.ann.speed || 8));
 }
+let pageT = 0;
 let rsT = 0; function restartCrawls() { clearTimeout(rsT); rsT = setTimeout(() => { crawlScr(); crawlAnn(); }, 150); }
 
 /* ---------- camera feed on the stage ---------- */
@@ -490,7 +526,7 @@ function studioInit() {
   ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name);
   ST.live = false;
   if (ST.v !== 2 && ST.v !== 3) { ST.logo = defaults().logo; }
-  if (ST.v !== 3) { ST.scr.size = 1.5; ST.v = 3; }
+  if (ST.v !== 4) { ST.scr.size = 'half'; ST.v = 4; }
   if (!ST.cam.room) ST.cam.room = newRoom();
   if (!ST.ctl) ST.ctl = newRoom();
   store.set('state', ST);
@@ -518,7 +554,7 @@ function studioInit() {
   $('refHide').onclick = () => { ST.scr.on = false; changed(); };
   document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { ST.scr.style = b.dataset.style; changed(); });
   $('scrSpeed').oninput = () => { ST.scr.speed = +$('scrSpeed').value; changed(); };
-  document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { ST.scr.size = +b.dataset.size; changed(); });
+  document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { ST.scr.size = b.dataset.size === 'half' ? 'half' : +b.dataset.size; changed(); });
   // announcements
   $('annText').oninput = () => { ST.ann.items = $('annText').value.split('\n').map(s => s.trim()).filter(Boolean); changed(true); };
   $('annToggle').onclick = () => { ST.ann.on = !ST.ann.on; if (ST.ann.on && !ST.ann.items.length) $('annMsg').textContent = 'Type at least one announcement first.'; changed(); };
@@ -570,7 +606,7 @@ function render() {
   $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
   $('follow').checked = ST.follow;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === ST.scr.style));
-  document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', +b.dataset.size === (ST.scr.size || 1.5)));
+  document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', String(b.dataset.size) === String(ST.scr.size || 'half')));
   $('scrSpeed').value = ST.scr.speed; $('scrSpeedV').textContent = ST.scr.speed;
   $('annSpeed').value = ST.ann.speed; $('annSpeedV').textContent = ST.ann.speed;
   const it = ST.scr.item;
