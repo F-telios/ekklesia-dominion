@@ -301,6 +301,41 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
 @keyframes recpulse{50%{opacity:.6}}
 .vplay{margin:6px 0}
 .vplay audio{width:100%;margin-top:6px}
+/* ---- Bible study, duty roster, choir, building project ---- */
+.bar{height:10px;background:#f1e7d2;border-radius:99px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px}
+.bar.big{height:16px}
+.today{background:linear-gradient(135deg,#2a1606,#4a2a0e);color:#fff;border-radius:16px;padding:16px;margin-top:10px}
+.today small{color:var(--gold2);font-weight:700;letter-spacing:.04em}.today b{display:block;font-size:22px;margin:4px 0 12px}
+.today .btns{margin:0}.today .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);text-decoration:none}
+.small{font-size:13px}
+.ok{color:var(--ok)}
+.quiz .qq{margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f1ead9}
+.quiz .opt{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:6px;font-weight:400}
+.quiz .opt input{width:auto;margin:0}.quiz .opt.right{border-color:var(--ok);background:#eaf6ee}.quiz .opt.wrong{border-color:var(--bad);background:#fbeceb}
+.lb{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #f4ecdc}.lb span{width:24px;height:24px;border-radius:50%;background:#f6e2b4;display:grid;place-items:center;font-size:12px;font-weight:800}
+.lb b{flex:1;font-weight:600}.lb em{font-style:normal;font-weight:800;color:var(--gold)}
+.grid2.tight{gap:18px}
+.note{border-top:1px solid #f1ead9;padding:10px 0}.note summary{cursor:pointer}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#f1e7d2;color:var(--brown2)}.tag.ok{background:#e3f3e8;color:var(--ok)}.tag.warn{background:#fdeedd;color:#b35c0c}
+.duty,.pledge{padding:12px 0;border-bottom:1px solid #f1ead9}.duty .btns{margin:8px 0 0}
+.rgroup{margin-bottom:14px}.rgroup>b{display:block;margin-bottom:4px;color:var(--brown2)}
+.rrow{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed #efe5d2;font-size:15px}.rrow .team{min-width:96px;font-weight:700;color:var(--gold)}
+.songs{display:flex;flex-direction:column;gap:8px}.song{display:flex;gap:12px;align-items:center;text-align:left;background:#fffaf0;border:1px solid var(--line);border-radius:12px;padding:12px}
+.song span{width:28px;height:28px;border-radius:50%;background:var(--brown);color:var(--gold2);display:grid;place-items:center;font-weight:800;font-size:13px}.song b{flex:1}.song em{font-style:normal;font-size:13px;color:var(--mute)}
+.lyrics{white-space:normal;font-size:17px;line-height:1.7;margin:10px 0 16px}
+.note-box{background:#fff6e0;border-radius:10px;padding:10px 12px}
+.pnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:10px 0}.pnums div{background:#fffaf0;border-radius:12px;padding:10px}.pnums b{display:block;font-size:17px}.pnums small{color:var(--mute)}
+.pnums.sm b{font-size:15px}
+.pform{display:flex;gap:10px;align-items:flex-end}.pform label{flex:1}.pform .btn{white-space:nowrap}
+.pick{max-height:260px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:4px 0 12px}
+.pk{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #f4ecdc;font-weight:400}.pk input{width:auto;margin:0}
+.pk .num{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.rline{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1ead9}.rline .btns{margin:0;align-items:center}.rline select{width:auto;margin:0;padding:6px 8px}
+.qzq{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}.qzo{display:flex;gap:8px;align-items:center}.qzo input[type=radio]{width:auto;margin:4px 0 0}
+.card.sub{box-shadow:none;border:1px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{text-align:left;padding:7px 6px;border-bottom:1px solid #f1ead9}
+.link.danger{color:var(--bad)}
+@media (max-width:640px){.pform{flex-direction:column;align-items:stretch}.rline{flex-direction:column;align-items:flex-start}}
 .qrpix{width:260px;height:260px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}</style>
 </head>
 <body>
@@ -347,6 +382,10 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button data-go="mNew"><span>👋</span>I'm new</button>
         <button data-go="mCell"><span>🏠</span>Cell report</button>
         <button data-go="mSouls"><span>📣</span>Evangelism</button>
+        <button data-go="mBible"><span>📚</span>Bible study</button>
+        <button data-go="mDuty"><span>🗓️</span>My duty</button>
+        <button data-go="mChoir"><span>🎵</span>Choir</button>
+        <button data-go="mBuild"><span>🏗️</span>Building</button>
       </div>
       <div class="sec-head"><h2>Latest messages</h2><button class="link" data-go="mMedia">See all →</button></div>
       <div class="media-grid" id="homeMedia"></div>
@@ -445,9 +484,50 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button data-go="mNew"><span>👋</span><div><b>I'm new here</b><small>Fill the welcome card so we can know you</small></div></button>
         <button data-go="mCell"><span>🏠</span><div><b>Cell report</b><small>For cell leaders after each meeting</small></div></button>
         <button data-go="mSouls"><span>📣</span><div><b>Evangelism</b><small>Record a soul reached</small></div></button>
+        <button data-go="mBible"><span>📚</span><div><b>Bible study</b><small>Reading plan, Bible study quizzes and my notes</small></div></button>
+        <button data-go="mDuty"><span>🗓️</span><div><b>Workers' duty roster</b><small>See when you are on duty, confirm or ask to swap</small></div></button>
+        <button data-go="mChoir"><span>🎵</span><div><b>Choir &amp; worship</b><small>This week's songs, lyrics and rehearsals</small></div></button>
+        <button data-go="mBuild"><span>🏗️</span><div><b>Building project &amp; pledges</b><small>Make a pledge and record what you have paid</small></div></button>
         <a href="tel:0240525520"><span>📞</span><div><b>Call the church</b><small>024 052 5520 · 055 009 7973</small></div></a>
         <a href="#admin"><span>🔐</span><div><b>Leaders' dashboard</b><small>For pastors and leaders with a PIN</small></div></a>
       </div>
+    </section>
+
+    <!-- Bible study -->
+    <section id="mBible" class="page" hidden>
+      <h2 class="h">📚 Bible study</h2>
+      <div class="card" id="bPlan"></div>
+      <div id="bQuizWrap"></div>
+      <div class="card" id="bBoard"></div>
+      <div class="card">
+        <h3>📝 My notes</h3>
+        <p class="mute small">Write what God is telling you from the sermon or Bible study. Your notes stay on this phone only.</p>
+        <input id="bnTitle" placeholder="Title, e.g. Didaskalia · 24 Dec">
+        <textarea id="bnText" rows="4" placeholder="Your notes…"></textarea>
+        <button class="btn gold" id="bnSave">Save note</button>
+        <div id="bnList"></div>
+      </div>
+    </section>
+
+    <!-- Duty roster -->
+    <section id="mDuty" class="page" hidden>
+      <h2 class="h">🗓️ Workers' duty roster</h2>
+      <div class="card"><h3>My duties</h3><div id="dyMine"><p class="empty">Loading…</p></div></div>
+      <div class="card"><h3>Who is on duty (next 3 weeks)</h3><div id="dyAll"></div></div>
+    </section>
+
+    <!-- Choir -->
+    <section id="mChoir" class="page" hidden>
+      <h2 class="h">🎵 Choir &amp; worship</h2>
+      <div id="chSets"></div>
+      <div class="card"><h3>🕔 Rehearsals</h3><div id="chReh"></div></div>
+    </section>
+
+    <!-- Building project -->
+    <section id="mBuild" class="page" hidden>
+      <h2 class="h">🏗️ Building project &amp; pledges</h2>
+      <div id="bdProj"></div>
+      <div class="card"><h3>My pledges</h3><div id="bdMine"><p class="empty">Loading…</p></div></div>
     </section>
 
     <!-- Devotion -->
@@ -616,6 +696,10 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button data-a="aCell"><span>🏠</span>Cell reports</button>
         <button data-a="aAnn"><span>📢</span>Announcements &amp; devotions</button>
         <button data-a="aMedia"><span>▶️</span>Sermons &amp; media</button>
+        <button data-a="aBible"><span>📚</span>Bible study</button>
+        <button data-a="aRoster"><span>🗓️</span>Duty roster</button>
+        <button data-a="aChoir"><span>🎵</span>Choir &amp; worship</button>
+        <button data-a="aProj"><span>🏗️</span>Building &amp; pledges</button>
         <button data-a="aRep"><span>⚙️</span>Reports &amp; settings</button>
       </nav>
       <button class="side-install" id="installSide" hidden>📲 Install app</button>
@@ -768,6 +852,95 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
           <div class="card"><h3>Announcements</h3><div id="anList"></div></div>
           <div class="card"><h3>Devotions</h3><div id="dvList" class="scroll"></div></div>
         </div>
+      </section>
+
+      <!-- Bible study admin -->
+      <section id="aBible" class="apage" hidden>
+        <div class="ahead"><h1>Bible study</h1></div>
+        <div class="stats" id="biStats"></div>
+        <div class="grid2">
+          <div class="card">
+            <h3>📝 New quiz</h3>
+            <p class="mute small">Members answer in the app (More → Bible study) and see their score at once.</p>
+            <label>Title<input id="qzTitle" placeholder="e.g. Didaskalia · The fruit of the Spirit"></label>
+            <label>Open until (optional)<input type="date" id="qzUntil"></label>
+            <div id="qzQs"></div>
+            <button class="btn sm" id="qzAdd">+ Add a question</button>
+            <button class="btn gold" id="qzSave">Publish quiz</button>
+            <p class="err" id="qzErr"></p>
+          </div>
+          <div class="card"><h3>🏆 Reading plan · last 30 days</h3><div id="biBoard"></div></div>
+        </div>
+        <div class="card"><h3>Quizzes &amp; results</h3><div id="qzList"></div></div>
+      </section>
+
+      <!-- Duty roster admin -->
+      <section id="aRoster" class="apage" hidden>
+        <div class="ahead"><h1>Workers' duty roster</h1></div>
+        <div class="card">
+          <h3>➕ Put people on duty</h3>
+          <div class="form2">
+            <label>Date<input type="date" id="roDate"></label>
+            <label>Service<select id="roSvc"></select></label>
+            <label>Team<select id="roTeam"></select></label>
+            <label>Duty (optional)<input id="roDuty" placeholder="e.g. Main door, Lead song, Camera 1"></label>
+          </div>
+          <label>People<input id="roQ" placeholder="Search names…"></label>
+          <div id="roPeople" class="pick scroll"></div>
+          <button class="btn gold" id="roSave">Add to roster</button>
+          <p class="err" id="roErr"></p>
+        </div>
+        <div class="card"><h3>🔁 Swap requests</h3><div id="roSwaps"></div></div>
+        <div class="card"><h3>Upcoming duties</h3><div id="roList" class="scroll"></div></div>
+      </section>
+
+      <!-- Choir admin -->
+      <section id="aChoir" class="apage" hidden>
+        <div class="ahead"><h1>Choir &amp; worship</h1></div>
+        <div class="grid2">
+          <div class="card">
+            <h3>🎼 Add or edit a song</h3>
+            <input type="hidden" id="sgId">
+            <div class="form2"><label>Title<input id="sgTitle"></label><label>Key (optional)<input id="sgKey" placeholder="e.g. G, Bb"></label></div>
+            <label>Lyrics<textarea id="sgLyr" rows="8"></textarea></label>
+            <label>YouTube or audio link (optional)<input id="sgLink" placeholder="https://…"></label>
+            <button class="btn gold" id="sgSave">Save song</button> <button class="link" id="sgNew">New song</button>
+            <p class="err" id="sgErr"></p>
+          </div>
+          <div class="card">
+            <h3>📋 Songs for a service</h3>
+            <input type="hidden" id="stId">
+            <div class="form2"><label>Date<input type="date" id="stDate"></label><label>Service<select id="stSvc"></select></label></div>
+            <label>Pick songs in order</label>
+            <div id="stPick" class="pick scroll"></div>
+            <label>Notes for the choir (optional)<textarea id="stNotes" rows="2" placeholder="e.g. Wear white. Rehearsal 4 PM."></textarea></label>
+            <button class="btn gold" id="stSave">Save list</button>
+            <p class="err" id="stErr"></p>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>Service song lists</h3><div id="stList" class="scroll"></div></div>
+          <div class="card"><h3>Song library</h3><div id="sgList" class="scroll"></div></div>
+        </div>
+      </section>
+
+      <!-- Projects admin -->
+      <section id="aProj" class="apage" hidden>
+        <div class="ahead"><h1>Building project &amp; pledges</h1></div>
+        <div id="pjCards"></div>
+        <div class="grid2">
+          <div class="card">
+            <h3>🏗️ Add or edit a project</h3>
+            <input type="hidden" id="pjId">
+            <label>Project name<input id="pjName" placeholder="e.g. Church building project"></label>
+            <div class="form2"><label>Target (GH₵)<input id="pjGoal" inputmode="decimal"></label><label>Status<select id="pjStatus"><option>Open</option><option>Closed</option></select></label></div>
+            <label>About the project<textarea id="pjText" rows="3"></textarea></label>
+            <button class="btn gold" id="pjSave">Save project</button> <button class="link" id="pjNew">New project</button>
+            <p class="err" id="pjErr"></p>
+          </div>
+          <div class="card"><h3>💳 Payments to check</h3><p class="mute small">Check each one in your MoMo statement, then confirm. Only confirmed payments count towards the target.</p><div id="pyList" class="scroll"></div></div>
+        </div>
+        <div class="card"><h3>Pledges</h3><div id="plList" class="scroll"></div></div>
       </section>
 
       <!-- Evangelism -->
@@ -1053,13 +1226,14 @@ $('mClose').onclick = closeModal; $('modal').onclick = e => { if (e.target.id ==
    MEMBER APP
    ====================================================================== */
 let info = store.get('info', null);
-const mPages = ['mHome', 'mAttend', 'mMedia', 'mSouls', 'mRes', 'mMore', 'mDev', 'mPray', 'mGive', 'mNew', 'mCell'];
+const mPages = ['mHome', 'mAttend', 'mMedia', 'mSouls', 'mRes', 'mMore', 'mDev', 'mPray', 'mGive', 'mNew', 'mCell', 'mBible', 'mDuty', 'mChoir', 'mBuild'];
 function mShow(p) {
   mPages.forEach(x => $(x).hidden = x !== p); mCur = p; topSolid();
   document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   if (p === 'mAttend') renderAttend();
   if (p === 'mMedia') { loadMedia(); loadRecordings(); }
   if (p === 'mDev') renderDev(); if (p === 'mPray') renderPray(); if (p === 'mGive') renderGive(); if (p === 'mCell') renderCell();
+  if (p === 'mBible') renderBible(); if (p === 'mDuty') renderDuty(); if (p === 'mChoir') renderChoir(); if (p === 'mBuild') renderBuild();
   scrollTo(0, 0);
 }
 document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => mShow(b.dataset.p));
@@ -1426,13 +1600,187 @@ $('cSend').onclick = async () => {
   catch (e) { $('cMsg').textContent = netMsg(e); } finally { $('cSend').disabled = false; }
 };
 
+
+/* ======================================================================
+   BIBLE STUDY · DUTY ROSTER · CHOIR · BUILDING PROJECT (members)
+   ====================================================================== */
+const me0 = () => store.get('people', [])[0] || null;
+const needReg = what => `<p class="mute">Register in the app first so we know who you are, then come back to ${what}.</p><button class="btn gold" data-go="mAttend">Register</button>`;
+let mine = store.get('mine', null);
+async function loadMine() {
+  const ids = store.get('people', []).map(p => p.id);
+  if (!ids.length) return null;
+  try { mine = await api('myStuff', { ids }); store.set('mine', mine); } catch (e) {}
+  return mine;
+}
+/* --- reading plan: the New Testament in 130 days (2 chapters a day) --- */
+const NT = [['Matthew', 'MAT', 28], ['Mark', 'MRK', 16], ['Luke', 'LUK', 24], ['John', 'JHN', 21], ['Acts', 'ACT', 28], ['Romans', 'ROM', 16], ['1 Corinthians', '1CO', 16], ['2 Corinthians', '2CO', 13],
+  ['Galatians', 'GAL', 6], ['Ephesians', 'EPH', 6], ['Philippians', 'PHP', 4], ['Colossians', 'COL', 4], ['1 Thessalonians', '1TH', 5], ['2 Thessalonians', '2TH', 3], ['1 Timothy', '1TI', 6], ['2 Timothy', '2TI', 4],
+  ['Titus', 'TIT', 3], ['Philemon', 'PHM', 1], ['Hebrews', 'HEB', 13], ['James', 'JAS', 5], ['1 Peter', '1PE', 5], ['2 Peter', '2PE', 3], ['1 John', '1JN', 5], ['2 John', '2JN', 1], ['3 John', '3JN', 1], ['Jude', 'JUD', 1], ['Revelation', 'REV', 22]];
+const CHAPS = NT.flatMap(([n, c, k]) => Array.from({ length: k }, (_, i) => ({ book: n, code: c, ch: i + 1 })));
+const PLAN_DAYS = Math.ceil(CHAPS.length / 2);
+function planDay(d) {
+  const cs = CHAPS.slice((d - 1) * 2, d * 2);
+  const label = cs.length === 2 && cs[0].book === cs[1].book ? `${cs[0].book} ${cs[0].ch}–${cs[1].ch}` : cs.map(c => `${c.book} ${c.ch}`).join(' & ');
+  return { label, link: `https://www.bible.com/bible/1/${cs[0].code}.${cs[0].ch}.KJV` };
+}
+const myDays = () => { const p = me0(); return p && mine ? [...new Set(mine.reading.filter(r => r.person === p.id).map(r => r.day))] : store.get('readLocal', []); };
+function streak() {
+  const ds = store.get('readDates', []); let n = 0, d = new Date();
+  if (!ds.includes(ymd(d))) d.setDate(d.getDate() - 1);
+  while (ds.includes(ymd(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function renderPlan() {
+  const p = me0(), days = myDays(), next = Array.from({ length: PLAN_DAYS }, (_, i) => i + 1).find(d => !days.includes(d)) || PLAN_DAYS;
+  const t = planDay(next), pct = Math.round(days.length / PLAN_DAYS * 100), today = store.get('readDates', []).includes(ymd());
+  $('bPlan').innerHTML = `<h3>📖 Reading plan · New Testament in ${PLAN_DAYS} days</h3>
+    <div class="bar"><i style="width:${pct}%"></i></div><p class="mute small">${days.length} of ${PLAN_DAYS} days done · ${pct}% ${streak() ? ' · 🔥 ' + streak() + '-day streak' : ''}</p>
+    <div class="today"><small>Day ${next}${today ? ' · you have already read today 👏' : ''}</small><b>${esc(t.label)}</b>
+    <div class="btns"><a class="btn ghost" href="${t.link}" target="_blank" rel="noopener">Open in Bible app</a><button class="btn gold" id="bDone" data-day="${next}">✓ I've read it</button></div></div>
+    ${p ? '' : '<p class="mute small">Register in the app so your progress counts for your cell.</p>'}`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#bDone'); if (!b) return;
+  const day = +b.dataset.day, p = me0(); b.disabled = true;
+  const dates = store.get('readDates', []); if (!dates.includes(ymd())) { dates.push(ymd()); store.set('readDates', dates.slice(-400)); }
+  if (!p) { const l = store.get('readLocal', []); if (!l.includes(day)) l.push(day); store.set('readLocal', l); renderPlan(); return toast('Well done! Keep going.'); }
+  try { const r = await api('readDone', { person: p.id, day }); mine = mine || { reading: [], pledges: [], quizzes: [], duties: [] }; mine.reading = r.days.map(d => ({ person: p.id, day: d })); store.set('mine', mine); toast('Well done! Day ' + day + ' done.'); }
+  catch (err) { toast(netMsg(err)); }
+  renderPlan();
+});
+function renderQuizzes() {
+  const qs = (info && info.quizzes) || [], p = me0(), done = {};
+  if (mine && p) mine.quizzes.filter(x => x.person === p.id).forEach(x => done[x.quiz] = x);
+  $('bQuizWrap').innerHTML = qs.map(z => `<div class="card quiz" data-quiz="${esc(z.id)}"><h3>❓ ${esc(z.title)}</h3><p class="mute small">${z.questions.length} question${z.questions.length > 1 ? 's' : ''}${z.until ? ' · open until ' + esc(prettyDate(z.until)) : ''}</p>
+    ${done[z.id] ? `<p class="ok">You scored <b>${done[z.id].score} out of ${done[z.id].total}</b>. Well done!</p>` :
+    z.questions.map((q, i) => `<div class="qq"><b>${i + 1}. ${esc(q.q)}</b>${q.options.map((o, j) => `<label class="opt"><input type="radio" name="${esc(z.id)}_${i}" value="${j}"> ${esc(o)}</label>`).join('')}</div>`).join('') +
+    `<button class="btn gold" data-qsend="${esc(z.id)}">Submit answers</button><p class="err"></p>`}</div>`).join('');
+}
+$('bQuizWrap').onclick = async e => {
+  const b = e.target.closest('[data-qsend]'); if (!b) return;
+  const z = info.quizzes.find(x => x.id === b.dataset.qsend), card = b.closest('.quiz'), err = card.querySelector('.err'), p = me0();
+  if (!p) return err.innerHTML = 'Please register in the app first (Attend → Register).';
+  const answers = z.questions.map((q, i) => { const c = card.querySelector(`input[name="${z.id}_${i}"]:checked`); return c ? +c.value : -1; });
+  if (answers.includes(-1)) return err.textContent = 'Please answer every question.';
+  b.disabled = true;
+  try {
+    const r = await api('quizSubmit', { quiz: z.id, person: p.id, answers });
+    card.querySelectorAll('.qq').forEach((el, i) => { const opts = el.querySelectorAll('.opt'); opts[r.marks[i].answer].classList.add('right'); if (!r.marks[i].ok && answers[i] >= 0) opts[answers[i]].classList.add('wrong'); el.querySelectorAll('input').forEach(x => x.disabled = true); });
+    b.outerHTML = `<p class="ok">You scored <b>${r.score} out of ${r.total}</b>.${r.already ? ' (You had already answered this quiz.)' : ' Well done!'}</p>`;
+    mine = mine || { reading: [], pledges: [], quizzes: [], duties: [] }; mine.quizzes.push({ quiz: z.id, person: p.id, score: r.score, total: r.total }); store.set('mine', mine);
+  } catch (x) { err.textContent = netMsg(x); b.disabled = false; }
+};
+function renderBoard() {
+  const bd = (info && info.board) || { cells: [], readers: [] };
+  $('bBoard').innerHTML = `<h3>🏆 Reading leaderboard · last 30 days</h3>` + (bd.cells.length ?
+    `<div class="grid2 tight"><div><small class="mute">Cells</small>${bd.cells.map((c, i) => `<div class="lb"><span>${i + 1}</span><b>${esc(c.cell)}</b><em>${c.n}</em></div>`).join('')}</div>
+     <div><small class="mute">Readers</small>${bd.readers.map((c, i) => `<div class="lb"><span>${i + 1}</span><b>${esc(c.name)}</b><em>${c.n}</em></div>`).join('')}</div></div>` : '<p class="mute">Be the first! Tick your reading each day and your cell climbs the board.</p>');
+}
+function renderNotes() {
+  const ns = store.get('notes', []);
+  $('bnList').innerHTML = ns.map((n, i) => `<details class="note"><summary><b>${esc(n.title || 'Note')}</b> <small class="mute">${esc(prettyDate(n.date))}</small></summary><div>${paras(n.text)}</div><button class="link" data-ndel="${i}">Delete</button> <button class="link" data-nshare="${i}">Share on WhatsApp</button></details>`).join('');
+}
+$('bnSave').onclick = () => {
+  const text = $('bnText').value.trim(); if (!text) return toast('Write your note first.');
+  const ns = store.get('notes', []); ns.unshift({ title: $('bnTitle').value.trim(), text, date: ymd() }); store.set('notes', ns.slice(0, 200));
+  $('bnTitle').value = ''; $('bnText').value = ''; renderNotes(); toast('Note saved on this phone.');
+};
+$('bnList').onclick = e => {
+  const d = e.target.closest('[data-ndel]'), s = e.target.closest('[data-nshare]'), ns = store.get('notes', []);
+  if (d && confirm('Delete this note?')) { ns.splice(+d.dataset.ndel, 1); store.set('notes', ns); renderNotes(); }
+  if (s) { const n = ns[+s.dataset.nshare]; open(`https://wa.me/?text=${encodeURIComponent('📝 ' + (n.title || 'My notes') + '\n\n' + n.text)}`, '_blank', 'noopener'); }
+};
+async function renderBible() { renderPlan(); renderQuizzes(); renderBoard(); renderNotes(); if (me0()) { await loadMine(); renderPlan(); renderQuizzes(); } }
+
+/* --- duty roster --- */
+const statusTag = s => `<span class="tag ${s === 'Confirmed' || s === 'Served' ? 'ok' : s === 'Swap requested' || s === 'Absent' ? 'warn' : ''}">${esc(s)}</span>`;
+function renderDutyAll() {
+  const r = (info && info.roster) || [];
+  if (!r.length) return $('dyAll').innerHTML = '<p class="mute">The roster for the coming weeks will appear here.</p>';
+  const by = {}; r.forEach(x => (by[x.date + '|' + x.service] = by[x.date + '|' + x.service] || []).push(x));
+  $('dyAll').innerHTML = Object.keys(by).map(k => { const [d, sv] = k.split('|'); return `<div class="rgroup"><b>${esc(prettyDate(d))} · ${esc(shortLabel(sv))}</b>${by[k].map(x => `<div class="rrow"><span class="team">${esc(x.team)}</span><span>${esc(x.name)}${x.duty ? ' · <i>' + esc(x.duty) + '</i>' : ''}</span></div>`).join('')}</div>`; }).join('');
+}
+async function renderDuty() {
+  renderDutyAll();
+  if (!me0()) return $('dyMine').innerHTML = needReg('see your duties');
+  if (mine) drawMine(); await loadMine(); drawMine();
+}
+function drawMine() {
+  const ds = (mine && mine.duties) || [];
+  $('dyMine').innerHTML = ds.length ? ds.map(d => `<div class="duty"><div><b>${esc(prettyDate(d.date))} · ${esc(shortLabel(d.service))}</b><br><span class="mute">${esc(d.team)}${d.duty ? ' · ' + esc(d.duty) : ''}${store.get('people', []).length > 1 ? ' · ' + esc(firstName(d.name)) : ''}</span> ${statusTag(d.status)}</div>
+    ${d.status === 'Assigned' || d.status === 'Swap requested' ? `<div class="btns"><button class="btn sm gold" data-dy="${esc(d.id)}" data-st="Confirmed" data-p="${esc(d.person)}">✓ I'll be there</button>${d.status === 'Assigned' ? `<button class="btn sm ghost" data-dy="${esc(d.id)}" data-st="Swap requested" data-p="${esc(d.person)}">Ask to swap</button>` : ''}</div>` : ''}</div>`).join('')
+    : '<p class="mute">You have no duty in the coming weeks. 🙏</p>';
+}
+$('dyMine').onclick = async e => {
+  const b = e.target.closest('[data-dy]'); if (!b) return;
+  let note = '';
+  if (b.dataset.st === 'Swap requested') { note = (prompt('Why do you need to swap? (optional)') || '').trim(); }
+  b.disabled = true;
+  try { mine = await api('dutyAnswer', { id: b.dataset.dy, person: b.dataset.p, status: b.dataset.st, note }); store.set('mine', mine); drawMine(); toast(b.dataset.st === 'Confirmed' ? 'Thank you! See you there.' : 'Your leader will see your swap request.'); }
+  catch (x) { toast(netMsg(x)); b.disabled = false; }
+};
+
+/* --- choir --- */
+function renderChoir() {
+  const sets = (info && info.setlists) || [];
+  $('chSets').innerHTML = sets.length ? sets.map((st, i) => `<div class="card"><h3>🎶 ${esc(prettyDate(st.date))} · ${esc(shortLabel(st.service))}</h3>${st.notes ? `<p class="note-box">${paras(st.notes)}</p>` : ''}
+    <div class="songs">${st.songs.map((sg, j) => `<button class="song" data-set="${i}" data-sg="${j}"><span>${j + 1}</span><b>${esc(sg.title)}</b>${sg.key ? `<em>Key ${esc(sg.key)}</em>` : ''}</button>`).join('')}</div></div>`).join('')
+    : '<div class="card"><p class="mute">The songs for the next service will appear here once the choir leader posts them.</p></div>';
+  const reh = ((info && info.events) || []).filter(e => /rehears/i.test(e.kind + ' ' + e.name));
+  $('chReh').innerHTML = reh.length ? reh.map(e => `<div class="rrow"><span class="team">${e.date ? esc(prettyDate(e.date)) : 'Every ' + esc(cap(e.day))}</span><span>${esc(e.name)} · ${esc(ampm(e.start))}</span></div>`).join('') : '<p class="mute">No rehearsal times yet.</p>';
+}
+$('chSets').onclick = e => {
+  const b = e.target.closest('.song'); if (!b) return;
+  const sg = info.setlists[+b.dataset.set].songs[+b.dataset.sg];
+  openModal(`<h2>${esc(sg.title)}</h2>${sg.key ? `<p class="mute">Key: <b>${esc(sg.key)}</b></p>` : ''}<div class="lyrics">${paras(sg.lyrics || 'No lyrics yet.')}</div>${sg.link ? `<a class="btn ghost" href="${esc(sg.link)}" target="_blank" rel="noopener">▶ Listen</a>` : ''}`);
+};
+
+/* --- building project & pledges --- */
+function projCard(p) {
+  const pct = p.goal ? Math.min(100, Math.round(p.paid / p.goal * 100)) : 0;
+  return `<div class="card proj"><h3>🏗️ ${esc(p.name)}</h3>${p.text ? `<p>${paras(p.text)}</p>` : ''}
+    <div class="bar big"><i style="width:${pct}%"></i></div>
+    <div class="pnums"><div><b>${money(p.paid)}</b><small>received (${pct}%)</small></div><div><b>${money(p.goal)}</b><small>target</small></div><div><b>${money(p.pledged)}</b><small>pledged by ${p.pledgers}</small></div></div>
+    <div class="pform"><label>Your pledge (GH₵)<input inputmode="decimal" data-pamt="${esc(p.id)}" placeholder="e.g. 500"></label><button class="btn gold" data-pledge="${esc(p.id)}">Make a pledge</button></div><p class="err" data-perr="${esc(p.id)}"></p></div>`;
+}
+async function renderBuild() {
+  const ps = (info && info.projects) || [];
+  $('bdProj').innerHTML = ps.length ? ps.map(projCard).join('') : '<div class="card"><p class="mute">There is no project taking pledges at the moment.</p></div>';
+  if (!me0()) return $('bdMine').innerHTML = needReg('make and track your pledges');
+  if (mine) drawPledges(); await loadMine(); drawPledges();
+}
+function drawPledges() {
+  const pl = (mine && mine.pledges) || [], g = (info && info.giving) || {};
+  $('bdMine').innerHTML = pl.length ? pl.map(x => { const bal = Math.max(0, x.amount - x.paid);
+    return `<div class="pledge"><b>${esc(x.project)}</b><div class="pnums sm"><div><b>${money(x.amount)}</b><small>pledged</small></div><div><b>${money(x.paid)}</b><small>paid</small></div><div><b>${money(bal)}</b><small>balance</small></div></div>
+    ${x.pending ? `<p class="mute small">⏳ ${money(x.pending)} waiting for the finance team to confirm.</p>` : ''}
+    ${bal > 0 ? `<details><summary class="link">I've sent money for this pledge</summary><p class="mute small">Send by MoMo to <b>${esc(fmtMomo(g.momo))}</b>${g.name ? ' (' + esc(g.name) + ')' : ''} with reference “Building”, then fill this in.</p>
+      <div class="form2"><label>Amount sent (GH₵)<input inputmode="decimal" data-payamt="${esc(x.id)}"></label><label>MoMo transaction ID<input data-payref="${esc(x.id)}"></label></div>
+      <button class="btn sm gold" data-pay="${esc(x.id)}">Send to finance team</button></details>` : '<p class="ok">✓ Fully paid. God bless you!</p>'}</div>`; }).join('')
+    : '<p class="mute">You have not made a pledge yet.</p>';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-pledge],[data-pay]'); if (!b) return;
+  const p = me0(); if (!p) return mShow('mAttend');
+  b.disabled = true;
+  try {
+    if (b.dataset.pledge) { const id = b.dataset.pledge, a = document.querySelector(`[data-pamt="${id}"]`).value;
+      mine = await api('pledge', { project: id, person: p.id, amount: a }); toast('Thank you! Your pledge is recorded.'); }
+    else { const id = b.dataset.pay;
+      mine = await api('pledgePay', { pledge: id, person: p.id, amount: document.querySelector(`[data-payamt="${id}"]`).value, ref: document.querySelector(`[data-payref="${id}"]`).value }); toast('Sent. The finance team will confirm it.'); }
+    store.set('mine', mine); loadInfo().then(() => mCur === 'mBuild' && renderBuild()); drawPledges();
+  } catch (x) { const er = b.dataset.pledge && document.querySelector(`[data-perr="${b.dataset.pledge}"]`); er ? er.textContent = netMsg(x) : toast(netMsg(x)); }
+  finally { b.disabled = false; }
+});
+
 /* ======================================================================
    ADMIN
    ====================================================================== */
 let PIN = store.get('pin', ''), SHEET = store.get('sheet', '');
-const aPages = ['aDash', 'aAtt', 'aOff', 'aCare', 'aPray', 'aGive', 'aEv', 'aMem', 'aCell', 'aAnn', 'aMedia', 'aRep'];
-const loaders = { aDash: loadDash, aAtt: loadAtt, aOff: loadOff, aCare: loadCare, aPray: loadPr, aGive: loadGive, aEv: loadEv, aMem: loadMem, aCell: loadCells, aAnn: loadAnn, aMedia: loadAdminMedia, aRep: loadRep };
-const PAGE_AREA = { aDash: 'dash', aAtt: 'att', aOff: 'off', aCare: 'care', aPray: 'pray', aGive: 'give', aEv: 'ev', aMem: 'mem', aCell: 'cell', aAnn: 'ann', aMedia: 'media', aRep: 'rep' };
+const aPages = ['aDash', 'aAtt', 'aOff', 'aCare', 'aPray', 'aGive', 'aEv', 'aMem', 'aCell', 'aAnn', 'aMedia', 'aBible', 'aRoster', 'aChoir', 'aProj', 'aRep'];
+const loaders = { aDash: loadDash, aAtt: loadAtt, aOff: loadOff, aCare: loadCare, aPray: loadPr, aGive: loadGive, aEv: loadEv, aMem: loadMem, aCell: loadCells, aAnn: loadAnn, aMedia: loadAdminMedia, aRep: loadRep, aBible: loadBibleAdmin, aRoster: loadRoster, aChoir: loadChoirAdmin, aProj: loadProj };
+const PAGE_AREA = { aDash: 'dash', aAtt: 'att', aOff: 'off', aCare: 'care', aPray: 'pray', aGive: 'give', aEv: 'ev', aMem: 'mem', aCell: 'cell', aAnn: 'ann', aMedia: 'media', aRep: 'rep', aBible: 'bible', aRoster: 'roster', aChoir: 'choir', aProj: 'proj' };
 let ME = store.get('me', null);
 const can = a => !ME || !ME.areas || ME.areas.includes(a);
 function applyAreas() {
@@ -2038,6 +2386,143 @@ $('lgList').onclick = async e => { const b = e.target.closest('[data-lgdel]'); i
 /* ======================================================================
    ROUTING
    ====================================================================== */
+/* ---------- admin: Bible study ---------- */
+let qzN = 0;
+function qzRow() {
+  const i = qzN++, d = document.createElement('div'); d.className = 'qzq';
+  d.innerHTML = `<label>Question<input class="qzQ" placeholder="e.g. Who wrote the book of Acts?"></label>
+    ${[0, 1, 2, 3].map(j => `<div class="qzo"><input type="radio" name="qzA${i}" value="${j}" ${j ? '' : 'checked'} title="Right answer"><input class="qzO" placeholder="Answer ${j + 1}${j > 1 ? ' (optional)' : ''}"></div>`).join('')}
+    <p class="mute small">Tick the circle beside the right answer.</p>`;
+  $('qzQs').appendChild(d);
+}
+$('qzAdd').onclick = qzRow;
+let bibleD = null;
+async function loadBibleAdmin() {
+  if (!$('qzQs').children.length) qzRow();
+  loading('qzList');
+  try { bibleD = await aapi('bibleData'); drawBibleAdmin(); } catch (e) { failed('qzList', e); }
+}
+function drawBibleAdmin() {
+  const d = bibleD;
+  $('biStats').innerHTML = `<div class="stat"><b>${d.readers30}</b><small>members reading (30 days)</small></div><div class="stat"><b>${d.reads30}</b><small>reading days ticked</small></div><div class="stat"><b>${d.quizzes.length}</b><small>quizzes</small></div>`;
+  $('biBoard').innerHTML = d.board.cells.length ? `<small class="mute">Cells</small>${d.board.cells.map((c, i) => `<div class="lb"><span>${i + 1}</span><b>${esc(c.cell)}</b><em>${c.n}</em></div>`).join('')}<small class="mute">Readers</small>${d.board.readers.map((c, i) => `<div class="lb"><span>${i + 1}</span><b>${esc(c.name)} · ${esc(c.cell)}</b><em>${c.n}</em></div>`).join('')}` : '<p class="mute">No reading ticked yet.</p>';
+  $('qzList').innerHTML = d.quizzes.length ? d.quizzes.map(z => `<details class="card sub"><summary><b>${esc(z.title)}</b> <small class="mute">${esc(z.date)} · ${z.questions} questions · ${z.results.length} answered${z.until ? ' · until ' + esc(z.until) : ''}</small></summary>
+    ${z.results.length ? `<table class="tbl"><tr><th>Name</th><th>Cell</th><th>Score</th></tr>${z.results.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.cell)}</td><td>${r.score} / ${r.total}</td></tr>`).join('')}</table>` : '<p class="mute">No answers yet.</p>'}
+    <button class="link danger" data-qzdel="${esc(z.id)}">Delete quiz</button></details>`).join('') : '<p class="mute">No quiz yet.</p>';
+}
+$('qzSave').onclick = async () => {
+  $('qzErr').textContent = '';
+  const questions = [...$('qzQs').children].map(el => { const opts = [...el.querySelectorAll('.qzO')].map(x => x.value.trim()); const a = +el.querySelector('input[type=radio]:checked').value;
+    const keep = opts.map((o, j) => ({ o, j })).filter(x => x.o); return { q: el.querySelector('.qzQ').value.trim(), options: keep.map(x => x.o), answer: keep.findIndex(x => x.j === a) }; }).filter(x => x.q);
+  if (questions.some(x => x.answer < 0)) return $('qzErr').textContent = 'The ticked right answer is empty in one question.';
+  $('qzSave').disabled = true;
+  try { bibleD = await aapi('quizSave', { z: { title: $('qzTitle').value, until: $('qzUntil').value, questions } }); drawBibleAdmin(); $('qzTitle').value = ''; $('qzUntil').value = ''; $('qzQs').innerHTML = ''; qzRow(); toast('Quiz published.'); }
+  catch (e) { $('qzErr').textContent = netMsg(e); } finally { $('qzSave').disabled = false; }
+};
+$('qzList').onclick = async e => { const b = e.target.closest('[data-qzdel]'); if (!b || !confirm('Delete this quiz and its results?')) return; try { bibleD = await aapi('quizDel', { id: b.dataset.qzdel }); drawBibleAdmin(); } catch (x) { toast(netMsg(x)); } };
+
+/* ---------- admin: duty roster ---------- */
+let roD = null;
+async function loadRoster() {
+  if (!$('roDate').value) { const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7)); $('roDate').value = ymd(d); }
+  loading('roList');
+  try { roD = await aapi('rosterData'); drawRoster(); } catch (e) { failed('roList', e); }
+}
+function drawRoster() {
+  const d = roD, keepSvc = $('roSvc').value, keepTeam = $('roTeam').value;
+  $('roSvc').innerHTML = d.services.map(s => `<option>${esc(s)}</option>`).join(''); if (keepSvc) $('roSvc').value = keepSvc;
+  $('roTeam').innerHTML = d.teams.map(s => `<option>${esc(s)}</option>`).join(''); if (keepTeam) $('roTeam').value = keepTeam;
+  drawRoPeople();
+  const sw = d.duties.filter(x => x.status === 'Swap requested');
+  $('roSwaps').innerHTML = sw.length ? sw.map(x => dutyLine(x)).join('') : '<p class="mute">No swap requests.</p>';
+  $('roList').innerHTML = d.duties.length ? d.duties.map(x => dutyLine(x)).join('') : '<p class="mute">Nobody on the roster yet.</p>';
+}
+const dutyLine = x => `<div class="rline"><div><b>${esc(prettyDate(x.date))} · ${esc(shortLabel(x.service))}</b> · ${esc(x.team)}${x.duty ? ' · ' + esc(x.duty) : ''}<br>${esc(x.name)} ${statusTag(x.status)}${x.note ? ` <i class="mute">“${esc(x.note)}”</i>` : ''}</div>
+  <div class="btns"><select data-rost="${esc(x.id)}">${['Assigned', 'Confirmed', 'Swap requested', 'Served', 'Absent'].map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select><button class="link danger" data-rodel="${esc(x.id)}">Remove</button></div></div>`;
+function drawRoPeople() {
+  const q = $('roQ').value.toLowerCase(), team = $('roTeam').value.toLowerCase(), checked = new Set([...$('roPeople').querySelectorAll('input:checked')].map(i => i.value));
+  const list = roD.people.filter(p => !q || String(p.name).toLowerCase().includes(q))
+    .sort((a, b) => { const fa = (team === 'choir' ? a.choir === 'Yes' : String(a.ministry).toLowerCase().includes(team)) ? 0 : 1, fb = (team === 'choir' ? b.choir === 'Yes' : String(b.ministry).toLowerCase().includes(team)) ? 0 : 1; return fa - fb || String(a.name).localeCompare(b.name); });
+  $('roPeople').innerHTML = list.map(p => `<label class="pk"><input type="checkbox" value="${esc(p.id)}" ${checked.has(p.id) ? 'checked' : ''}> ${esc(p.name)} <small class="mute">${esc([p.role === 'Church worker' ? 'Worker' : '', p.choir === 'Yes' ? 'Choir' : '', p.ministry].filter(Boolean).join(' · '))}</small></label>`).join('') || '<p class="mute">No one found.</p>';
+}
+$('roQ').oninput = drawRoPeople; $('roTeam').onchange = drawRoPeople;
+$('roSave').onclick = async () => {
+  $('roErr').textContent = ''; const people = [...$('roPeople').querySelectorAll('input:checked')].map(i => i.value);
+  $('roSave').disabled = true;
+  try { roD = await aapi('rosterSave', { d: { date: $('roDate').value, service: $('roSvc').value, team: $('roTeam').value, duty: $('roDuty').value, people } }); $('roDuty').value = ''; $('roPeople').querySelectorAll('input').forEach(i => i.checked = false); drawRoster(); toast('Added to the roster.'); }
+  catch (e) { $('roErr').textContent = netMsg(e); } finally { $('roSave').disabled = false; }
+};
+$('aRoster').addEventListener('change', async e => { const s = e.target.closest('[data-rost]'); if (!s) return; try { roD = await aapi('rosterStatus', { id: s.dataset.rost, status: s.value }); drawRoster(); } catch (x) { toast(netMsg(x)); } });
+$('aRoster').addEventListener('click', async e => { const b = e.target.closest('[data-rodel]'); if (!b || !confirm('Remove this person from the roster?')) return; try { roD = await aapi('rosterDel', { id: b.dataset.rodel }); drawRoster(); } catch (x) { toast(netMsg(x)); } });
+
+/* ---------- admin: choir ---------- */
+let chD = null, stOrder = [];
+async function loadChoirAdmin() { loading('sgList'); try { chD = await aapi('choirData'); drawChoirAdmin(); } catch (e) { failed('sgList', e); } }
+function drawChoirAdmin() {
+  const d = chD, keep = $('stSvc').value;
+  $('stSvc').innerHTML = d.services.map(s => `<option>${esc(s)}</option>`).join(''); if (keep) $('stSvc').value = keep;
+  if (!$('stDate').value) { const t = new Date(); t.setDate(t.getDate() + ((7 - t.getDay()) % 7 || 7)); $('stDate').value = ymd(t); }
+  $('sgList').innerHTML = d.songs.length ? d.songs.map(s => `<div class="rline"><div><b>${esc(s.title)}</b>${s.key ? ' <small class="mute">Key ' + esc(s.key) + '</small>' : ''}</div><div class="btns"><button class="link" data-sged="${esc(s.id)}">Edit</button><button class="link danger" data-sgdel="${esc(s.id)}">Delete</button></div></div>`).join('') : '<p class="mute">Add your first song.</p>';
+  drawStPick();
+  const byId = {}; d.songs.forEach(s => byId[s.id] = s);
+  $('stList').innerHTML = d.setlists.length ? d.setlists.map(st => `<div class="rline"><div><b>${esc(prettyDate(st.date))} · ${esc(shortLabel(st.service))}</b><br><small>${st.songs.map((x, i) => (i + 1) + '. ' + esc(byId[x].title)).join(' · ')}</small></div><div class="btns"><button class="link" data-sted="${esc(st.id)}">Edit</button><button class="link danger" data-stdel="${esc(st.id)}">Delete</button></div></div>`).join('') : '<p class="mute">No song list yet.</p>';
+}
+function drawStPick() {
+  const songs = chD.songs;
+  $('stPick').innerHTML = songs.length ? songs.map(s => { const n = stOrder.indexOf(s.id); return `<label class="pk"><input type="checkbox" value="${esc(s.id)}" ${n >= 0 ? 'checked' : ''}> ${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${esc(s.title)}</label>`; }).join('') : '<p class="mute">Add songs to the library first.</p>';
+}
+$('stPick').onchange = e => { const v = e.target.value; if (e.target.checked) stOrder.push(v); else stOrder = stOrder.filter(x => x !== v); drawStPick(); };
+$('sgNew').onclick = () => ['sgId', 'sgTitle', 'sgKey', 'sgLyr', 'sgLink'].forEach(i => $(i).value = '');
+$('sgSave').onclick = async () => {
+  $('sgErr').textContent = ''; $('sgSave').disabled = true;
+  try { chD = await aapi('songSave', { s: { id: $('sgId').value, title: $('sgTitle').value, key: $('sgKey').value, lyrics: $('sgLyr').value, link: $('sgLink').value } }); $('sgNew').click(); drawChoirAdmin(); toast('Song saved.'); }
+  catch (e) { $('sgErr').textContent = netMsg(e); } finally { $('sgSave').disabled = false; }
+};
+$('stSave').onclick = async () => {
+  $('stErr').textContent = ''; $('stSave').disabled = true;
+  try { chD = await aapi('setSave', { s: { id: $('stId').value, date: $('stDate').value, service: $('stSvc').value, songs: stOrder, notes: $('stNotes').value } }); stOrder = []; $('stId').value = ''; $('stNotes').value = ''; drawChoirAdmin(); toast('Song list saved. The choir can see it in the app.'); }
+  catch (e) { $('stErr').textContent = netMsg(e); } finally { $('stSave').disabled = false; }
+};
+$('aChoir').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return; const ds = t.dataset;
+  if (ds.sged) { const s = chD.songs.find(x => x.id === ds.sged); $('sgId').value = s.id; $('sgTitle').value = s.title; $('sgKey').value = s.key || ''; $('sgLyr').value = s.lyrics || ''; $('sgLink').value = s.link || ''; $('sgTitle').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  if (ds.sted) { const st = chD.setlists.find(x => x.id === ds.sted); $('stId').value = st.id; $('stDate').value = st.date; $('stSvc').value = st.service; $('stNotes').value = st.notes || ''; stOrder = st.songs.slice(); drawStPick(); $('stDate').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  try {
+    if (ds.sgdel && confirm('Delete this song?')) { chD = await aapi('songDel', { id: ds.sgdel }); drawChoirAdmin(); }
+    if (ds.stdel && confirm('Delete this song list?')) { chD = await aapi('setDel', { id: ds.stdel }); drawChoirAdmin(); }
+  } catch (x) { toast(netMsg(x)); }
+});
+
+/* ---------- admin: building project & pledges ---------- */
+let pjD = null;
+async function loadProj() { loading('pyList'); try { pjD = await aapi('projData'); drawProj(); } catch (e) { failed('pyList', e); } }
+function drawProj() {
+  const d = pjD;
+  $('pjCards').innerHTML = d.projects.map(p => { const pct = p.goal ? Math.min(100, Math.round(p.paid / p.goal * 100)) : 0;
+    return `<div class="card proj"><div class="ahead"><h3>🏗️ ${esc(p.name)} ${p.status === 'Closed' ? '<span class="tag">Closed</span>' : ''}</h3><button class="link" data-pjed="${esc(p.id)}">Edit</button></div>
+      <div class="bar big"><i style="width:${pct}%"></i></div>
+      <div class="pnums"><div><b>${money(p.paid)}</b><small>received (${pct}%)</small></div><div><b>${money(p.pledged)}</b><small>pledged</small></div><div><b>${money(Math.max(0, p.pledged - p.paid))}</b><small>pledges still to pay</small></div><div><b>${money(p.goal)}</b><small>target</small></div></div></div>`; }).join('') || '<div class="card"><p class="mute">Add the building project below. Members will see it in the app and can pledge.</p></div>';
+  const pend = d.payments.filter(x => x.status === 'Pending'), rest = d.payments.filter(x => x.status !== 'Pending');
+  $('pyList').innerHTML = (pend.concat(rest)).map(x => `<div class="rline"><div><b>${esc(x.name)}</b> · ${money(x.amount)} <small class="mute">${esc(x.project)} · ${esc(x.date)}${x.ref ? ' · MoMo ' + esc(x.ref) : ''}</small> ${statusTag(x.status === 'Confirmed' ? 'Confirmed' : x.status === 'Not received' ? 'Absent' : 'Assigned').replace('>Absent<', '>Not received<').replace('>Assigned<', '>Pending<')}</div>
+    <div class="btns">${x.status !== 'Confirmed' ? `<button class="btn sm gold" data-py="${esc(x.id)}" data-st="Confirmed">Confirm</button>` : ''}${x.status === 'Pending' ? `<button class="link danger" data-py="${esc(x.id)}" data-st="Not received">Not received</button>` : ''}</div></div>`).join('') || '<p class="mute">No payments reported yet.</p>';
+  $('plList').innerHTML = d.pledges.length ? `<table class="tbl"><tr><th>Name</th><th>Phone</th><th>Project</th><th>Pledged</th><th>Paid</th><th>Balance</th><th></th></tr>${d.pledges.map(x => `<tr><td>${esc(x.name)}</td><td><a href="${waLink(x.phone, 'Hello ' + firstName(x.name) + ', thank you for your pledge to the ' + x.project + '. God bless you!')}" target="_blank" rel="noopener">${esc(x.phone)}</a></td><td>${esc(x.project)}</td><td>${money(x.amount)}</td><td>${money(x.paid)}</td><td>${money(Math.max(0, x.amount - x.paid))}</td><td><button class="link danger" data-pldel="${esc(x.id)}">Delete</button></td></tr>`).join('')}</table>` : '<p class="mute">No pledges yet.</p>';
+}
+$('pjNew').onclick = () => { ['pjId', 'pjName', 'pjGoal', 'pjText'].forEach(i => $(i).value = ''); $('pjStatus').value = 'Open'; };
+$('pjSave').onclick = async () => {
+  $('pjErr').textContent = ''; $('pjSave').disabled = true;
+  try { pjD = await aapi('projSave', { p: { id: $('pjId').value, name: $('pjName').value, goal: $('pjGoal').value, status: $('pjStatus').value, text: $('pjText').value } }); $('pjNew').click(); drawProj(); toast('Project saved.'); }
+  catch (e) { $('pjErr').textContent = netMsg(e); } finally { $('pjSave').disabled = false; }
+};
+$('aProj').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return; const ds = t.dataset;
+  if (ds.pjed) { const p = pjD.projects.find(x => x.id === ds.pjed); $('pjId').value = p.id; $('pjName').value = p.name; $('pjGoal').value = p.goal; $('pjStatus').value = p.status; $('pjText').value = p.text || ''; $('pjName').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  try {
+    if (ds.py) { t.disabled = true; pjD = await aapi('payUpdate', { id: ds.py, status: ds.st }); drawProj(); }
+    if (ds.pldel && confirm('Delete this pledge?')) { pjD = await aapi('pledgeDel', { id: ds.pldel }); drawProj(); }
+  } catch (x) { toast(netMsg(x)); t.disabled = false; }
+});
+
+
 function route() {
   const isAdmin = location.hash === '#admin';
   $('member').hidden = isAdmin; $('admin').hidden = !isAdmin;
@@ -2049,7 +2534,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.24-1';
+const APP_VERSION = '2026.12.25-1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
