@@ -340,7 +340,7 @@ function remoteControl(code) {
 }
 function defaults() {
   return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false }, follow: true, live: false,
-    scr: { on: false, item: null, style: 'crawl', speed: 8 }, ann: { on: false, items: [], speed: 8 }, logo: 'scripture', name: { on: false, name: '', sub: '' } };
+    scr: { on: false, item: null, style: 'crawl', speed: 8 }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' } };
 }
 let lastScr = '', lastAnn = '';
 function applyState(s) {
@@ -481,6 +481,7 @@ function studioInit() {
   ST = Object.assign(defaults(), store.get('state', {}));
   ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name);
   ST.live = false;
+  if (ST.v !== 2) { ST.logo = defaults().logo; ST.v = 2; }
   if (!ST.cam.room) ST.cam.room = newRoom();
   if (!ST.ctl) ST.ctl = newRoom();
   store.set('state', ST);
