@@ -108,6 +108,23 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .scr .foot{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-weight:700;letter-spacing:4px;font-size:22px;opacity:.55;text-transform:uppercase}
 .scr .logo{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px}
 .scr .logo img{width:330px;height:330px;border-radius:50%;background:#fff;box-shadow:0 0 120px rgba(233,185,73,.45)}
+.scr .logo{perspective:1600px}
+.scr .logo .orbit{position:relative;width:380px;height:380px;transform-style:preserve-3d;animation:hbBob 6s ease-in-out infinite}
+.scr .logo .orbit::before{content:"";position:absolute;inset:-70px;border-radius:50%;background:radial-gradient(circle,rgba(246,210,122,.45),transparent 65%);animation:hbGlow 4s ease-in-out infinite;transform:translateZ(-60px)}
+.scr .logo .coin{position:absolute;inset:25px;transform-style:preserve-3d;animation:hbSpin 9s linear infinite}
+.scr .logo .coin>div{position:absolute;inset:0;border-radius:50%}
+.scr .logo .coin .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.scr .logo .coin .face.f{transform:translateZ(14px)}
+.scr .logo .coin .face.b{transform:rotateY(180deg) translateZ(14px)}
+.scr .logo .coin img{width:100%;height:100%;box-shadow:inset 0 0 0 10px #d9a93f;border:8px solid #e9b949;box-sizing:border-box}
+.scr .logo .coin .edge{background:radial-gradient(circle,#7a4e10 0 62%,#f6d27a 74%,#b8862b 100%);transform:translateZ(var(--z))}
+.scr .logo .ring{position:absolute;inset:-46px;border-radius:50%;border:3px solid rgba(246,210,122,.6);box-shadow:0 0 26px rgba(233,185,73,.55),inset 0 0 26px rgba(233,185,73,.35);animation:hbRing 7s linear infinite}
+.scr .logo .ring::after{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff6d6;box-shadow:0 0 18px 6px #f6d27a}
+.scr .logo .ring.r2{inset:-80px;opacity:.45;animation-duration:12s;animation-direction:reverse}
+@keyframes hbSpin{from{transform:rotateX(8deg) rotateY(0)}to{transform:rotateX(8deg) rotateY(360deg)}}
+@keyframes hbRing{from{transform:rotateX(76deg) rotateZ(0)}to{transform:rotateX(76deg) rotateZ(360deg)}}
+@keyframes hbBob{0%,100%{transform:translateY(-8px)}50%{transform:translateY(10px)}}
+@keyframes hbGlow{0%,100%{opacity:.65}50%{opacity:1}}
 .scr .logo h2{margin:0;font-size:66px;font-weight:900;letter-spacing:4px;text-transform:uppercase}
 .scr .logo p{margin:0;font-family:Lora,serif;font-style:italic;font-size:34px;opacity:.85}
 .scr.mode-logo .logo{display:flex}.scr.mode-logo .content{opacity:0}
@@ -198,6 +215,12 @@ body.screen{background:#000;overflow:hidden;cursor:none}
         <div class="loopbar"><button class="btn gold" id="loopBtn">▶ Play announcements</button>
           <select id="loopSec" title="Seconds per slide"><option value="8">8 s each</option><option value="12" selected>12 s each</option><option value="20">20 s each</option></select>
           <label class="hint" style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" id="loopLogo" checked> add logo</label></div>
+        <details id="myAnnBox" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:13px">✍️ Write an announcement</summary>
+          <input id="maTitle" placeholder="Title, e.g. Youth Camp 2027" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+          <input id="maDate" type="date" title="Date (optional)" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+          <textarea id="maText" placeholder="Details: time, venue, who to call…" style="width:100%;min-height:70px;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></textarea>
+          <div class="loopbar"><button class="btn gold" id="maShow">📺 Show now</button><button class="btn" id="maAdd">＋ Add to the list</button><span id="maMsg" class="hint" style="margin:0"></span></div>
+        </details>
         <div id="annList" class="scroll" style="max-height:260px"></div>
       </div>
       <div class="row" style="margin-top:8px"><span id="libStatus" class="hint" style="margin:0"></span><div class="grow"></div><button class="btn" id="libRefresh" style="padding:5px 10px;font-size:12px">↻ Refresh</button></div>
@@ -286,7 +309,7 @@ body.screen{background:#000;overflow:hidden;cursor:none}
     <div class="bgl"></div>
     <div class="content"><div class="ref"></div><div class="txt"></div></div>
     <div class="annimg"><div class="blur"></div><img alt=""></div>
-    <div class="logo"><img src="icon-512.png" alt=""><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p></div>
+    <div class="logo"><div class="orbit"><div class="coin"><div class="face f"><img src="icon-512.png" alt=""></div><div class="edge" style="--z:-13px"></div><div class="edge" style="--z:-12px"></div><div class="edge" style="--z:-11px"></div><div class="edge" style="--z:-10px"></div><div class="edge" style="--z:-9px"></div><div class="edge" style="--z:-8px"></div><div class="edge" style="--z:-7px"></div><div class="edge" style="--z:-6px"></div><div class="edge" style="--z:-5px"></div><div class="edge" style="--z:-4px"></div><div class="edge" style="--z:-3px"></div><div class="edge" style="--z:-2px"></div><div class="edge" style="--z:-1px"></div><div class="edge" style="--z:0px"></div><div class="edge" style="--z:1px"></div><div class="edge" style="--z:2px"></div><div class="edge" style="--z:3px"></div><div class="edge" style="--z:4px"></div><div class="edge" style="--z:5px"></div><div class="edge" style="--z:6px"></div><div class="edge" style="--z:7px"></div><div class="edge" style="--z:8px"></div><div class="edge" style="--z:9px"></div><div class="edge" style="--z:10px"></div><div class="edge" style="--z:11px"></div><div class="edge" style="--z:12px"></div><div class="edge" style="--z:13px"></div><div class="face b"><img src="icon-512.png" alt=""></div></div><div class="ring"></div><div class="ring r2"></div></div><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p></div>
     <div class="foot">The Ekklesia Dominion</div>
   </div>
 </template>
@@ -2421,7 +2444,7 @@ function paint(el, st) {
   else { if (!sl.verses) { el.classList.add('mode-logo'); return; } ref.innerHTML = esc(sl.ref || '') + '<small>KJV</small>'; txt.innerHTML = sl.verses.map(v => `<sup>${v.n}</sup>${esc(v.t)}`).join(' '); }
   // fit text: largest size that fits
   const lower = st.theme === 'lower';
-  const maxH = lower ? 330 : 1080 - 160 - ref.offsetHeight - 34 - 60, maxW = lower ? 1640 : 1660;
+  const W0 = el.offsetWidth || 1920, maxH = lower ? 330 : 1080 - 160 - ref.offsetHeight - 34 - 60, maxW = (lower ? 1640 : 1660) - (1920 - W0);
   let lo = lower ? 24 : 34, hi = (lower ? 58 : 92) * st.size, best = lo;
   txt.style.maxWidth = maxW + 'px';
   for (let k = 0; k < 12; k++) { const mid = (lo + hi) / 2; txt.style.fontSize = mid + 'px'; if (txt.scrollHeight <= maxH && txt.scrollWidth <= maxW + 2) { best = mid; lo = mid; } else hi = mid; }
@@ -2573,13 +2596,20 @@ function initControl() {
   }
   $('libRefresh').onclick = loadLib;
   const fmtDay = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return d; } };
+  // announcements written on this laptop (kept here, shown first)
+  let myAnn = (() => { try { return JSON.parse(localStorage.getItem('ekd-myann') || '[]'); } catch (e) { return []; } })();
+  const saveMy = () => { try { localStorage.setItem('ekd-myann', JSON.stringify(myAnn)); } catch (e) { } };
+  const allAnn = () => myAnn.map(a => Object.assign({ mine: true, src: a }, a)).concat(lib.announcements || []);
+  const readMy = () => { const title = $('maTitle').value.trim(); if (!title) { $('maMsg').textContent = 'Type a title first.'; $('maTitle').focus(); return null; } return { title, date: $('maDate').value, details: $('maText').value.trim() }; };
+  $('maAdd').onclick = () => { const a = readMy(); if (!a) return; myAnn.unshift(a); saveMy(); drawLib(); $('maTitle').value = ''; $('maDate').value = ''; $('maText').value = ''; $('maMsg').textContent = 'Added. Press ▶ Play announcements to run them all.'; };
+  $('maShow').onclick = () => { const a = readMy(); if (!a) return; loop.stop(); S.kind = 'ann'; S.passage = null; S.song = null; S.slides = [{ kind: 'ann', title: a.title, text: [a.date ? '📅 ' + fmtDay(a.date) : '', a.details].filter(Boolean).join('\n') }]; S.idx = 0; S.mode = 'text'; drawSlides(); broadcast(); $('maMsg').textContent = 'On the screen.'; };
   function drawLib() {
     const sets = lib.setlists || [];
     $('songList').innerHTML = sets.length ? sets.map((st, si) => `<div class="grp"><h4>${esc(fmtDay(st.date))} · ${esc(st.service || '')}</h4>${st.notes ? `<div class="hint" style="margin:0 0 4px">${esc(st.notes)}</div>` : ''}
       ${(st.songs || []).map((sg, i) => `<div class="song" data-s="${si}" data-i="${i}" data-k="${si}.${i}"><i>${i + 1}</i>${esc(sg.title)}<small>${sg.lyrics ? (sg.key ? 'Key ' + esc(sg.key) : '') : 'no words yet'}</small></div>`).join('')}</div>`).join('')
       : '<p class="hint">No song lists yet. The choir leader adds them in the leaders\' page → Choir &amp; worship.</p>';
-    const an = lib.announcements || [];
-    $('annList').innerHTML = an.length ? an.map((a, i) => `<div class="ann" data-a="${i}"><span style="${a.image ? `background-image:url('${pic(a.image, 200)}')` : ''}">${a.image ? '' : '📢'}</span><div>${esc(a.title)}${a.date ? `<div class="hint" style="margin:0">${esc(fmtDay(a.date))}</div>` : ''}</div></div>`).join('')
+    const an = allAnn();
+    $('annList').innerHTML = an.length ? an.map((a, i) => `<div class="ann" data-a="${i}"><span style="${a.image ? `background-image:url('${pic(a.image, 200)}')` : ''}">${a.image ? '' : '📢'}</span><div>${esc(a.title)}${a.date ? `<div class="hint" style="margin:0">${esc(fmtDay(a.date))}</div>` : ''}${a.mine ? '<div class="hint" style="margin:0">written here</div>' : ''}</div>${a.mine ? `<button class="btn" data-del="${i}" title="Remove" style="margin-left:auto;padding:3px 8px;font-size:12px">✕</button>` : ''}</div>`).join('')
       : '<p class="hint">No current announcements. Post them in the leaders\' page → Announcements.</p>';
   }
   function lyricSlides(title, lyrics) {
@@ -2621,7 +2651,7 @@ function initControl() {
   $('songList').onclick = e => { const d = e.target.closest('.song'); if (!d) return; const st = lib.setlists[+d.dataset.s]; showSong(st.songs[+d.dataset.i], +d.dataset.s); };
   $('lyShow').onclick = () => { const t = $('lyTitle').value.trim() || 'Worship'; showSong({ title: t, lyrics: $('lyricsBox').value }, null); };
   function annSlides() {
-    const out = (lib.announcements || []).map(a => a.image ? { kind: 'img', title: a.title, img: pic(a.image, 1920) } : { kind: 'ann', title: a.title, text: [a.date ? '📅 ' + fmtDay(a.date) : '', a.details || ''].filter(Boolean).join('\n') });
+    const out = allAnn().map(a => a.image ? { kind: 'img', title: a.title, img: pic(a.image, 1920) } : { kind: 'ann', title: a.title, text: [a.date ? '📅 ' + fmtDay(a.date) : '', a.details || ''].filter(Boolean).join('\n') });
     if ($('loopLogo').checked) out.unshift({ kind: 'logo', title: 'Church logo' });
     return out;
   }
@@ -2637,7 +2667,7 @@ function initControl() {
     stop() { this.on = false; clearTimeout(this.t); $('loopBtn').textContent = '▶ Play announcements'; }
   };
   $('loopBtn').onclick = () => { if (loop.on) { loop.stop(); broadcast(); } else loop.start(); };
-  $('annList').onclick = e => { const d = e.target.closest('.ann'); if (!d) return; loop.stop(); S.kind = 'ann'; S.passage = null; S.song = null; S.slides = annSlides(); S.idx = S.slides.findIndex(x => x.title === lib.announcements[+d.dataset.a].title && x.kind !== 'logo'); S.mode = 'text'; drawSlides(); broadcast(); };
+  $('annList').onclick = e => { const del = e.target.closest('[data-del]'); if (del) { const a = allAnn()[+del.dataset.del]; myAnn = myAnn.filter(x => x !== a.src); saveMy(); drawLib(); return; } const d = e.target.closest('.ann'); if (!d) return; loop.stop(); S.kind = 'ann'; S.passage = null; S.song = null; S.slides = annSlides(); S.idx = S.slides.findIndex(x => x.title === allAnn()[+d.dataset.a].title && x.kind !== 'logo'); S.mode = 'text'; drawSlides(); broadcast(); };
   drawLib(); loadLib();
 
   /* ---------- search ---------- */
