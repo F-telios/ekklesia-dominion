@@ -210,7 +210,7 @@ body.screen{background:#000;overflow:hidden;cursor:none}
     <div class="card" id="recCard">
       <h3>🎙️ Sermon recorder &amp; key points</h3>
       <div class="row"><button class="btn" id="recBtn"><span class="dot"></span><span id="recTxt">Record sermon</span></button><span class="rtime" id="recTime"></span><div class="grow"></div><button class="btn" id="kpMark" title="K: mark what was just said as a key point" disabled>★ Key point</button></div>
-      <div class="hint" id="recInfo" style="margin:6px 0 0">Records the preaching and picks out key points as the pastor speaks (“number one…”, “write this down…”, repeated lines, scriptures). Press <kbd>K</kbd> to mark a key point yourself.</div>
+      <div class="hint" id="recInfo" style="margin:6px 0 0">Records the preaching and picks out key points as the pastor speaks (“number one…”, “write this down…”, repeated lines, scriptures). Press <kbd>K</kbd> to mark a key point yourself.<br>⏱ Records long services: up to about 9 hours. The screen stays awake while recording; keep the laptop plugged in and don’t close the lid.</div>
       <div class="row" style="margin-top:6px;gap:10px"><label class="hint" style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" id="kpAuto" checked> show new key points on screen</label><div class="grow"></div><button class="btn" id="kpShow" style="padding:5px 10px;font-size:12px" disabled>📺 Show all points</button></div>
       <div id="kpList"></div>
       <div id="recSave" hidden>
@@ -2916,7 +2916,11 @@ function initControl() {
     const CUE = /\b(?:number (?:one|two|three|four|five|six|seven|1|2|3|4|5|6|7)|first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|(?:my|the) (?:first|second|third|next|last|final|main|key) point|point (?:number )?(?:one|two|three|four|five|\d)|the (?:key|main) (?:point|thing|lesson|truth)|write (?:this|it|that) down|take note|note this|remember (?:this|that)|the lesson (?:here )?is|i want you to (?:know|understand|remember)|(?:today'?s?|tonight'?s?|this morning'?s?|our) (?:topic|message|theme|title)|in conclusion|finally)\b/i;
     const STOP = new Set('the a an and or but of to in on at for with is are was were be been it this that these those i you he she we they him her them my your our his their me us so if as by from not do does did have has had will shall would should can could may might must just also very then there here what which who whom when where why how all any some no yes oh amen okay ok say said says let lets go going come god lord jesus'.split(' '));
     const DB = 'ekd-sermon';
-    let db = null, st = null, recorder = null, stream = null, timer = 0, autoTimer = 0, lastScriptureShown = 0, seq = 0, grams = new Map(), pending = null;
+    let db = null, st = null, recorder = null, stream = null, timer = 0, autoTimer = 0, lastScriptureShown = 0, seq = 0, grams = new Map(), pending = null, wake = null, userStop = false;
+    const MAX_BYTES = 190 * 1048576; // the app accepts up to 200 MB: about 9 hours of preaching
+    async function keepAwake() { try { if (navigator.wakeLock && recorder && recorder.state === 'recording' && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { } }
+    function letSleep() { try { wake && wake.release(); } catch (e) { } wake = null; }
+    function finish() { letSleep(); stream && stream.getTracks().forEach(t => t.stop()); stream = null; setTimeout(() => { if (!st) return; st.elapsed = now(); st.runningSince = 0; st.done = true; saveMeta(); clearInterval(timer); draw(); }, 400); }
     const el = id => document.getElementById(id);
     const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
     const words = t => norm(t).split(' ').filter(Boolean);
@@ -2965,7 +2969,8 @@ function initControl() {
     }
     function feed(text, refs) {
       if (!st || !recorder || recorder.state !== 'recording' || !text) return;
-      st.segs.push({ t: Math.round(now()), text });
+      st.segs.push({ t: Math.round(now()), text }); if (st.segs.length > 600) st.segs.splice(0, st.segs.length - 400);
+      if (grams.size > 30000) grams.forEach((n, k) => { if (n < 2) grams.delete(k); });
       if (pending) { const tt = pending + ' ' + text; pending = null; addPoint(tt, 'cue'); }
       else {
         const m = text.match(CUE);
@@ -3004,9 +3009,12 @@ function initControl() {
       seq = 0; grams = new Map(); pending = null;
       const d = new Date();
       st = { started: d.toISOString(), date: d.toISOString().slice(0, 10), mime: (recorder.mimeType || mime || 'audio/webm').split(';')[0], elapsed: 0, runningSince: Date.now(), bytes: 0, chunks: 0, points: [], scriptures: [], segs: [], title: '', done: false, uploaded: false };
-      recorder.ondataavailable = async e => { if (!e.data || !e.data.size) return; const i = seq++; st.bytes += e.data.size; st.chunks = seq; st.lastT = Math.round(now()); try { await tx('readwrite', s => s.put({ i, b: e.data })); } catch (er) { status('Could not keep the recording safely on this computer: ' + er.message, true); } saveMeta(); };
-      recorder.onstop = () => { stream && stream.getTracks().forEach(t => t.stop()); stream = null; };
-      recorder.start(10000); saveMeta();
+      recorder.ondataavailable = async e => { if (!e.data || !e.data.size) return; const i = seq++; st.bytes += e.data.size; st.chunks = seq; st.lastT = Math.round(now()); try { await tx('readwrite', s => s.put({ i, b: e.data })); } catch (er) { status('Could not keep the recording safely on this computer: ' + er.message, true); } saveMeta(); if (st.bytes >= MAX_BYTES && recorder && recorder.state === 'recording') { stop(); msg('The recording reached the longest length the app can keep (about 9 hours), so it stopped. Save it now, then start a new one if the service continues.', true); } };
+      userStop = false;
+      recorder.onstop = () => { const lost = !userStop; finish(); if (lost) msg('The microphone stopped (it may have been unplugged or switched off). The recording up to that moment is kept below. Save it, then press Record sermon again to carry on.', true); };
+      recorder.onerror = () => { try { recorder.state !== 'inactive' && recorder.stop(); } catch (e) { } };
+      stream.getAudioTracks().forEach(t => t.onended = () => { try { recorder && recorder.state === 'recording' && recorder.stop(); } catch (e) { } });
+      recorder.start(10000); saveMeta(); keepAwake();
       if (!mic.on) mic.start();
       clearInterval(timer); timer = setInterval(draw, 1000); draw();
       flashStatus('Recording the sermon. Key points will be picked up as the pastor preaches.');
@@ -3014,7 +3022,7 @@ function initControl() {
     function stop() {
       if (!recorder || recorder.state === 'inactive') return;
       if (pending) { addPoint(pending, 'cue'); pending = null; }
-      recorder.onstop = () => { stream && stream.getTracks().forEach(t => t.stop()); stream = null; setTimeout(() => { st.elapsed = now(); st.runningSince = 0; st.done = true; saveMeta(); clearInterval(timer); draw(); }, 400); };
+      userStop = true; recorder.onstop = finish;
       recorder.stop();
       el('rsTitle').value = el('rsTitle').value || st.title || '';
       setTimeout(() => el('rsTitle').focus(), 600);
@@ -3086,6 +3094,7 @@ function initControl() {
     el('kpList').onclick = e => { const b = e.target.closest('button'), d = e.target.closest('.kp'); if (!b || !d || !st) return; const i = +d.dataset.i; if (b.dataset.a === 'del') { st.points.splice(i, 1); saveMeta(); draw(); } else showOne(i); };
     el('kpList').addEventListener('focusout', e => { const d = e.target.closest('.kp'); if (!d || !st || d.dataset.i == null) return; const i = +d.dataset.i, t = e.target.textContent.trim(); if (!t) st.points.splice(i, 1); else st.points[i].text = t; saveMeta(); draw(); });
     addEventListener('beforeunload', e => { if (recorder && recorder.state === 'recording') { e.preventDefault(); e.returnValue = ''; } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
     // a recording left from before (page closed or computer restarted): keep it so it can still be saved
     try {
       const m = JSON.parse(localStorage.getItem('ekd-sermon-meta') || 'null');
