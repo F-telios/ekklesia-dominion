@@ -25,6 +25,22 @@ header h1 small{display:block;font-size:11px;color:var(--gold);font-weight:600;l
 .btn.gold{background:linear-gradient(#f2cd6a,#d9a637);border-color:#c8952a}
 .btn.dark{background:#3a2615;color:var(--cream);border-color:#5a3d22}
 .btn.red{background:var(--red);color:#fff;border-color:#a12d22}
+#recCard .rtime{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+#recBtn.on{background:#b3261e;color:#fff;border-color:#8c1d17}
+#recBtn.on .dot{background:#fff;animation:pulse 1s infinite}
+#recBtn .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#b3261e;margin-right:6px}
+#kpList{max-height:220px;overflow:auto;margin-top:8px}
+#kpList .kp{display:flex;gap:6px;align-items:flex-start;padding:6px 4px;border-top:1px solid var(--line);font-size:13px}
+#kpList .kp b{color:#7a5a2a;min-width:18px}
+#kpList .kp .t{flex:1;outline:none;border-radius:4px}
+#kpList .kp .t:focus{background:#fff8e6}
+#kpList .kp button{border:0;background:none;cursor:pointer;font-size:14px;padding:0 2px}
+#kpList .kp.sc .t{color:#555;font-style:italic}
+#recSave{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+#recSave input,#recSave select{width:100%;margin:3px 0 6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.scr.k-points .txt{font-family:Montserrat,sans-serif;font-weight:600;line-height:1.3;text-align:left}
+.scr.k-points .txt .pt{margin:.3em 0;padding-left:1.15em;text-indent:-1.15em}
+.scr.k-points .ref{font-size:36px;letter-spacing:3px}
 .btn:disabled{opacity:.5;cursor:default}
 #micBtn{min-width:190px;font-size:14px;padding:10px 16px;display:flex;align-items:center;gap:8px;justify-content:center}
 #micBtn .dot{width:12px;height:12px;border-radius:50%;background:#888}
@@ -188,6 +204,24 @@ body.screen{background:#000;overflow:hidden;cursor:none}
       <div id="transcript"><span class="i">Tap “Start listening”. When the pastor mentions a scripture, it appears here and on the screen.</span></div>
       <div class="bar" title="Microphone level: it should move when someone speaks"><i id="lvl" style="transition:width .08s"></i></div>
       <div id="micStatus" class="status"></div>
+    </div>
+    <div class="card" id="recCard">
+      <h3>🎙️ Sermon recorder &amp; key points</h3>
+      <div class="row"><button class="btn" id="recBtn"><span class="dot"></span><span id="recTxt">Record sermon</span></button><span class="rtime" id="recTime"></span><div class="grow"></div><button class="btn" id="kpMark" title="K: mark what was just said as a key point" disabled>★ Key point</button></div>
+      <div class="hint" id="recInfo" style="margin:6px 0 0">Records the preaching and picks out key points as the pastor speaks (“number one…”, “write this down…”, repeated lines, scriptures). Press <kbd>K</kbd> to mark a key point yourself.</div>
+      <div class="row" style="margin-top:6px;gap:10px"><label class="hint" style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" id="kpAuto" checked> show new key points on screen</label><div class="grow"></div><button class="btn" id="kpShow" style="padding:5px 10px;font-size:12px" disabled>📺 Show all points</button></div>
+      <div id="kpList"></div>
+      <div id="recSave" hidden>
+        <b style="font-size:13px">Save to the church app (Sermons)</b>
+        <input id="rsTitle" placeholder="Sermon title">
+        <input id="rsSpeaker" placeholder="Preacher (e.g. Apostle …)">
+        <select id="rsCat"><option>Sermon</option><option>Devotion</option><option>Teaching</option><option>Bible study</option></select>
+        <input id="rsPin" type="password" autocomplete="off" placeholder="Your leader PIN (media)">
+        <div class="row"><button class="btn red" id="rsUp" style="flex:1">⬆ Save recording + key points</button></div>
+        <div class="bar" style="margin-top:6px"><i id="rsBar"></i></div>
+        <div class="row" style="margin-top:6px"><button class="btn" id="rsDl" style="padding:5px 10px;font-size:12px">⬇ Copy to this computer</button><div class="grow"></div><button class="btn" id="rsDiscard" style="padding:5px 10px;font-size:12px">🗑 Discard</button></div>
+        <div id="rsMsg" class="status"></div>
+      </div>
     </div>
     <div class="card scroll" style="flex:1">
       <div class="tabs"><button data-tab="detected" class="on">Heard</button><button data-tab="history">Shown today</button></div>
@@ -1181,7 +1215,7 @@ function makeSlides(p) {
 const slideRef = (p, sl) => { const a = sl[0].n, z = sl[sl.length - 1].n; return `${bname(p.ref.book)} ${p.ref.ch}:${a}${z !== a ? '–' + z : ''}`; };
 
 /* ================= SCREEN RENDERING (shared) ================= */
-const slideLabel = sl => !sl ? '' : sl.kind === 'lyrics' ? sl.title + (sl.part ? ' (' + sl.part + ')' : '') : sl.kind === 'ann' || sl.kind === 'img' ? sl.title : sl.kind === 'logo' ? 'Church logo' : sl.ref;
+const slideLabel = sl => !sl ? '' : sl.kind === 'lyrics' ? sl.title + (sl.part ? ' (' + sl.part + ')' : '') : sl.kind === 'ann' || sl.kind === 'img' || sl.kind === 'points' ? sl.title : sl.kind === 'logo' ? 'Church logo' : sl.ref;
 function newScreen() { return document.getElementById('scrTpl').content.firstElementChild.cloneNode(true); }
 function paint(el, st) {
   el.className = 'scr th-' + st.theme + (st.mode === 'logo' ? ' mode-logo' : st.mode === 'black' ? ' mode-black' : '');
@@ -1197,6 +1231,7 @@ function paint(el, st) {
   el.classList.add('k-' + kind);
   if (kind === 'lyrics') { ref.innerHTML = esc(sl.title) + (sl.part ? `<small>${esc(sl.part)}</small>` : ''); txt.innerHTML = sl.lines.map(esc).join('<br>'); }
   else if (kind === 'ann') { ref.innerHTML = esc(sl.title); txt.textContent = sl.text || ''; }
+  else if (kind === 'points') { ref.innerHTML = esc(sl.title) + (sl.part ? `<small>${esc(sl.part)}</small>` : ''); txt.innerHTML = sl.lines.map(l => `<div class="pt">${esc(l)}</div>`).join(''); }
   else { if (!sl.verses) { el.classList.add('mode-logo'); return; } ref.innerHTML = esc(sl.ref || '') + '<small>KJV</small>'; txt.innerHTML = sl.verses.map(v => `<sup>${v.n}</sup>${esc(v.t)}`).join(' '); }
   // fit text: largest size that fits
   const lower = st.theme === 'lower';
@@ -1205,7 +1240,7 @@ function paint(el, st) {
   txt.style.maxWidth = maxW + 'px';
   for (let k = 0; k < 12; k++) { const mid = (lo + hi) / 2; txt.style.fontSize = mid + 'px'; if (txt.scrollHeight <= maxH && txt.scrollWidth <= maxW + 2) { best = mid; lo = mid; } else hi = mid; }
   txt.style.fontSize = Math.floor(best) + 'px';
-  content.style.textAlign = kind !== 'verse' ? (lower ? 'left' : 'center') : sl.verses.length === 1 && wc(sl.verses[0].t) < 30 && !lower ? 'center' : 'left';
+  content.style.textAlign = kind === 'points' ? 'left' : kind !== 'verse' ? (lower ? 'left' : 'center') : sl.verses.length === 1 && wc(sl.verses[0].t) < 30 && !lower ? 'center' : 'left';
 }
 function state() {
   const sl = S.slides[S.idx];
@@ -1214,7 +1249,7 @@ function state() {
 }
 
 /* ================= PROJECTOR MODE ================= */
-const BUILD = '2026.12.25-3';
+const BUILD = '2026.12.25-4';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
 if (location.hash === '#screen') {
   document.body.classList.add('screen');
@@ -1278,6 +1313,7 @@ function initControl() {
       S.passage = p; S.slides = makeSlides(p); S.idx = 0; S.mode = 'text';
       drawSlides(); broadcast(); follow.reset();
       const label = refLabel({ ...r, v1: r.v1 || 0 });
+      sermon.scripture(label);
       if (!history.length || history[0].label !== label) { history.unshift({ label, r }); drawHistory(); }
       return p;
     } catch (e) { status(e.message, true); }
@@ -1317,6 +1353,7 @@ function initControl() {
     else if (k === 'b' || k === 'B' || k === '.') $('blackBtn').click();
     else if (k === 'l' || k === 'L') $('logoBtn').click();
     else if (k === 'Escape') $('clearBtn').click();
+    else if ((k === 'k' || k === 'K') && sermon.rec) sermon.mark();
     else if (k === '/') { e.preventDefault(); document.querySelector('#libTabs [data-lib=sc]').click(); $('search').focus(); }
   }
   addEventListener('keydown', keys);
@@ -1609,6 +1646,7 @@ function initControl() {
       html = html.replace(/<mark>([^<]*)/g, '<mark>$1</mark>');
       lines.push({ html }); interim = '';
     } else interim = text;
+    if (isFinal) sermon.feed(text, refs);
     follow.feed(isFinal ? text : '');
     drawTranscript();
   }
@@ -1628,7 +1666,7 @@ function initControl() {
         return false;
       }
     },
-    stop() { cancelAnimationFrame(this.raf); try { this.stream && this.stream.getTracks().forEach(t => t.stop()); } catch (e) { } try { this.ctx && this.ctx.close(); } catch (e) { } this.stream = null; $('lvl').style.width = '0%'; }
+    stop() { cancelAnimationFrame(this.raf); try { this.stream && this.stream.getTracks().forEach(t => t.stop()); } catch (e) { } try { this.ctx && this.ctx.state !== 'closed' && this.ctx.close().catch(() => {}); } catch (e) { } this.ctx = null; this.stream = null; $('lvl').style.width = '0%'; }
   };
   const mic = {
     on: false, rec: null, local: false, heardSound: 0, gotWords: 0, dog: null,
@@ -1677,13 +1715,199 @@ function initControl() {
     },
     stop(keepMsg) { this.on = false; clearInterval(this.dog); try { this.rec && this.rec.abort(); } catch (e) { } meter.stop(); $('micBtn').classList.remove('on'); $('micTxt').textContent = 'Start listening'; if (!keepMsg && !$('micStatus').classList.contains('err')) status('Stopped listening.'); }
   };
+  /* ================= SERMON RECORDER + KEY POINTS ================= */
+  const sermon = (() => {
+    const CUE = /\b(?:number (?:one|two|three|four|five|six|seven|1|2|3|4|5|6|7)|first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|(?:my|the) (?:first|second|third|next|last|final|main|key) point|point (?:number )?(?:one|two|three|four|five|\d)|the (?:key|main) (?:point|thing|lesson|truth)|write (?:this|it|that) down|take note|note this|remember (?:this|that)|the lesson (?:here )?is|i want you to (?:know|understand|remember)|(?:today'?s?|tonight'?s?|this morning'?s?|our) (?:topic|message|theme|title)|in conclusion|finally)\b/i;
+    const STOP = new Set('the a an and or but of to in on at for with is are was were be been it this that these those i you he she we they him her them my your our his their me us so if as by from not do does did have has had will shall would should can could may might must just also very then there here what which who whom when where why how all any some no yes oh amen okay ok say said says let lets go going come god lord jesus'.split(' '));
+    const DB = 'ekd-sermon';
+    let db = null, st = null, recorder = null, stream = null, timer = 0, autoTimer = 0, lastScriptureShown = 0, seq = 0, grams = new Map(), pending = null;
+    const el = id => document.getElementById(id);
+    const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = t => norm(t).split(' ').filter(Boolean);
+    const cap = (t, n) => { const w = t.trim().split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + '…' : t.trim(); };
+    const nice = t => { t = t.trim().replace(/\s+/g, ' '); return t ? t[0].toUpperCase() + t.slice(1) : t; };
+    const fmtT = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+    const jac = (a, b) => { const A = new Set(words(a)), B = new Set(words(b)); let i = 0; A.forEach(x => B.has(x) && i++); return i / Math.max(1, A.size + B.size - i); };
+    function idb() { return db ? Promise.resolve(db) : new Promise((ok, no) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('chunks', { keyPath: 'i' }); r.onsuccess = () => ok(db = r.result); r.onerror = () => no(r.error); }); }
+    async function tx(mode, fn) { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction('chunks', mode); const res = fn(t.objectStore('chunks')); t.oncomplete = () => ok(res && res.result); t.onerror = () => no(t.error); }); }
+    const saveMeta = () => { try { st && localStorage.setItem('ekd-sermon-meta', JSON.stringify(Object.assign({}, st, { segs: st.segs.slice(-400) }))); } catch (e) { } };
+    const now = () => st ? (st.elapsed + (st.runningSince ? (Date.now() - st.runningSince) / 1000 : 0)) : 0;
+    function msg(t, err) { const m = el('rsMsg'); m.textContent = t || ''; m.className = 'status' + (err ? ' err' : ''); }
+
+    function draw() {
+      const on = !!(recorder && recorder.state === 'recording');
+      el('recBtn').classList.toggle('on', on);
+      el('recTxt').textContent = on ? 'Recording… tap to stop' : st && !st.done ? 'Record sermon' : 'Record sermon';
+      el('kpMark').disabled = !on; el('kpShow').disabled = !(st && st.points.length);
+      el('recTime').textContent = st ? fmtT(now()) + (st.bytes ? ' · ' + (st.bytes / 1048576).toFixed(1) + ' MB' : '') : '';
+      el('recSave').hidden = !(st && st.done && !on);
+      if (!st) { el('kpList').innerHTML = ''; return; }
+      const sc = st.scriptures.length ? `<div class="kp sc"><b>📖</b><span class="t">${esc(st.scriptures.join(' · '))}</span></div>` : '';
+      el('kpList').innerHTML = st.points.map((p, i) => `<div class="kp" data-i="${i}"><b>${i + 1}.</b><span class="t" contenteditable="true" spellcheck="true">${esc(p.text)}</span><button data-a="show" title="Show on screen">📺</button><button data-a="del" title="Remove">✕</button></div>`).join('') + sc || '<p class="hint">Key points will appear here while the pastor preaches.</p>';
+    }
+    function pointSlides() {
+      const pts = st.points.map(p => p.text), out = [];
+      for (let i = 0; i < pts.length; i += 3) out.push({ kind: 'points', title: st.title || 'Key points', part: pts.length > 3 ? (i / 3 + 1) + ' of ' + Math.ceil(pts.length / 3) : '', lines: pts.slice(i, i + 3).map((t, j) => (i + j + 1) + '. ' + t), text: pts.slice(i, i + 3).join(' / ') });
+      return out;
+    }
+    function project(slides, idx) { loop.stop(); S.kind = 'points'; S.passage = null; S.song = null; S.slides = slides; S.idx = idx || 0; S.mode = 'text'; drawSlides(); broadcast(); }
+    function showOne(i) { const p = st.points[i]; if (p) project([{ kind: 'points', title: 'Key point ' + (i + 1), lines: [p.text], text: p.text }]); }
+    const FILLER = /^(?:(?:and|so|now|but|well|okay|ok|you know|hallelujah|amen|praise the lord|church|i said|i say|listen|brethren|my people|look)[ ,.!]+)+/i;
+    const CUEHEAD = /^(?:(?:number (?:one|two|three|four|five|six|seven|\d)|first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|finally|in conclusion|(?:my|the) (?:first|second|third|next|last|final|main|key) point(?: is)?|point (?:number )?(?:one|two|three|four|five|\d)|write (?:this|it|that) down|take note|note this|remember (?:this|that))[ ,.:!-]*)+/i;
+    const clean = t => { let o; do { o = t; t = t.replace(FILLER, '').replace(CUEHEAD, '').trim(); } while (t !== o); return t.replace(/^(?:is|that|is that)\s+/i, ''); };
+    const TOPIC = /\b(?:today'?s?|tonight'?s?|this morning'?s?|our) (?:topic|message|theme|title)(?: (?:is|for today is|this morning is|today is))?[ :,]+(.+)/i;
+    function addPoint(text, src) {
+      const tm = text.match(TOPIC);
+      if (tm && words(tm[1]).length >= 2) { const t = nice(cap(tm[1].replace(/[.!?].*$/, ''), 12)); if (!st.title) { st.title = t; if (!el('rsTitle').value) el('rsTitle').value = t; saveMeta(); draw(); } return; }
+      text = nice(cap(clean(text), 24)); if (words(text).length < 3) return;
+      if (st.points.some(p => jac(p.text, text) > 0.55)) return;
+      st.points.push({ text, src, t: Math.round(now()) }); saveMeta(); draw();
+      if (src !== 'repeat' && el('kpAuto').checked) {
+        const i = st.points.length - 1, wait = Math.max(0, 15000 - (Date.now() - lastScriptureShown));
+        clearTimeout(autoTimer); autoTimer = setTimeout(() => showOne(i), wait);
+      }
+    }
+    function feed(text, refs) {
+      if (!st || !recorder || recorder.state !== 'recording' || !text) return;
+      st.segs.push({ t: Math.round(now()), text });
+      if (pending) { const tt = pending + ' ' + text; pending = null; addPoint(tt, 'cue'); }
+      else {
+        const m = text.match(CUE);
+        if (m) { const rest = text.slice(m.index); if (words(rest).length >= 6) addPoint(rest, 'cue'); else pending = rest; }
+      }
+      // lines the pastor keeps repeating
+      const w = words(text);
+      for (let i = 0; i + 4 <= w.length; i++) {
+        const g = w.slice(i, i + 4); if (g.filter(x => !STOP.has(x)).length < 2) continue;
+        const k = g.join(' '), n = (grams.get(k) || 0) + 1; grams.set(k, n);
+        if (n === 3) { const s = Math.max(0, i - 6); addPoint(w.slice(s, s + 18).join(' '), 'repeat'); break; }
+      }
+      saveMeta();
+    }
+    function scripture(label) {
+      lastScriptureShown = Date.now();
+      if (!st || !recorder || recorder.state !== 'recording') return;
+      if (!st.scriptures.includes(label)) { st.scriptures.push(label); saveMeta(); draw(); }
+    }
+    function mark() {
+      if (!st) return;
+      const segs = st.segs.slice(-2).map(x => x.text); let t = segs.pop() || '';
+      if (words(t).length < 6 && segs.length) t = segs.pop() + ' ' + t;
+      if (!t) { flashStatus('Nothing heard yet to mark.'); return; }
+      const before = st.points.length; addPoint(t, 'manual');
+      if (st.points.length === before) flashStatus('That point is already in the list.');
+    }
+    async function start() {
+      if (!window.MediaRecorder) { status('This browser cannot record. Please use Microsoft Edge or Google Chrome.', true); return; }
+      if (st && st.done && !st.uploaded) { msg('Save or discard the last recording first.', true); el('recSave').scrollIntoView({ block: 'nearest' }); return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+      catch (e) { status('Microphone blocked for recording. Click the 🔒 icon in the address bar and allow the microphone.', true); return; }
+      const mime = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+      recorder = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 48000 }, mime ? { mimeType: mime } : {}));
+      await tx('readwrite', s => s.clear());
+      seq = 0; grams = new Map(); pending = null;
+      const d = new Date();
+      st = { started: d.toISOString(), date: d.toISOString().slice(0, 10), mime: (recorder.mimeType || mime || 'audio/webm').split(';')[0], elapsed: 0, runningSince: Date.now(), bytes: 0, chunks: 0, points: [], scriptures: [], segs: [], title: '', done: false, uploaded: false };
+      recorder.ondataavailable = async e => { if (!e.data || !e.data.size) return; const i = seq++; st.bytes += e.data.size; st.chunks = seq; st.lastT = Math.round(now()); try { await tx('readwrite', s => s.put({ i, b: e.data })); } catch (er) { status('Could not keep the recording safely on this computer: ' + er.message, true); } saveMeta(); };
+      recorder.onstop = () => { stream && stream.getTracks().forEach(t => t.stop()); stream = null; };
+      recorder.start(10000); saveMeta();
+      if (!mic.on) mic.start();
+      clearInterval(timer); timer = setInterval(draw, 1000); draw();
+      flashStatus('Recording the sermon. Key points will be picked up as the pastor preaches.');
+    }
+    function stop() {
+      if (!recorder || recorder.state === 'inactive') return;
+      if (pending) { addPoint(pending, 'cue'); pending = null; }
+      recorder.onstop = () => { stream && stream.getTracks().forEach(t => t.stop()); stream = null; setTimeout(() => { st.elapsed = now(); st.runningSince = 0; st.done = true; saveMeta(); clearInterval(timer); draw(); }, 400); };
+      recorder.stop();
+      el('rsTitle').value = el('rsTitle').value || st.title || '';
+      setTimeout(() => el('rsTitle').focus(), 600);
+    }
+    async function blob() { const rows = await tx('readonly', s => s.getAll()); return new Blob((rows || []).sort((a, b) => a.i - b.i).map(r => r.b), { type: st.mime }); }
+    function notesText() {
+      const out = [];
+      if (st.points.length) out.push('KEY POINTS', ...st.points.map((p, i) => (i + 1) + '. ' + p.text));
+      if (st.scriptures.length) out.push('', 'SCRIPTURES', ...st.scriptures.map(x => '• ' + x));
+      return out.join('\n');
+    }
+    const ext = () => /mp4/.test(st.mime) ? 'm4a' : /ogg/.test(st.mime) ? 'ogg' : 'webm';
+    async function call(action, body) {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, body)) });
+      const j = await r.json(); if (!j.ok) { const e = new Error(j.error || 'Something went wrong.'); e.server = true; throw e; } return j.data;
+    }
+    async function upload() {
+      const title = el('rsTitle').value.trim(), pin = el('rsPin').value.trim();
+      if (!title) { msg('Type the sermon title first.', true); return el('rsTitle').focus(); }
+      if (!pin) { msg('Type your leader PIN (the one you use on the leaders’ page).', true); return el('rsPin').focus(); }
+      st.title = title; saveMeta();
+      el('rsUp').disabled = true; msg('Getting the recording ready…');
+      try {
+        const f = await blob(); if (!f.size) throw new Error('The recording is empty.');
+        const meta = { title, speaker: el('rsSpeaker').value.trim(), category: el('rsCat').value, date: st.date };
+        const { session } = await call('audioStart', { pin, a: Object.assign({ name: 'sermon.' + ext(), mime: st.mime, size: f.size, kind: 'audio' }, meta) });
+        const CH = 8 * 1048576; let off = 0, file = '';
+        while (!file) {
+          el('rsBar').style.width = Math.round(off / f.size * 92) + '%'; msg('Uploading… ' + Math.round(off / f.size * 100) + '%');
+          const buf = new Uint8Array(await f.slice(off, Math.min(f.size, off + CH)).arrayBuffer());
+          let bin = ''; for (let j = 0; j < buf.length; j += 32768) bin += String.fromCharCode.apply(null, buf.subarray(j, j + 32768));
+          const data = btoa(bin); bin = '';
+          let r, tries = 0;
+          while (true) { try { r = await call('audioChunk', { pin, c: { session, start: off, total: f.size, data } }); break; } catch (e) { if (e.server || ++tries > 4) throw e; await new Promise(z => setTimeout(z, 3000 * tries)); } }
+          if (r.done) file = r.file; else off = r.next;
+        }
+        await call('audioFinish', { pin, a: Object.assign({ file, kind: 'audio' }, meta) });
+        el('rsBar').style.width = '96%'; msg('Recording saved. Adding the key points…');
+        const notes = notesText();
+        if (notes) {
+          const list = await call('recordings', {}); const rec = (list || []).find(x => x.file === file);
+          if (rec) await call('notesSave', { pin, n: { id: rec.id, title, notes } });
+        }
+        el('rsBar').style.width = '100%';
+        st.uploaded = true; saveMeta(); await tx('readwrite', s => s.clear());
+        msg('✅ Saved to the church app: “' + title + '” is now under Sermons with its key points. Members can listen and read the notes.');
+        el('rsPin').value = '';
+        setTimeout(() => { try { localStorage.removeItem('ekd-sermon-meta'); } catch (e) { } st = null; el('rsTitle').value = ''; draw(); }, 12000);
+      } catch (e) {
+        msg(e.server ? e.message : 'Upload stopped (internet?). The recording is still safe on this computer — tap Save again.', true);
+      } finally { el('rsUp').disabled = false; }
+    }
+    async function download() {
+      const f = await blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(f);
+      a.download = (st.date + ' ' + (el('rsTitle').value.trim() || 'Sermon')).replace(/[\\/:*?"<>|]/g, '') + '.' + ext(); document.body.appendChild(a); a.click(); a.remove();
+      const n = notesText(); if (n) { const b = document.createElement('a'); b.href = URL.createObjectURL(new Blob([n], { type: 'text/plain' })); b.download = a.download.replace(/\.\w+$/, '') + ' - key points.txt'; document.body.appendChild(b); b.click(); b.remove(); }
+    }
+    let discardArm = 0;
+    async function discard() {
+      if (Date.now() - discardArm > 4000) { discardArm = Date.now(); el('rsDiscard').textContent = 'Tap again to delete'; setTimeout(() => el('rsDiscard').textContent = '🗑 Discard', 4000); return; }
+      await tx('readwrite', s => s.clear()); try { localStorage.removeItem('ekd-sermon-meta'); } catch (e) { } st = null; msg(''); draw();
+    }
+    // wire up
+    el('recBtn').onclick = () => recorder && recorder.state === 'recording' ? stop() : start();
+    el('kpMark').onclick = mark;
+    el('kpShow').onclick = () => st && st.points.length && project(pointSlides());
+    el('rsUp').onclick = upload; el('rsDl').onclick = download; el('rsDiscard').onclick = discard;
+    el('rsTitle').oninput = () => { if (st) { st.title = el('rsTitle').value.trim(); saveMeta(); } };
+    el('kpList').onclick = e => { const b = e.target.closest('button'), d = e.target.closest('.kp'); if (!b || !d || !st) return; const i = +d.dataset.i; if (b.dataset.a === 'del') { st.points.splice(i, 1); saveMeta(); draw(); } else showOne(i); };
+    el('kpList').addEventListener('focusout', e => { const d = e.target.closest('.kp'); if (!d || !st || d.dataset.i == null) return; const i = +d.dataset.i, t = e.target.textContent.trim(); if (!t) st.points.splice(i, 1); else st.points[i].text = t; saveMeta(); draw(); });
+    addEventListener('beforeunload', e => { if (recorder && recorder.state === 'recording') { e.preventDefault(); e.returnValue = ''; } });
+    // a recording left from before (page closed or computer restarted): keep it so it can still be saved
+    try {
+      const m = JSON.parse(localStorage.getItem('ekd-sermon-meta') || 'null');
+      if (m && !m.uploaded && m.chunks) {
+        st = m; st.done = true; if (st.runningSince) { st.elapsed = st.lastT || st.elapsed; st.runningSince = 0; }
+        el('rsTitle').value = st.title || ''; draw();
+        msg('A sermon recording from ' + fmtDay(st.date) + ' (' + fmtT(st.elapsed || 0) + ') has not been saved yet. Save it to the app, copy it, or discard it.');
+      } else draw();
+    } catch (e) { draw(); }
+    return { feed, scripture, mark, get rec() { return !!(recorder && recorder.state === 'recording'); }, _st: () => st, _pointSlides: () => pointSlides(), _addPoint: addPoint };
+  })();
   $('micBtn').onclick = () => mic.on ? mic.stop() : mic.start();
   if (!SR) status('Tip: to listen to the pastor, open this page in Google Chrome or Microsoft Edge.', true);
   addEventListener('beforeunload', () => mic.stop());
   S.mode = 'logo'; broadcast();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => setTimeout(() => { fetch('bible.html', { cache: 'no-cache' }).catch(() => {}); fetch('icon-512.png').catch(() => {}); }, 1500)).catch(() => {});
   window.__quote = { quoteMatch, buildQuoteIndex, QI, qtoks };
-  window.__test = { parseRefs, parseVerseOnly, wordsToDigits, refLabel, handleSpeech, S, go, showRef };
+  window.__test = { sermon, parseRefs, parseVerseOnly, wordsToDigits, refLabel, handleSpeech, S, go, showRef };
 }
 </script>
 </body>
