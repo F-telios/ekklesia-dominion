@@ -29,7 +29,33 @@ html.hidecur #stage{cursor:none}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #vid.mirror{transform:scaleX(-1)}
 #noCam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;background:radial-gradient(circle at 50% 40%,var(--deep),#000 75%);text-align:center}
-#noCam img{width:26cqh;height:26cqh;border-radius:50%;background:#fff;box-shadow:0 0 9cqh rgba(233,185,73,.4)}
+#noCam .orbit{position:relative;width:34cqh;height:34cqh;transform-style:preserve-3d;animation:hbBob 6s ease-in-out infinite;margin-bottom:2cqh}
+#noCam .orbit::before{content:"";position:absolute;inset:-7cqh;border-radius:50%;background:radial-gradient(circle,rgba(246,210,122,.45),transparent 65%);animation:hbGlow 4s ease-in-out infinite;transform:translateZ(-60px)}
+#noCam .coin{position:absolute;inset:2.5cqh;transform-style:preserve-3d;animation:hbSpin 9s linear infinite}
+#noCam .coin>div{position:absolute;inset:0;border-radius:50%}
+#noCam .coin .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#noCam .coin .face.f{transform:translateZ(1.3cqh)}
+#noCam .coin .face.b{transform:rotateY(180deg) translateZ(1.3cqh)}
+#noCam .coin img{width:100%;height:100%;border-radius:50%;background:#fff;border:.75cqh solid #e9b949;box-sizing:border-box;box-shadow:inset 0 0 0 .9cqh #d9a93f}
+#noCam .coin .edge{background:radial-gradient(circle,#7a4e10 0 62%,#f6d27a 74%,#b8862b 100%);transform:translateZ(calc(var(--z) * .1cqh))}
+#noCam .ring{position:absolute;inset:-4.3cqh;border-radius:50%;border:.28cqh solid rgba(246,210,122,.6);box-shadow:0 0 2.4cqh rgba(233,185,73,.55),inset 0 0 2.4cqh rgba(233,185,73,.35);animation:hbRing 7s linear infinite}
+#noCam .ring::after{content:"";position:absolute;top:-.85cqh;left:50%;width:1.5cqh;height:1.5cqh;margin-left:-.75cqh;border-radius:50%;background:#fff6d6;box-shadow:0 0 1.7cqh .6cqh #f6d27a}
+#noCam .ring.r2{inset:-7.4cqh;opacity:.45;animation-duration:12s;animation-direction:reverse}
+@keyframes hbSpin{from{transform:rotateX(8deg) rotateY(0)}to{transform:rotateX(8deg) rotateY(360deg)}}
+@keyframes hbRing{from{transform:rotateX(76deg) rotateZ(0)}to{transform:rotateX(76deg) rotateZ(360deg)}}
+@keyframes hbBob{0%,100%{transform:translateY(-.8cqh)}50%{transform:translateY(.9cqh)}}
+@keyframes hbGlow{0%,100%{opacity:.65}50%{opacity:1}}
+/* ---- logo intro: flies in from the back, letters drop one by one ---- */
+.intro{perspective:1600px}
+.intro .fly{transform-style:preserve-3d}
+.intro.play .fly{animation:hbFly 2.4s cubic-bezier(.16,.84,.3,1) both}
+.intro .ch{display:inline-block;white-space:pre}
+.intro.play .ch{animation:hbDrop .75s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(1.7s + var(--i) * .08s)}
+.intro.play .tagl{animation:hbFade 1s ease both;animation-delay:var(--td,3s)}
+@keyframes hbFly{0%{transform:translateZ(-3000px) rotateY(-200deg);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes hbDrop{0%{transform:translateY(-160%) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hbFade{from{opacity:0;transform:translateY(12px)}to{opacity:.85;transform:none}}
+
 #noCam h2{margin:0;font-size:5.4cqh;font-weight:900;letter-spacing:.4cqh;text-transform:uppercase;color:var(--gold2)}
 #noCam p{margin:0;font-family:Lora,serif;font-style:italic;font-size:2.8cqh;opacity:.85;max-width:80cqw}
 #noCam small{font-size:2cqh;opacity:.6;margin-top:1cqh}
@@ -158,7 +184,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 <div id="stageWrap" class="role">
   <div id="stage">
     <video id="vid" autoplay playsinline muted></video>
-    <div id="noCam"><img src="icon-512.png" alt=""><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p><small id="camMsg"></small></div>
+    <div id="noCam" class="intro"><div class="fly"><div class="orbit"><div class="coin"><div class="face f"><img src="icon-512.png" alt=""></div><div class="edge" style="--z:-13"></div><div class="edge" style="--z:-12"></div><div class="edge" style="--z:-11"></div><div class="edge" style="--z:-10"></div><div class="edge" style="--z:-9"></div><div class="edge" style="--z:-8"></div><div class="edge" style="--z:-7"></div><div class="edge" style="--z:-6"></div><div class="edge" style="--z:-5"></div><div class="edge" style="--z:-4"></div><div class="edge" style="--z:-3"></div><div class="edge" style="--z:-2"></div><div class="edge" style="--z:-1"></div><div class="edge" style="--z:0"></div><div class="edge" style="--z:1"></div><div class="edge" style="--z:2"></div><div class="edge" style="--z:3"></div><div class="edge" style="--z:4"></div><div class="edge" style="--z:5"></div><div class="edge" style="--z:6"></div><div class="edge" style="--z:7"></div><div class="edge" style="--z:8"></div><div class="edge" style="--z:9"></div><div class="edge" style="--z:10"></div><div class="edge" style="--z:11"></div><div class="edge" style="--z:12"></div><div class="edge" style="--z:13"></div><div class="face b"><img src="icon-512.png" alt=""></div></div><div class="ring"></div><div class="ring r2"></div></div></div><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p><small id="camMsg"></small></div>
     <div id="liveDot">LIVE</div>
     <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
     <div id="nameStrip" class="lt"><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
@@ -313,7 +339,15 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ===================================================================== */
 /* =============================== STAGE =============================== */
 /* ===================================================================== */
+function hbIntro(root) {
+  if (!root) return;
+  const h = root.querySelector('h2'), p = root.querySelector('p');
+  if (h && !h.dataset.split) { h.dataset.split = 1; const t = h.textContent; h.innerHTML = [...t].map((c, i) => `<span class="ch" style="--i:${i}">${c === ' ' ? ' ' : c.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]))}</span>`).join(''); if (p) { p.classList.add('tagl'); root.style.setProperty('--td', (1.9 + t.length * 0.08) + 's'); } }
+  root.classList.remove('play'); void root.offsetWidth; root.classList.add('play');
+}
 let S = null, camKey = '', curVideo = null;
+let ncWas = false;
+function ncCheck() { const on = !$('noCam').hidden; if (on && !ncWas) hbIntro($('noCam')); ncWas = on; }
 function stageInit() {
   document.title = PREVIEW ? 'Preview' : 'TV output · Ekklesia Dominion TV';
   $('stageWrap').classList.add('flexed');
@@ -332,6 +366,8 @@ function stageInit() {
   const tick = () => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
   tick(); setInterval(tick, 10000);
   new ResizeObserver(() => { restartCrawls(); }).observe($('stage'));
+  new MutationObserver(ncCheck).observe($('noCam'), { attributes: true, attributeFilter: ['hidden'] }); setTimeout(ncCheck, 200);
+  setInterval(() => { if (!$('noCam').hidden) hbIntro($('noCam')); }, 60000);
   // if the studio has not answered yet, use the last saved settings
   setTimeout(() => { if (!S) applyState(store.get('state', null) || defaults()); }, 1200);
 }
