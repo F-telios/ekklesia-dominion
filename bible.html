@@ -30,6 +30,8 @@ header h1 small{display:block;font-size:11px;color:var(--gold);font-weight:600;l
 #recBtn.on .dot{background:#fff;animation:pulse 1s infinite}
 #recBtn .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#b3261e;margin-right:6px}
 #kpList{max-height:220px;overflow:auto;margin-top:8px}
+.song i b.mhb{font-style:normal;font-size:10px;background:#7a5a2a;color:#fff;border-radius:5px;padding:1px 4px;font-weight:700}
+.scr.k-points .txt .pt:only-child{padding-left:0;text-indent:0}
 #kpList .kp{display:flex;gap:6px;align-items:flex-start;padding:6px 4px;border-top:1px solid var(--line);font-size:13px}
 #kpList .kp b{color:#7a5a2a;min-width:18px}
 #kpList .kp .t{flex:1;outline:none;border-radius:4px}
@@ -181,8 +183,8 @@ body.screen{background:#000;overflow:hidden;cursor:none}
       <div id="lib-so" hidden>
         <div class="hint" style="margin:0">Songs the choir leader chose for each service (Admin → Choir &amp; worship). Click a song to put its words on the screen.</div>
         <div id="songList" class="scroll" style="max-height:220px"></div>
-        <div class="grp"><h4>📗 Hymn book · free to use</h4>
-          <input id="hymnQ" placeholder="Search a hymn: title or words" autocomplete="off" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+        <div class="grp"><h4>📗 Hymn book · MHB numbers · free to use</h4>
+          <input id="hymnQ" placeholder="Search: MHB number (e.g. 431), title or words" autocomplete="off" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
           <div id="hymnList" class="scroll" style="max-height:220px"></div></div>
         <details style="margin-top:8px"><summary class="hint" style="cursor:pointer;margin:0">Song not listed? Paste the words</summary>
           <input id="lyTitle" placeholder="Song title" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
@@ -1010,6 +1012,1189 @@ Born to raise the sons of earth,
 Born to give them second birth.`}
 ];
 
+const MHB_ADD = [
+{n:"2",t:"All People That on Earth Do Dwell",a:"William Kethe",l:`All people that on earth do dwell,
+Sing to the Lord with cheerful voice;
+Him serve with fear, His praise forth tell,
+Come ye before Him and rejoice.
+
+The Lord, ye know, is God indeed;
+Without our aid He did us make;
+We are His folk, He doth us feed,
+And for His sheep He doth us take.
+
+O enter then His gates with praise,
+Approach with joy His courts unto;
+Praise, laud, and bless His name always,
+For it is seemly so to do.
+
+For why? the Lord our God is good,
+His mercy is for ever sure;
+His truth at all times firmly stood,
+And shall from age to age endure.`},
+{n:"8",t:"O Worship the King",a:"Robert Grant",l:`O worship the King, all-glorious above;
+O gratefully sing His power and His love;
+Our Shield and Defender, the Ancient of Days,
+Pavilioned in splendour, and girded with praise.
+
+O tell of His might, O sing of His grace,
+Whose robe is the light, whose canopy space;
+His chariots of wrath the deep thunder-clouds form,
+And dark is His path on the wings of the storm.
+
+Thy bountiful care what tongue can recite?
+It breathes in the air, it shines in the light;
+It streams from the hills, it descends to the plain,
+And sweetly distils in the dew and the rain.
+
+Frail children of dust, and feeble as frail,
+In Thee do we trust, nor find Thee to fail;
+Thy mercies how tender, how firm to the end,
+Our Maker, Defender, Redeemer, and Friend!`},
+{n:"10",t:"Now Thank We All Our God",a:"Martin Rinkart, tr. Catherine Winkworth",l:`Now thank we all our God,
+With heart and hands and voices,
+Who wondrous things hath done,
+In whom His world rejoices;
+Who from our mothers' arms
+Hath blessed us on our way
+With countless gifts of love,
+And still is ours today.
+
+O may this bounteous God
+Through all our life be near us,
+With ever joyful hearts
+And blessèd peace to cheer us;
+And keep us in His grace,
+And guide us when perplexed,
+And free us from all ills
+In this world and the next.
+
+All praise and thanks to God
+The Father now be given,
+The Son, and Him who reigns
+With them in highest heaven,
+The one eternal God,
+Whom earth and heaven adore;
+For thus it was, is now,
+And shall be evermore.`},
+{n:"12",t:"Praise, My Soul, the King of Heaven",a:"Henry F. Lyte",l:`Praise, my soul, the King of heaven;
+To His feet thy tribute bring;
+Ransomed, healed, restored, forgiven,
+Who like thee His praise should sing?
+Praise Him! Praise Him!
+Praise the everlasting King.
+
+Praise Him for His grace and favour
+To our fathers in distress;
+Praise Him still the same for ever,
+Slow to chide, and swift to bless.
+Praise Him! Praise Him!
+Glorious in His faithfulness.
+
+Father-like He tends and spares us;
+Well our feeble frame He knows;
+In His hands He gently bears us,
+Rescues us from all our foes.
+Praise Him! Praise Him!
+Widely as His mercy flows.
+
+Angels, help us to adore Him;
+Ye behold Him face to face;
+Sun and moon, bow down before Him,
+Dwellers all in time and space.
+Praise Him! Praise Him!
+Praise with us the God of grace.`},
+{n:"34",t:"Immortal, Invisible, God Only Wise",a:"Walter Chalmers Smith",l:`Immortal, invisible, God only wise,
+In light inaccessible hid from our eyes,
+Most blessèd, most glorious, the Ancient of Days,
+Almighty, victorious, Thy great name we praise.
+
+Unresting, unhasting, and silent as light,
+Nor wanting, nor wasting, Thou rulest in might;
+Thy justice like mountains high soaring above
+Thy clouds which are fountains of goodness and love.
+
+To all life Thou givest, to both great and small;
+In all life Thou livest, the true life of all;
+We blossom and flourish as leaves on the tree,
+And wither and perish; but nought changeth Thee.
+
+Great Father of glory, pure Father of light,
+Thine angels adore Thee, all veiling their sight;
+All laud we would render: O help us to see
+'Tis only the splendour of light hideth Thee.`},
+{n:"50",t:"The Lord's My Shepherd",a:"Psalm 23, Scottish Psalter",l:`The Lord's my Shepherd, I'll not want;
+He makes me down to lie
+In pastures green; He leadeth me
+The quiet waters by.
+
+My soul He doth restore again,
+And me to walk doth make
+Within the paths of righteousness,
+E'en for His own name's sake.
+
+Yea, though I walk in death's dark vale,
+Yet will I fear none ill;
+For Thou art with me, and Thy rod
+And staff me comfort still.
+
+My table Thou hast furnishèd
+In presence of my foes;
+My head Thou dost with oil anoint,
+And my cup overflows.
+
+Goodness and mercy all my life
+Shall surely follow me;
+And in God's house for evermore
+My dwelling-place shall be.`},
+{n:"64",t:"Praise to the Lord, the Almighty",a:"Joachim Neander, tr. Catherine Winkworth",l:`Praise to the Lord, the Almighty, the King of creation!
+O my soul, praise Him, for He is thy health and salvation!
+All ye who hear,
+Now to His temple draw near;
+Joyful in glad adoration.
+
+Praise to the Lord, who o'er all things so wondrously reigneth,
+Shieldeth thee under His wings, yea, so gently sustaineth!
+Hast thou not seen
+How thy desires e'er have been
+Granted in what He ordaineth?
+
+Praise to the Lord, who doth prosper thy work and defend thee;
+Surely His goodness and mercy here daily attend thee.
+Ponder anew
+What the Almighty can do,
+If with His love He befriend thee.
+
+Praise to the Lord! O let all that is in me adore Him!
+All that hath life and breath, come now with praises before Him!
+Let the Amen
+Sound from His people again;
+Gladly for aye we adore Him.`},
+{n:"99",t:"How Sweet the Name of Jesus Sounds",a:"John Newton",l:`How sweet the name of Jesus sounds
+In a believer's ear!
+It soothes his sorrows, heals his wounds,
+And drives away his fear.
+
+It makes the wounded spirit whole,
+And calms the troubled breast;
+'Tis manna to the hungry soul,
+And to the weary rest.
+
+Dear name! the rock on which I build,
+My shield and hiding-place,
+My never-failing treasury, filled
+With boundless stores of grace.
+
+Jesus! my Shepherd, Brother, Friend,
+My Prophet, Priest, and King,
+My Lord, my Life, my Way, my End,
+Accept the praise I bring.`},
+{n:"110",t:"Jesu, Lover of My Soul",a:"Charles Wesley",l:`Jesu, Lover of my soul,
+Let me to Thy bosom fly,
+While the nearer waters roll,
+While the tempest still is high:
+Hide me, O my Saviour, hide,
+Till the storm of life is past;
+Safe into the haven guide;
+O receive my soul at last!
+
+Other refuge have I none;
+Hangs my helpless soul on Thee;
+Leave, ah! leave me not alone,
+Still support and comfort me.
+All my trust on Thee is stayed,
+All my help from Thee I bring;
+Cover my defenceless head
+With the shadow of Thy wing.
+
+Thou, O Christ, art all I want;
+More than all in Thee I find:
+Raise the fallen, cheer the faint,
+Heal the sick, and lead the blind.
+Just and holy is Thy name;
+I am all unrighteousness;
+False and full of sin I am,
+Thou art full of truth and grace.
+
+Plenteous grace with Thee is found,
+Grace to cover all my sin;
+Let the healing streams abound;
+Make and keep me pure within.
+Thou of life the fountain art,
+Freely let me take of Thee;
+Spring Thou up within my heart,
+Rise to all eternity.`},
+{n:"113",t:"When Morning Gilds the Skies",a:"tr. Edward Caswall",l:`When morning gilds the skies,
+My heart awaking cries,
+May Jesus Christ be praised!
+Alike at work and prayer
+To Jesus I repair:
+May Jesus Christ be praised!
+
+Does sadness fill my mind?
+A solace here I find,
+May Jesus Christ be praised!
+Or fades my earthly bliss?
+My comfort still is this,
+May Jesus Christ be praised!
+
+Be this, while life is mine,
+My canticle divine,
+May Jesus Christ be praised!
+Be this the eternal song
+Through all the ages long,
+May Jesus Christ be praised!`},
+{n:"125",t:"O Little Town of Bethlehem",a:"Phillips Brooks",l:`O little town of Bethlehem,
+How still we see thee lie!
+Above thy deep and dreamless sleep
+The silent stars go by.
+Yet in thy dark streets shineth
+The everlasting Light;
+The hopes and fears of all the years
+Are met in thee tonight.
+
+O morning stars, together
+Proclaim the holy birth,
+And praises sing to God the King,
+And peace to men on earth;
+For Christ is born of Mary;
+And, gathered all above,
+While mortals sleep, the angels keep
+Their watch of wondering love.
+
+How silently, how silently,
+The wondrous gift is given!
+So God imparts to human hearts
+The blessings of His heaven.
+No ear may hear His coming;
+But in this world of sin,
+Where meek souls will receive Him, still
+The dear Christ enters in.
+
+O holy Child of Bethlehem,
+Descend to us, we pray;
+Cast out our sin, and enter in,
+Be born in us today.
+We hear the Christmas angels
+The great glad tidings tell:
+O come to us, abide with us,
+Our Lord Emmanuel.`},
+{n:"129",t:"While Shepherds Watched Their Flocks",a:"Nahum Tate",l:`While shepherds watched their flocks by night,
+All seated on the ground,
+The angel of the Lord came down,
+And glory shone around.
+
+"Fear not," said he, for mighty dread
+Had seized their troubled mind;
+"Glad tidings of great joy I bring
+To you and all mankind.
+
+"To you, in David's town, this day
+Is born of David's line
+A Saviour, who is Christ the Lord;
+And this shall be the sign:
+
+"The heavenly Babe you there shall find
+To human view displayed,
+All meanly wrapped in swathing bands,
+And in a manger laid."
+
+"All glory be to God on high,
+And on the earth be peace;
+Good will henceforth from heaven to men
+Begin and never cease."`},
+{n:"161",t:"Tell Me the Old, Old Story",a:"A. Katherine Hankey",l:`Tell me the old, old story
+Of unseen things above,
+Of Jesus and His glory,
+Of Jesus and His love.
+Tell me the story simply,
+As to a little child,
+For I am weak and weary,
+And helpless and defiled.
+
+[Chorus]
+Tell me the old, old story,
+Tell me the old, old story,
+Tell me the old, old story
+Of Jesus and His love.
+
+Tell me the story slowly,
+That I may take it in,
+That wonderful redemption,
+God's remedy for sin.
+Tell me the story often,
+For I forget so soon;
+The early dew of morning
+Has passed away at noon.
+
+Tell me the same old story
+When you have cause to fear
+That this world's empty glory
+Is costing me too dear.
+Yes, and when that world's glory
+Is dawning on my soul,
+Tell me the old, old story:
+"Christ Jesus makes thee whole."`},
+{n:"176",t:"Man of Sorrows! What a Name",a:"Philip P. Bliss",l:`Man of Sorrows! what a name
+For the Son of God, who came
+Ruined sinners to reclaim!
+Hallelujah! what a Saviour!
+
+Bearing shame and scoffing rude,
+In my place condemned He stood;
+Sealed my pardon with His blood:
+Hallelujah! what a Saviour!
+
+Guilty, vile, and helpless we;
+Spotless Lamb of God was He;
+Full atonement! can it be?
+Hallelujah! what a Saviour!
+
+Lifted up was He to die,
+"It is finished!" was His cry;
+Now in heaven exalted high:
+Hallelujah! what a Saviour!
+
+When He comes, our glorious King,
+All His ransomed home to bring,
+Then anew this song we'll sing:
+Hallelujah! what a Saviour!`},
+{n:"180",t:"There Is a Green Hill Far Away",a:"Cecil Frances Alexander",l:`There is a green hill far away,
+Without a city wall,
+Where the dear Lord was crucified
+Who died to save us all.
+
+We may not know, we cannot tell,
+What pains He had to bear;
+But we believe it was for us
+He hung and suffered there.
+
+He died that we might be forgiven,
+He died to make us good,
+That we might go at last to heaven,
+Saved by His precious blood.
+
+There was no other good enough
+To pay the price of sin;
+He only could unlock the gate
+Of heaven, and let us in.
+
+O dearly, dearly has He loved!
+And we must love Him too,
+And trust in His redeeming blood,
+And try His works to do.`},
+{n:"201",t:"There Is a Fountain Filled with Blood",a:"William Cowper",l:`There is a fountain filled with blood
+Drawn from Emmanuel's veins;
+And sinners, plunged beneath that flood,
+Lose all their guilty stains.
+
+The dying thief rejoiced to see
+That fountain in his day;
+And there have I, as vile as he,
+Washed all my sins away.
+
+Dear dying Lamb, Thy precious blood
+Shall never lose its power,
+Till all the ransomed Church of God
+Be saved, to sin no more.
+
+E'er since by faith I saw the stream
+Thy flowing wounds supply,
+Redeeming love has been my theme,
+And shall be till I die.`},
+{n:"204",t:"Christ the Lord Is Risen Today",a:"Charles Wesley",l:`Christ the Lord is risen to-day, Alleluia!
+Sons of men and angels say, Alleluia!
+Raise your joys and triumphs high, Alleluia!
+Sing, ye heavens, and earth, reply, Alleluia!
+
+Love's redeeming work is done, Alleluia!
+Fought the fight, the battle won, Alleluia!
+Lo! our Sun's eclipse is o'er, Alleluia!
+Lo! He sets in blood no more, Alleluia!
+
+Vain the stone, the watch, the seal, Alleluia!
+Christ hath burst the gates of hell, Alleluia!
+Death in vain forbids His rise, Alleluia!
+Christ hath opened paradise, Alleluia!
+
+Lives again our glorious King, Alleluia!
+Where, O death, is now thy sting? Alleluia!
+Once He died our souls to save, Alleluia!
+Where's thy victory, boasting grave? Alleluia!
+
+Soar we now where Christ hath led, Alleluia!
+Following our exalted Head, Alleluia!
+Made like Him, like Him we rise, Alleluia!
+Ours the cross, the grave, the skies, Alleluia!`},
+{n:"215",t:"The Strife Is O'er, the Battle Done",a:"tr. Francis Pott",l:`Alleluia! Alleluia! Alleluia!
+
+The strife is o'er, the battle done;
+The victory of life is won;
+The song of triumph has begun:
+Alleluia!
+
+The powers of death have done their worst,
+But Christ their legions hath dispersed;
+Let shouts of holy joy outburst:
+Alleluia!
+
+The three sad days are quickly sped;
+He rises glorious from the dead:
+All glory to our risen Head!
+Alleluia!
+
+He closed the yawning gates of hell;
+The bars from heaven's high portals fell;
+Let hymns of praise His triumphs tell!
+Alleluia!
+
+Lord, by the stripes which wounded Thee,
+From death's dread sting Thy servants free,
+That we may live, and sing to Thee:
+Alleluia!`},
+{n:"242",t:"Come, Thou Long-Expected Jesus",a:"Charles Wesley",l:`Come, Thou long-expected Jesus,
+Born to set Thy people free;
+From our fears and sins release us,
+Let us find our rest in Thee.
+
+Israel's strength and consolation,
+Hope of all the earth Thou art;
+Dear Desire of every nation,
+Joy of every longing heart.
+
+Born Thy people to deliver,
+Born a child and yet a King,
+Born to reign in us for ever,
+Now Thy gracious kingdom bring.
+
+By Thine own eternal Spirit
+Rule in all our hearts alone;
+By Thine all-sufficient merit
+Raise us to Thy glorious throne.`},
+{n:"247",t:"Rejoice, the Lord Is King!",a:"Charles Wesley",l:`Rejoice, the Lord is King!
+Your Lord and King adore;
+Mortals, give thanks and sing,
+And triumph evermore:
+
+[Chorus]
+Lift up your heart, lift up your voice;
+Rejoice; again I say, rejoice.
+
+Jesus the Saviour reigns,
+The God of truth and love;
+When He had purged our stains,
+He took His seat above:
+
+His kingdom cannot fail;
+He rules o'er earth and heaven;
+The keys of death and hell
+Are to our Jesus given:
+
+He sits at God's right hand
+Till all His foes submit,
+And bow to His command,
+And fall beneath His feet:
+
+Rejoice in glorious hope;
+Jesus the Judge shall come,
+And take His servants up
+To their eternal home:`},
+{n:"264",t:"Lo! He Comes with Clouds Descending",a:"Charles Wesley & John Cennick",l:`Lo! He comes with clouds descending,
+Once for favoured sinners slain;
+Thousand thousand saints attending
+Swell the triumph of His train:
+Hallelujah!
+God appears on earth to reign.
+
+Every eye shall now behold Him
+Robed in dreadful majesty;
+Those who set at nought and sold Him,
+Pierced and nailed Him to the tree,
+Deeply wailing,
+Shall the true Messiah see.
+
+Those dear tokens of His passion
+Still His dazzling body bears,
+Cause of endless exultation
+To His ransomed worshippers:
+With what rapture
+Gaze we on those glorious scars!
+
+Yea, Amen! let all adore Thee,
+High on Thine eternal throne;
+Saviour, take the power and glory,
+Claim the kingdom for Thine own:
+O come quickly!
+Hallelujah! come, Lord, come!`},
+{n:"271",t:"Crown Him with Many Crowns",a:"Matthew Bridges & Godfrey Thring",l:`Crown Him with many crowns,
+The Lamb upon His throne;
+Hark! how the heavenly anthem drowns
+All music but its own:
+Awake, my soul, and sing
+Of Him who died for thee,
+And hail Him as thy matchless King
+Through all eternity.
+
+Crown Him the Lord of life,
+Who triumphed o'er the grave,
+And rose victorious in the strife
+For those He came to save;
+His glories now we sing
+Who died, and rose on high,
+Who died eternal life to bring,
+And lives that death may die.
+
+Crown Him the Lord of love;
+Behold His hands and side,
+Rich wounds, yet visible above,
+In beauty glorified:
+No angel in the sky
+Can fully bear that sight,
+But downward bends his burning eye
+At mysteries so bright.
+
+Crown Him the Lord of heaven,
+Enthroned in worlds above;
+Crown Him the King to whom is given
+The wondrous name of Love:
+All hail, Redeemer, hail!
+For Thou hast died for me;
+Thy praise shall never, never fail
+Throughout eternity.`},
+{n:"272",t:"Jesus Shall Reign Where'er the Sun",a:"Isaac Watts",l:`Jesus shall reign where'er the sun
+Doth his successive journeys run;
+His kingdom stretch from shore to shore,
+Till moons shall wax and wane no more.
+
+People and realms of every tongue
+Dwell on His love with sweetest song,
+And infant voices shall proclaim
+Their early blessings on His name.
+
+Blessings abound where'er He reigns;
+The prisoner leaps to lose his chains,
+The weary find eternal rest,
+And all the sons of want are blest.
+
+Let every creature rise and bring
+Peculiar honours to our King;
+Angels descend with songs again,
+And earth repeat the loud Amen.`},
+{n:"338",t:"Rescue the Perishing",a:"Fanny Crosby",l:`Rescue the perishing, care for the dying,
+Snatch them in pity from sin and the grave;
+Weep o'er the erring one, lift up the fallen,
+Tell them of Jesus, the mighty to save.
+
+[Chorus]
+Rescue the perishing, care for the dying;
+Jesus is merciful, Jesus will save.
+
+Though they are slighting Him, still He is waiting,
+Waiting the penitent child to receive;
+Plead with them earnestly, plead with them gently;
+He will forgive if they only believe.
+
+Down in the human heart, crushed by the tempter,
+Feelings lie buried that grace can restore;
+Touched by a loving heart, wakened by kindness,
+Chords that were broken will vibrate once more.
+
+Rescue the perishing, duty demands it;
+Strength for thy labour the Lord will provide;
+Back to the narrow way patiently win them;
+Tell the poor wanderer a Saviour has died.`},
+{n:"353",t:"Just as I Am, Without One Plea",a:"Charlotte Elliott",l:`Just as I am, without one plea
+But that Thy blood was shed for me,
+And that Thou bidd'st me come to Thee,
+O Lamb of God, I come.
+
+Just as I am, and waiting not
+To rid my soul of one dark blot,
+To Thee whose blood can cleanse each spot,
+O Lamb of God, I come.
+
+Just as I am, though tossed about
+With many a conflict, many a doubt,
+Fightings within, and fears without,
+O Lamb of God, I come.
+
+Just as I am, Thou wilt receive,
+Wilt welcome, pardon, cleanse, relieve;
+Because Thy promise I believe,
+O Lamb of God, I come.
+
+Just as I am, Thy love unknown
+Has broken every barrier down;
+Now to be Thine, yea, Thine alone,
+O Lamb of God, I come.`},
+{n:"371",t:"And Can It Be",a:"Charles Wesley",l:`And can it be that I should gain
+An interest in the Saviour's blood?
+Died He for me, who caused His pain?
+For me, who Him to death pursued?
+Amazing love! how can it be
+That Thou, my God, shouldst die for me?
+
+'Tis mystery all! The Immortal dies!
+Who can explore His strange design?
+In vain the first-born seraph tries
+To sound the depths of love divine.
+'Tis mercy all! let earth adore,
+Let angel minds inquire no more.
+
+He left His Father's throne above,
+So free, so infinite His grace;
+Emptied Himself of all but love,
+And bled for Adam's helpless race:
+'Tis mercy all, immense and free;
+For, O my God, it found out me.
+
+Long my imprisoned spirit lay
+Fast bound in sin and nature's night;
+Thine eye diffused a quickening ray,
+I woke, the dungeon flamed with light;
+My chains fell off, my heart was free;
+I rose, went forth, and followed Thee.
+
+No condemnation now I dread;
+Jesus, and all in Him, is mine!
+Alive in Him, my living Head,
+And clothed in righteousness divine,
+Bold I approach the eternal throne,
+And claim the crown, through Christ my own.`},
+{n:"386",t:"O Thou Who Camest from Above",a:"Charles Wesley",l:`O Thou who camest from above
+The pure celestial fire to impart,
+Kindle a flame of sacred love
+On the mean altar of my heart.
+
+There let it for Thy glory burn
+With inextinguishable blaze;
+And trembling to its source return,
+In humble prayer and fervent praise.
+
+Jesus, confirm my heart's desire
+To work, and speak, and think for Thee;
+Still let me guard the holy fire,
+And still stir up Thy gift in me;
+
+Ready for all Thy perfect will,
+My acts of faith and love repeat,
+Till death Thy endless mercies seal,
+And make the sacrifice complete.`},
+{n:"400",t:"Take My Life, and Let It Be",a:"Frances R. Havergal",l:`Take my life, and let it be
+Consecrated, Lord, to Thee;
+Take my moments and my days,
+Let them flow in ceaseless praise.
+
+Take my hands, and let them move
+At the impulse of Thy love;
+Take my feet, and let them be
+Swift and beautiful for Thee.
+
+Take my voice, and let me sing
+Always, only, for my King;
+Take my lips, and let them be
+Filled with messages from Thee.
+
+Take my silver and my gold,
+Not a mite would I withhold;
+Take my intellect, and use
+Every power as Thou shalt choose.
+
+Take my will, and make it Thine;
+It shall be no longer mine;
+Take my heart, it is Thine own;
+It shall be Thy royal throne.
+
+Take my love; my Lord, I pour
+At Thy feet its treasure-store;
+Take myself, and I will be
+Ever, only, all for Thee.`},
+{n:"431",t:"Love Divine, All Loves Excelling",a:"Charles Wesley",l:`Love divine, all loves excelling,
+Joy of heaven, to earth come down,
+Fix in us Thy humble dwelling,
+All Thy faithful mercies crown.
+Jesu, Thou art all compassion,
+Pure unbounded love Thou art;
+Visit us with Thy salvation,
+Enter every trembling heart.
+
+Breathe, O breathe Thy loving Spirit
+Into every troubled breast;
+Let us all in Thee inherit,
+Let us find that second rest.
+Take away our bent to sinning;
+Alpha and Omega be;
+End of faith, as its beginning,
+Set our hearts at liberty.
+
+Come, Almighty to deliver,
+Let us all Thy life receive;
+Suddenly return, and never,
+Never more Thy temples leave.
+Thee we would be always blessing,
+Serve Thee as Thy hosts above,
+Pray, and praise Thee without ceasing,
+Glory in Thy perfect love.
+
+Finish then Thy new creation;
+Pure and spotless let us be;
+Let us see Thy great salvation
+Perfectly restored in Thee:
+Changed from glory into glory,
+Till in heaven we take our place,
+Till we cast our crowns before Thee,
+Lost in wonder, love, and praise.`},
+{n:"437",t:"My Jesus, I Love Thee",a:"William R. Featherston",l:`My Jesus, I love Thee, I know Thou art mine;
+For Thee all the follies of sin I resign;
+My gracious Redeemer, my Saviour art Thou;
+If ever I loved Thee, my Jesus, 'tis now.
+
+I love Thee because Thou hast first loved me,
+And purchased my pardon on Calvary's tree;
+I love Thee for wearing the thorns on Thy brow;
+If ever I loved Thee, my Jesus, 'tis now.
+
+I'll love Thee in life, I will love Thee in death,
+And praise Thee as long as Thou lendest me breath;
+And say when the death-dew lies cold on my brow,
+If ever I loved Thee, my Jesus, 'tis now.
+
+In mansions of glory and endless delight,
+I'll ever adore Thee in heaven so bright;
+I'll sing with the glittering crown on my brow,
+If ever I loved Thee, my Jesus, 'tis now.`},
+{n:"484",t:"Soldiers of Christ, Arise",a:"Charles Wesley",l:`Soldiers of Christ, arise,
+And put your armour on,
+Strong in the strength which God supplies
+Through His eternal Son;
+
+Strong in the Lord of hosts,
+And in His mighty power:
+Who in the strength of Jesus trusts
+Is more than conqueror.
+
+Stand then in His great might,
+With all His strength endued;
+And take, to arm you for the fight,
+The panoply of God.
+
+From strength to strength go on,
+Wrestle, and fight, and pray;
+Tread all the powers of darkness down,
+And win the well-fought day;
+
+Still let the Spirit cry
+In all His soldiers, Come!
+Till Christ the Lord descends from high,
+And takes the conquerors home.`},
+{n:"490",t:"Fight the Good Fight",a:"John S. B. Monsell",l:`Fight the good fight with all thy might!
+Christ is thy strength, and Christ thy right;
+Lay hold on life, and it shall be
+Thy joy and crown eternally.
+
+Run the straight race through God's good grace,
+Lift up thine eyes, and seek His face;
+Life with its way before us lies,
+Christ is the path, and Christ the prize.
+
+Cast care aside, upon thy Guide
+Lean, and His mercy will provide;
+Lean, and the trusting soul shall prove
+Christ is its life, and Christ its love.
+
+Faint not nor fear, His arms are near;
+He changeth not, and thou art dear;
+Only believe, and thou shalt see
+That Christ is all in all to thee.`},
+{n:"503",t:"God Moves in a Mysterious Way",a:"William Cowper",l:`God moves in a mysterious way
+His wonders to perform;
+He plants His footsteps in the sea,
+And rides upon the storm.
+
+Deep in unfathomable mines
+Of never-failing skill
+He treasures up His bright designs,
+And works His sovereign will.
+
+Ye fearful saints, fresh courage take;
+The clouds ye so much dread
+Are big with mercy, and shall break
+In blessings on your head.
+
+Judge not the Lord by feeble sense,
+But trust Him for His grace;
+Behind a frowning providence
+He hides a smiling face.
+
+Blind unbelief is sure to err,
+And scan His work in vain;
+God is His own interpreter,
+And He will make it plain.`},
+{n:"578",t:"A Charge to Keep I Have",a:"Charles Wesley",l:`A charge to keep I have,
+A God to glorify,
+A never-dying soul to save,
+And fit it for the sky.
+
+To serve the present age,
+My calling to fulfil:
+O may it all my powers engage
+To do my Master's will!
+
+Arm me with jealous care,
+As in Thy sight to live;
+And O Thy servant, Lord, prepare
+A strict account to give!
+
+Help me to watch and pray,
+And on Thyself rely,
+Assured, if I my trust betray,
+I shall for ever die.`},
+{n:"609",t:"Saviour, Like a Shepherd Lead Us",a:"Dorothy A. Thrupp (attr.)",l:`Saviour, like a shepherd lead us,
+Much we need Thy tender care;
+In Thy pleasant pastures feed us,
+For our use Thy folds prepare:
+Blessèd Jesus, blessèd Jesus,
+Thou hast bought us, Thine we are.
+
+We are Thine; do Thou befriend us,
+Be the guardian of our way;
+Keep Thy flock, from sin defend us,
+Seek us when we go astray:
+Blessèd Jesus, blessèd Jesus,
+Hear, O hear us when we pray.
+
+Thou hast promised to receive us,
+Poor and sinful though we be;
+Thou hast mercy to relieve us,
+Grace to cleanse, and power to free:
+Blessèd Jesus, blessèd Jesus,
+Early let us turn to Thee.
+
+Early let us seek Thy favour;
+Early let us do Thy will;
+Blessèd Lord and only Saviour,
+With Thy love our bosoms fill:
+Blessèd Jesus, blessèd Jesus,
+Thou hast loved us, love us still.`},
+{n:"615",t:"Guide Me, O Thou Great Jehovah",a:"William Williams, tr. Peter Williams",l:`Guide me, O Thou great Jehovah,
+Pilgrim through this barren land;
+I am weak, but Thou art mighty,
+Hold me with Thy powerful hand:
+Bread of heaven,
+Feed me till I want no more.
+
+Open now the crystal fountain,
+Whence the healing stream doth flow;
+Let the fiery cloudy pillar
+Lead me all my journey through:
+Strong Deliverer,
+Be Thou still my strength and shield.
+
+When I tread the verge of Jordan,
+Bid my anxious fears subside;
+Death of death, and hell's destruction,
+Land me safe on Canaan's side:
+Songs of praises
+I will ever give to Thee.`},
+{n:"667",t:"The Day Thou Gavest, Lord, Is Ended",a:"John Ellerton",l:`The day Thou gavest, Lord, is ended,
+The darkness falls at Thy behest;
+To Thee our morning hymns ascended,
+Thy praise shall sanctify our rest.
+
+We thank Thee that Thy Church unsleeping,
+While earth rolls onward into light,
+Through all the world her watch is keeping,
+And rests not now by day or night.
+
+As o'er each continent and island
+The dawn leads on another day,
+The voice of prayer is never silent,
+Nor dies the strain of praise away.
+
+So be it, Lord; Thy throne shall never,
+Like earth's proud empires, pass away;
+Thy kingdom stands, and grows for ever,
+Till all Thy creatures own Thy sway.`},
+{n:"669",t:"Dear Lord and Father of Mankind",a:"John Greenleaf Whittier",l:`Dear Lord and Father of mankind,
+Forgive our foolish ways!
+Reclothe us in our rightful mind,
+In purer lives Thy service find,
+In deeper reverence, praise.
+
+In simple trust like theirs who heard,
+Beside the Syrian sea,
+The gracious calling of the Lord,
+Let us, like them, without a word
+Rise up and follow Thee.
+
+Drop Thy still dews of quietness,
+Till all our strivings cease;
+Take from our souls the strain and stress,
+And let our ordered lives confess
+The beauty of Thy peace.
+
+Breathe through the heats of our desire
+Thy coolness and Thy balm;
+Let sense be dumb, let flesh retire;
+Speak through the earthquake, wind, and fire,
+O still small voice of calm!`},
+{n:"701",t:"The Church's One Foundation",a:"Samuel J. Stone",l:`The Church's one foundation
+Is Jesus Christ her Lord;
+She is His new creation
+By water and the word:
+From heaven He came and sought her
+To be His holy bride;
+With His own blood He bought her,
+And for her life He died.
+
+Elect from every nation,
+Yet one o'er all the earth,
+Her charter of salvation
+One Lord, one faith, one birth;
+One holy name she blesses,
+Partakes one holy food,
+And to one hope she presses,
+With every grace endued.
+
+Mid toil and tribulation,
+And tumult of her war,
+She waits the consummation
+Of peace for evermore;
+Till with the vision glorious
+Her longing eyes are blest,
+And the great Church victorious
+Shall be the Church at rest.`},
+{n:"706",t:"Glorious Things of Thee Are Spoken",a:"John Newton",l:`Glorious things of thee are spoken,
+Zion, city of our God;
+He whose word cannot be broken
+Formed thee for His own abode:
+On the Rock of Ages founded,
+What can shake thy sure repose?
+With salvation's walls surrounded,
+Thou may'st smile at all thy foes.
+
+See, the streams of living waters,
+Springing from eternal love,
+Well supply thy sons and daughters,
+And all fear of want remove:
+Who can faint while such a river
+Ever flows their thirst to assuage?
+Grace, which like the Lord the Giver,
+Never fails from age to age.
+
+Round each habitation hovering,
+See the cloud and fire appear
+For a glory and a covering,
+Showing that the Lord is near!
+Thus deriving from their banner
+Light by night and shade by day,
+Safe they feed upon the manna
+Which He gives them when they pray.`},
+{n:"744",t:"O Happy Day",a:"Philip Doddridge",l:`O happy day, that fixed my choice
+On Thee, my Saviour and my God!
+Well may this glowing heart rejoice,
+And tell its raptures all abroad.
+
+[Chorus]
+Happy day, happy day,
+When Jesus washed my sins away!
+He taught me how to watch and pray,
+And live rejoicing every day;
+Happy day, happy day,
+When Jesus washed my sins away!
+
+'Tis done, the great transaction's done;
+I am my Lord's, and He is mine;
+He drew me, and I followed on,
+Charmed to confess the voice divine.
+
+Now rest, my long-divided heart,
+Fixed on this blissful centre, rest;
+Nor ever from thy Lord depart,
+With Him of every good possessed.`},
+{n:"746",t:"I Am Thine, O Lord",a:"Fanny Crosby",l:`I am Thine, O Lord, I have heard Thy voice,
+And it told Thy love to me;
+But I long to rise in the arms of faith,
+And be closer drawn to Thee.
+
+[Chorus]
+Draw me nearer, nearer, blessèd Lord,
+To the cross where Thou hast died;
+Draw me nearer, nearer, nearer, blessèd Lord,
+To Thy precious, bleeding side.
+
+Consecrate me now to Thy service, Lord,
+By the power of grace divine;
+Let my soul look up with a steadfast hope,
+And my will be lost in Thine.
+
+O the pure delight of a single hour
+That before Thy throne I spend,
+When I kneel in prayer, and with Thee, my God,
+I commune as friend with friend!`},
+{n:"821",t:"Stand Up, Stand Up for Jesus",a:"George Duffield",l:`Stand up, stand up for Jesus,
+Ye soldiers of the cross;
+Lift high His royal banner,
+It must not suffer loss:
+From victory unto victory
+His army shall He lead,
+Till every foe is vanquished,
+And Christ is Lord indeed.
+
+Stand up, stand up for Jesus,
+The trumpet call obey;
+Forth to the mighty conflict
+In this His glorious day:
+Ye that are men now serve Him
+Against unnumbered foes;
+Let courage rise with danger,
+And strength to strength oppose.
+
+Stand up, stand up for Jesus,
+Stand in His strength alone;
+The arm of flesh will fail you,
+Ye dare not trust your own:
+Put on the gospel armour,
+Each piece put on with prayer;
+Where duty calls, or danger,
+Be never wanting there.
+
+Stand up, stand up for Jesus,
+The strife will not be long;
+This day the noise of battle,
+The next the victor's song:
+To him that overcometh
+A crown of life shall be;
+He with the King of glory
+Shall reign eternally.`},
+{n:"860",t:"Away in a Manger",a:"Traditional",l:`Away in a manger, no crib for a bed,
+The little Lord Jesus laid down His sweet head;
+The stars in the bright sky looked down where He lay,
+The little Lord Jesus asleep on the hay.
+
+The cattle are lowing, the Baby awakes,
+But little Lord Jesus no crying He makes.
+I love Thee, Lord Jesus! look down from the sky,
+And stay by my side until morning is nigh.
+
+Be near me, Lord Jesus; I ask Thee to stay
+Close by me for ever, and love me, I pray;
+Bless all the dear children in Thy tender care,
+And fit us for heaven, to live with Thee there.`},
+{n:"878",t:"O God, Our Help in Ages Past",a:"Isaac Watts",l:`O God, our help in ages past,
+Our hope for years to come,
+Our shelter from the stormy blast,
+And our eternal home:
+
+Under the shadow of Thy throne
+Thy saints have dwelt secure;
+Sufficient is Thine arm alone,
+And our defence is sure.
+
+Before the hills in order stood,
+Or earth received her frame,
+From everlasting Thou art God,
+To endless years the same.
+
+A thousand ages in Thy sight
+Are like an evening gone,
+Short as the watch that ends the night
+Before the rising sun.
+
+Time, like an ever-rolling stream,
+Bears all its sons away;
+They fly, forgotten, as a dream
+Dies at the opening day.
+
+O God, our help in ages past,
+Our hope for years to come,
+Be Thou our guard while troubles last,
+And our eternal home.`},
+{n:"917",t:"Eternal Father, Strong to Save",a:"William Whiting",l:`Eternal Father, strong to save,
+Whose arm hath bound the restless wave,
+Who bidd'st the mighty ocean deep
+Its own appointed limits keep:
+O hear us when we cry to Thee
+For those in peril on the sea.
+
+O Christ, whose voice the waters heard,
+And hushed their raging at Thy word,
+Who walkedst on the foaming deep,
+And calm amid the storm didst sleep:
+O hear us when we cry to Thee
+For those in peril on the sea.
+
+O Trinity of love and power,
+Our brethren shield in danger's hour;
+From rock and tempest, fire and foe,
+Protect them wheresoe'er they go:
+Thus evermore shall rise to Thee
+Glad hymns of praise from land and sea.`},
+{n:"962",t:"Come, Ye Thankful People, Come",a:"Henry Alford",l:`Come, ye thankful people, come,
+Raise the song of harvest-home:
+All is safely gathered in,
+Ere the winter storms begin;
+God, our Maker, doth provide
+For our wants to be supplied:
+Come to God's own temple, come,
+Raise the song of harvest-home.
+
+All the world is God's own field,
+Fruit unto His praise to yield;
+Wheat and tares together sown,
+Unto joy or sorrow grown;
+First the blade, and then the ear,
+Then the full corn shall appear:
+Lord of harvest, grant that we
+Wholesome grain and pure may be.
+
+Even so, Lord, quickly come
+To Thy final harvest-home;
+Gather Thou Thy people in,
+Free from sorrow, free from sin;
+There for ever purified,
+In Thy garner to abide:
+Come, with all Thine angels, come,
+Raise the glorious harvest-home.`},
+{n:"963",t:"We Plough the Fields and Scatter",a:"Matthias Claudius, tr. Jane M. Campbell",l:`We plough the fields, and scatter
+The good seed on the land,
+But it is fed and watered
+By God's almighty hand:
+He sends the snow in winter,
+The warmth to swell the grain,
+The breezes and the sunshine,
+And soft refreshing rain.
+
+[Chorus]
+All good gifts around us
+Are sent from heaven above;
+Then thank the Lord, O thank the Lord,
+For all His love.
+
+He only is the Maker
+Of all things near and far;
+He paints the wayside flower,
+He lights the evening star;
+The winds and waves obey Him,
+By Him the birds are fed;
+Much more to us, His children,
+He gives our daily bread.
+
+We thank Thee then, O Father,
+For all things bright and good,
+The seed-time and the harvest,
+Our life, our health, our food:
+Accept the gifts we offer
+For all Thy love imparts,
+And, what Thou most desirest,
+Our humble, thankful hearts.`}
+];
+
+(function () {
+  const NUM = {"O for a Thousand Tongues to Sing":"1","Holy, Holy, Holy":"36","Hark! The Herald Angels Sing":"117","O Come, All Ye Faithful":"118","When I Survey the Wondrous Cross":"182","To God Be the Glory":"313","Pass Me Not, O Gentle Saviour":"335","Come, Thou Fount of Every Blessing":"417","Blessed Assurance":"422","Nearer, My God, to Thee":"468","I Need Thee Every Hour":"475","Rock of Ages":"498","Trust and Obey":"516","What a Friend We Have in Jesus":"538","Onward, Christian Soldiers":"822","Abide with Me":"948"};
+  HYMNS.forEach(h => { if (NUM[h.t]) h.n = NUM[h.t]; });
+  MHB_ADD.forEach(h => HYMNS.push(h));
+})();
 /* ================= BIBLE BOOKS ================= */
 const BOOKS = [
 ['Genesis',50,'gen ge gn'],['Exodus',40,'exo ex exod'],['Leviticus',27,'lev le lv'],['Numbers',36,'num nu nm nb'],['Deuteronomy',34,'deut deu dt deuteronomi'],
@@ -1249,7 +2434,7 @@ function state() {
 }
 
 /* ================= PROJECTOR MODE ================= */
-const BUILD = '2026.12.25-4';
+const BUILD = '2026.12.25-5';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
 if (location.hash === '#screen') {
   document.body.classList.add('screen');
@@ -1414,11 +2599,15 @@ function initControl() {
     const i = st.songs.indexOf(S.song.song); for (let j = i + 1; j < st.songs.length; j++) if (st.songs[j].lyrics) return { song: st.songs[j], set: S.song.set };
     return null;
   }
+  function hymnNum(q) { const m = String(q).toLowerCase().match(/^(?:m\.?\s*h\.?\s*b\.?|hymn|no\.?|#)?\s*(\d{1,3}[ab]?)$/); return m ? m[1] : null; }
   function drawHymns() {
-    const q = ($('hymnQ').value || '').toLowerCase().trim();
-    const list = HYMNS.map((h, i) => ({ h, i })).filter(x => !q || x.h.t.toLowerCase().includes(q) || x.h.l.toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').includes(q.replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ')));
-    $('hymnList').innerHTML = list.length ? list.map(x => `<div class="song" data-hy="${x.i}" data-k="h${x.i}"><i>♪</i>${esc(x.h.t)}<small>${esc(x.h.a)}</small></div>`).join('') : '<p class="hint">No hymn found.</p>';
+    const q = ($('hymnQ').value || '').toLowerCase().trim(), num = hymnNum(q);
+    const nq = q.replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const order = HYMNS.map((h, i) => ({ h, i })).sort((a, b) => (a.h.n ? 0 : 1) - (b.h.n ? 0 : 1) || (parseInt(a.h.n) || 0) - (parseInt(b.h.n) || 0) || a.h.t.localeCompare(b.h.t));
+    const list = order.filter(x => !q || (num ? (x.h.n && (x.h.n === num || x.h.n.startsWith(num))) : (x.h.t.toLowerCase().includes(q) || (nq && x.h.l.toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').includes(nq)))));
+    $('hymnList').innerHTML = list.length ? list.map(x => `<div class="song" data-hy="${x.i}" data-k="h${x.i}"><i>${x.h.n ? '<b class="mhb">' + esc(x.h.n) + '</b>' : '♪'}</i>${esc(x.h.t)}<small>${x.h.n ? 'MHB ' + esc(x.h.n) + ' · ' : ''}${esc(x.h.a)}</small></div>`).join('') : `<p class="hint">${num ? 'MHB ' + esc(num) + ' is not in this hymn book yet. Paste its words in the box below to show it.' : 'No hymn found.'}</p>`;
   }
+  function showHymnNo(n) { const i = HYMNS.findIndex(h => h.n === n || h.n === n + 'a'); if (i < 0) return false; showSong(hymnSong(i), null, 'h' + i); return true; }
   $('hymnQ').addEventListener('input', drawHymns); drawHymns();
   $('hymnList').onclick = e => { const d = e.target.closest('[data-hy]'); if (!d) return; showSong(hymnSong(+d.dataset.hy), null, 'h' + d.dataset.hy); };
   $('songList').onclick = e => { const d = e.target.closest('.song'); if (!d) return; const st = lib.setlists[+d.dataset.s]; showSong(st.songs[+d.dataset.i], +d.dataset.s); };
@@ -1575,7 +2764,7 @@ function initControl() {
   }
   // recognise a song from the church's song lists when the worship leader starts singing it
   const sw = { words: [], last: 0, lastRun: 0, lastShown: 0 };
-  const hymnSongs = {}; const hymnSong = i => hymnSongs[i] || (hymnSongs[i] = { title: HYMNS[i].t, lyrics: HYMNS[i].l });
+  const hymnSongs = {}; const hymnSong = i => hymnSongs[i] || (hymnSongs[i] = { title: (HYMNS[i].n ? 'MHB ' + HYMNS[i].n + ' · ' : '') + HYMNS[i].t, lyrics: HYMNS[i].l });
   let songLinesCache = null, songLinesKey = '';
   function songLines() {
     const key = (lib.at || 0) + ':' + (lib.setlists || []).length; if (songLinesCache && songLinesKey === key) return songLinesCache; songLinesKey = key; return (songLinesCache = songLinesRaw());
@@ -1606,12 +2795,19 @@ function initControl() {
     if (cur.length) best = cur.filter(x => x.k > S.idx).sort((x, y) => x.k - y.k)[0] || cur.find(x => x.k === S.idx) || cur[0];
     const showing = S.kind === 'lyrics' && S.song && S.song.song === best.sg;
     if (showing) { if (best.k !== S.idx) go(best.k); return true; }
+    // words that are really a Bible verse being quoted (e.g. Psalm 23) go to the scripture, not a hymn based on it
+    if (best.hk && (best.lcs < 4 || best.sc < 0.7)) return false;
+    try { if (QI.ready) { const qm = quoteMatch(String(text)); if (qm && qm.score >= 15) { sw.words = []; return false; } } } catch (e) { }
     if (now - sw.lastShown < 15000) return false;
     sw.lastShown = now; sw.words = [];
     showSong(best.sg, best.si, best.hk); if (best.k) go(best.k); flashStatus('Song recognised: ' + best.sg.title);
     return true;
   }
   function handleSpeech(text, isFinal) {
+    if (isFinal) {
+      let hm = wordsToDigits(text).match(/\b(?:hymn|m\.?\s?h\.?\s?b\.?)\s*(?:number|no\.?)?\s*(\d{1,3}(?:\s+\d(?!\d)){0,2})\b/i); if (hm) { const d = hm[1].replace(/\s+/g, ''); hm = d.length <= 3 ? [hm[0], d] : null; }
+      if (hm && Date.now() - (handleSpeech.lastHymn || 0) > 8000 && showHymnNo(hm[1])) { handleSpeech.lastHymn = Date.now(); flashStatus('On screen: MHB ' + hm[1]); lines.push({ html: esc(text) }); interim = ''; drawTranscript(); return; }
+    }
     let refs = parseRefs(text, true);
     let html = esc(text);
     if (!refs.length && S.passage && S.kind === 'verse') {
