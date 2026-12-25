@@ -61,7 +61,19 @@ html.hidecur #stage{cursor:none}
 .intro.play.s4 .ch{animation:hbFlipCh .9s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(1.3s + var(--i) * .07s)}
 .intro.play.s5 .fly{animation:hbGlowIn 2s ease both}
 .intro.play.s5 .ch{animation:hbShine 1.2s ease both;animation-delay:calc(1s + var(--i) * .05s)}
+.intro.play.s6 .fly{animation:hbZoomIn 1.8s cubic-bezier(.2,.9,.3,1) both}
+.intro.play.s6 .ch{animation:hbZoomCh .7s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(1.1s + var(--i) * .07s)}
+.intro.play.s7 .fly{animation:hbSlideIn 2s cubic-bezier(.2,.9,.3,1) both}
+.intro.play.s7 .ch{animation:hbSlideCh .7s cubic-bezier(.2,1.1,.4,1) both;animation-delay:calc(1.2s + var(--i) * .05s)}
+.intro.play.s8 .fly{animation:hbSpinIn 2s cubic-bezier(.3,1.2,.4,1) both}
+.intro.play.s8 .ch{animation:hbSpinCh .9s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(1.2s + var(--i) * .07s)}
 .intro.play .tagl{animation:hbFade 1s ease both;animation-delay:var(--td,3s)}
+@keyframes hbZoomIn{0%{transform:scale(4);opacity:0;filter:blur(14px)}100%{transform:none;opacity:1;filter:none}}
+@keyframes hbZoomCh{0%{transform:scale(3.5);opacity:0;filter:blur(6px)}100%{transform:none;opacity:1;filter:none}}
+@keyframes hbSlideIn{0%{transform:translateX(1600px) rotateY(-90deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hbSlideCh{0%{transform:translateX(4em) skewX(-25deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hbSpinIn{0%{transform:rotateZ(-540deg) scale(0);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hbSpinCh{0%{transform:rotate(-360deg) scale(0);opacity:0}100%{transform:none;opacity:1}}
 @keyframes hbFly{0%{transform:translateZ(-3000px) rotateY(-200deg);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
 @keyframes hbDrop{0%{transform:translateY(-160%) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes hbBurst{0%{transform:scale(0) rotateZ(-180deg);opacity:0;filter:brightness(3)}60%{opacity:1;filter:brightness(2)}100%{transform:none;opacity:1;filter:none}}
@@ -357,21 +369,21 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ===================================================================== */
 /* =============================== STAGE =============================== */
 /* ===================================================================== */
-const HB_STYLES = [{ c: 's1', b: 1.7, k: .08 }, { c: 's2', b: 1.2, k: .09 }, { c: 's3', b: 1.6, k: .06 }, { c: 's4', b: 1.3, k: .07 }, { c: 's5', b: 1, k: .05 }];
+const HB_STYLES = [{ c: 's1', b: 1.7, k: .08 }, { c: 's2', b: 1.2, k: .09 }, { c: 's3', b: 1.6, k: .06 }, { c: 's4', b: 1.3, k: .07 }, { c: 's5', b: 1, k: .05 }, { c: 's6', b: 1.1, k: .07 }, { c: 's7', b: 1.2, k: .05 }, { c: 's8', b: 1.2, k: .07 }];
 function hbIntro(root, n) {
   if (!root) return;
   const h = root.querySelector('h2'), p = root.querySelector('p');
   if (h && !h.dataset.split) { h.dataset.split = 1; const t = h.textContent; h.innerHTML = [...t].map((c, i) => `<span class="ch" style="--i:${i}">${c === ' ' ? ' ' : c.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]))}</span>`).join(''); if (p) p.classList.add('tagl'); }
   const st = HB_STYLES[(n || 0) % HB_STYLES.length], len = h ? h.textContent.length : 10;
-  root.classList.remove('play', 'out', 's1', 's2', 's3', 's4', 's5'); void root.offsetWidth;
+  root.classList.remove('play', 'out', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'); void root.offsetWidth;
   root.style.setProperty('--td', (st.b + len * st.k + 0.5) + 's');
   root.classList.add('play', st.c);
 }
 // keep it going: a new style every 12 seconds while the logo is on screen
-function hbStart(root) {
+function hbStart(root, fixed) {
   if (!root || root._hb) return;
-  let n = Math.floor(Math.random() * HB_STYLES.length); hbIntro(root, n);
-  root._hb = setInterval(() => { root.classList.add('out'); setTimeout(() => hbIntro(root, ++n), 600); }, 12000);
+  let n = fixed != null ? fixed : Math.floor(Math.random() * HB_STYLES.length); hbIntro(root, n);
+  root._hb = setInterval(() => { root.classList.add('out'); setTimeout(() => hbIntro(root, fixed != null ? fixed : ++n), 600); }, 12000);
 }
 function hbStop(root) { if (root && root._hb) { clearInterval(root._hb); root._hb = 0; } }
 let S = null, camKey = '', curVideo = null;
@@ -712,6 +724,7 @@ function fromScriptureLive(st) {
     if (sl.kind === 'verse' && sl.verses) item = { kind: 'verse', ref: sl.ref, verses: sl.verses.map(v => ({ n: v.n, t: v.t })) };
     else if ((sl.kind === 'lyrics' || sl.kind === 'points') && sl.lines) item = { kind: 'lines', ref: sl.title || (sl.kind === 'lyrics' ? 'Worship' : 'Key point'), lines: sl.lines.slice(0, 4) };
     else if (sl.kind === 'ann') item = { kind: 'verse', ref: sl.title || 'Announcement', text: String(sl.text || '').replace(/\n+/g, ' · ') };
+    else if (sl.kind === 'name') { const nm = { on: true, name: sl.name || '', sub: sl.role || '' }; if (JSON.stringify(nm) !== JSON.stringify(ST.name)) { ST.name = nm; const a = $('nsNameIn'), b = $('nsSubIn'); if (a) a.value = nm.name; if (b) b.value = nm.sub; changed(); } }
   }
   const was = JSON.stringify([ST.scr.on, ST.scr.item]);
   if (item) { ST.scr.item = item; ST.scr.on = true; } else ST.scr.on = false;
