@@ -186,6 +186,8 @@ body.screen{background:#000;overflow:hidden;cursor:none}
       <div id="offTxt" class="hint" style="margin:0">King James Version. Books load from the internet when needed.</div>
       <div class="bar"><i id="offBar"></i></div>
       <button class="btn" id="offBtn" style="margin-top:8px;width:100%">⬇ Save whole Bible for offline use (4 MB)</button>
+      <div id="olTxt" class="hint" style="margin-top:10px">Listening: checking whether this computer can listen without internet…</div>
+      <button class="btn" id="olBtn" style="margin-top:6px;width:100%" hidden>🎤 Set up offline listening</button>
     </div>
   </div>
 </main>
@@ -543,6 +545,25 @@ function initControl() {
 
   /* ---------- microphone ---------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Offline listening: newer Chrome can download a speech model and listen on the computer itself
+  const ol = { ok: false };
+  const olLang = () => ($('lang').value === 'en-US' || $('lang').value === 'en-GB') ? $('lang').value : 'en-US';
+  async function olCheck() {
+    if (!SR || typeof SR.available !== 'function') { $('olTxt').textContent = navigator.onLine === false ? 'Listening needs internet on this browser. Typing references still works offline.' : 'Listening uses the internet on this browser. Typing references works offline.'; return; }
+    try {
+      const st = await SR.available({ langs: [olLang()], processLocally: true });
+      ol.ok = st === 'available';
+      if (ol.ok) { $('olTxt').textContent = '✅ Offline listening is ready on this computer.'; $('olBtn').hidden = true; }
+      else if (st === 'downloadable' || st === 'downloading') { $('olTxt').textContent = st === 'downloading' ? 'Downloading the offline listening model…' : 'This computer can listen without internet after a one-time download.'; $('olBtn').hidden = st === 'downloading'; }
+      else { $('olTxt').textContent = 'Listening uses the internet on this computer. Typing references works offline.'; $('olBtn').hidden = true; }
+    } catch (e) { $('olTxt').textContent = 'Listening uses the internet on this computer. Typing references works offline.'; }
+  }
+  $('olBtn').onclick = async () => {
+    $('olBtn').disabled = true; $('olTxt').textContent = 'Downloading the offline listening model… keep this page open.';
+    try { const ok = await SR.install({ langs: [olLang()], processLocally: true }); if (!ok) $('olTxt').textContent = 'The download did not finish. Check the internet and try again.'; } catch (e) { $('olTxt').textContent = 'The download did not finish. Check the internet and try again.'; }
+    $('olBtn').disabled = false; olCheck();
+  };
+  olCheck(); $('lang').addEventListener('change', olCheck);
   const lines = []; let interim = '';
   const recent = new Map(); // refKey → time
   function drawTranscript() {
@@ -588,7 +609,9 @@ function initControl() {
     start() {
       if (!SR) { status('This browser cannot listen. Please open this page in Google Chrome or Microsoft Edge.', true); return; }
       const rec = new SR(); this.rec = rec; this.on = true;
-      rec.lang = $('lang').value; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+      rec.lang = $('lang').value; rec.continuous = true;
+      if (ol.ok && 'processLocally' in rec) { rec.processLocally = true; rec.lang = olLang(); }
+      else if (navigator.onLine === false) { status('No internet: listening cannot work right now. Type the references instead (press /).', true); this.on = false; return; } rec.interimResults = true; rec.maxAlternatives = 1;
       let lastInterimParse = '';
       rec.onresult = e => {
         for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -599,7 +622,7 @@ function initControl() {
       };
       rec.onerror = e => {
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { status('Microphone blocked. Click the 🔒 or 🎤 icon in the address bar and allow the microphone.', true); this.stop(); }
-        else if (e.error === 'network') status('Listening needs internet. Check the connection — typing references still works.', true);
+        else if (e.error === 'network' || e.error === 'language-not-supported') status('Listening needs internet. Check the connection — typing references still works.', true);
         else if (e.error === 'audio-capture') { status('No microphone found. Plug one in or choose it in Windows sound settings.', true); this.stop(); }
       };
       rec.onend = () => { if (this.on) { setTimeout(() => { try { rec.start(); } catch (e) { } }, 250); } };
@@ -612,6 +635,7 @@ function initControl() {
   if (!SR) status('Tip: to listen to the pastor, open this page in Google Chrome or Microsoft Edge.', true);
   addEventListener('beforeunload', () => mic.stop());
   S.mode = 'logo'; broadcast();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => setTimeout(() => { fetch('bible.html', { cache: 'no-cache' }).catch(() => {}); fetch('icon-512.png').catch(() => {}); }, 1500)).catch(() => {});
   window.__test = { parseRefs, parseVerseOnly, wordsToDigits, refLabel, handleSpeech, S, go, showRef };
 }
 </script>
