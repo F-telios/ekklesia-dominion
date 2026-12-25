@@ -2441,14 +2441,21 @@ if (location.hash === '#screen') {
   document.body.classList.add('screen');
   const wrap = document.getElementById('screenWrap'); wrap.hidden = false;
   const el = newScreen(); wrap.appendChild(el);
-  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); el.style.transform = `scale(${s})`; };
+  // fill the whole screen whatever its shape (no black bars at the sides)
+  const fit = () => { const s = innerHeight / 1080; el.style.width = Math.max(1440, innerWidth / s) + 'px'; el.style.height = '1080px'; el.style.transform = `scale(${s})`; };
+  const tip = document.createElement('div');
+  tip.textContent = 'Click once here for FULL SCREEN (hides the taskbar)';
+  tip.style.cssText = 'position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#e9b949;color:#1c1108;font:800 18px Montserrat,sans-serif;padding:12px 20px;border-radius:12px;z-index:9;cursor:pointer;box-shadow:0 6px 30px rgba(0,0,0,.5)';
+  document.body.appendChild(tip);
+  const tipShow = () => { tip.style.display = document.fullscreenElement ? 'none' : 'block'; document.body.style.cursor = document.fullscreenElement ? 'none' : 'default'; };
+  document.addEventListener('fullscreenchange', () => { tipShow(); setTimeout(fit, 200); }); tipShow();
   addEventListener('resize', fit); fit();
   let last = null;
   const show = st => { last = st; document.fonts.ready.then(() => paint(el, st)); };
   show({ theme: 'gold', size: 1, mode: 'logo', slide: null });
   if (chan) { chan.onmessage = e => { if (e.data.type === 'state') { if (e.data.v && e.data.v !== BUILD) { location.reload(); return; } show(e.data.st); } }; chan.postMessage({ type: 'hello' }); }
   const fs = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); };
-  addEventListener('dblclick', fs);
+  addEventListener('dblclick', fs); addEventListener('click', fs);
   addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') fs(); else if (chan) chan.postMessage({ type: 'key', key: e.key }); });
   document.title = 'Projector · Scripture Live';
 } else {
