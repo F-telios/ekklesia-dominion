@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Live Production · The Ekklesia Dominion</title>
+<title>Ekklesia Dominion TV</title>
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,7 +145,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <video id="vid" autoplay playsinline muted></video>
     <div id="noCam"><img src="icon-512.png" alt=""><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p><small id="camMsg"></small></div>
     <div id="liveDot">LIVE</div>
-    <div id="bug"><img src="icon-192.png" alt=""><span>The Ekklesia Dominion</span></div>
+    <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
     <div id="nameStrip" class="lt"><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
     <div id="scr" class="lt"><div class="tag"><span>📖</span><span id="scrRef"></span></div><div class="body"><div class="track" id="scrTrack"></div></div></div>
     <div id="ann"><div class="tag">ANNOUNCEMENTS</div><div class="body"><div class="track" id="annTrack"></div></div><div class="clock" id="clock"></div></div>
@@ -157,7 +157,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 <div id="studio" class="role">
   <header>
     <img src="icon-192.png" alt="">
-    <h1>Live Production<small>THE EKKLESIA DOMINION</small></h1>
+    <h1>Ekklesia Dominion TV<small>LIVE PRODUCTION · THE EKKLESIA DOMINION</small></h1>
     <div class="grow"></div>
     <span class="chip" id="chipCam">Camera</span>
     <span class="chip" id="chipTv">TV window</span>
@@ -296,7 +296,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ===================================================================== */
 let S = null, camKey = '', curVideo = null;
 function stageInit() {
-  document.title = PREVIEW ? 'Preview' : 'TV output · ' + CHURCH;
+  document.title = PREVIEW ? 'Preview' : 'TV output · Ekklesia Dominion TV';
   $('stageWrap').classList.add('flexed');
   if (QS.has('obs')) { $('outHelp').remove(); document.documentElement.classList.add('hidecur'); }
   if (PREVIEW || QS.has('obs')) { $('outHelp') && $('outHelp').remove(); } else { setTimeout(() => $('outHelp').style.opacity = 0, 6000); keepAwake(); }
