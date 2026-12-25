@@ -174,6 +174,9 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
           <button class="btn big red" id="clearAll">✕ Clear screen</button>
           <a class="btn big" href="bible.html" target="scriptureLive">📖 Open Scripture Live</a>
         </div>
+        <div class="now" style="margin-top:12px"><b>🎬 OBS link</b> (OBS → Sources → + → <b>Browser</b>, width 1920, height 1080):
+          <div class="row" style="margin-top:6px"><input id="obsLink" readonly style="flex:1;font-size:12px"><button class="btn sm" id="copyObs">Copy</button></div>
+          <div class="hint" style="margin-top:4px">Keep this control page open while streaming: OBS follows everything you do here. <span id="obsState"></span></div></div>
         <p class="hint">The TV window shows the preacher full screen with the scripture and announcements over the picture. Drag it to the TV (or projector), then double-click it for full screen. For Facebook or YouTube, capture that window in OBS Studio (see “How to go live” below).</p>
       </div>
 
@@ -246,7 +249,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <ol class="steps">
           <li><b>TV / projector:</b> connect the laptop with HDMI, press <kbd>⊞ Win</kbd>+<kbd>P</kbd> → <b>Extend</b>. Click <b>Open TV / stream window</b>, drag it to the TV, double-click for full screen.</li>
           <li><b>Camera:</b> open the phone link on the camera phone and tap <b>Start camera</b>.</li>
-          <li><b>Facebook / YouTube:</b> install the free <b>OBS Studio</b> (obsproject.com). Add a <b>Window Capture</b> of the window titled “TV output · The Ekklesia Dominion”, add the mixer as <b>Audio Input</b>, paste your stream key in Settings → Stream, then <b>Start Streaming</b>.</li>
+          <li><b>Facebook / YouTube:</b> install the free <b>OBS Studio</b> (obsproject.com). Add a <b>Browser</b> source with the <b>OBS link</b> above (1920 × 1080), add the mixer as <b>Audio Input</b>, paste your stream key in Settings → Stream, then <b>Start Streaming</b>.</li>
           <li>Run <b>Scripture Live</b> alongside it: every verse it projects (typed, clicked or heard from the pastor) also scrolls under the preacher.</li>
         </ol>
       </div>
@@ -295,13 +298,15 @@ let S = null, camKey = '', curVideo = null;
 function stageInit() {
   document.title = PREVIEW ? 'Preview' : 'TV output · ' + CHURCH;
   $('stageWrap').classList.add('flexed');
-  if (PREVIEW) $('outHelp').remove(); else { setTimeout(() => $('outHelp').style.opacity = 0, 6000); keepAwake(); }
+  if (QS.has('obs')) { $('outHelp').remove(); document.documentElement.classList.add('hidecur'); }
+  if (PREVIEW || QS.has('obs')) { $('outHelp') && $('outHelp').remove(); } else { setTimeout(() => $('outHelp').style.opacity = 0, 6000); keepAwake(); }
   const full = () => { if (PREVIEW) return; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); };
   $('stage').ondblclick = full;
   addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') full(); });
   let idle = 0; addEventListener('mousemove', () => { document.documentElement.classList.remove('hidecur'); clearTimeout(idle); idle = setTimeout(() => document.documentElement.classList.add('hidecur'), 2500); });
   if (live) live.onmessage = e => { const m = e.data || {}; if (m.t === 'state') applyState(m.s); };
   live && live.postMessage({ t: 'hello' });
+  if (QS.get('room')) remoteControl(QS.get('room'));
   // let the studio know this screen is open (the TV window, not the little preview)
   setInterval(() => live && live.postMessage({ t: 'ping', preview: PREVIEW, cam: camStatus }), 2000);
   const tick = () => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
@@ -309,6 +314,29 @@ function stageInit() {
   new ResizeObserver(() => { restartCrawls(); }).observe($('stage'));
   // if the studio has not answered yet, use the last saved settings
   setTimeout(() => { if (!S) applyState(store.get('state', null) || defaults()); }, 1200);
+}
+// OBS (another browser) gets the studio's settings over the internet
+function remoteControl(code) {
+  let conn = null, t = 0;
+  const again = ms => { clearTimeout(t); t = setTimeout(go, ms || 4000); };
+  loadScript(PEERJS).then(() => {
+    const peer = new Peer({ debug: 0 });
+    peer.on('open', go);
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
+    peer.on('error', e => { if (e.type === 'peer-unavailable') { if (!S || !S.cam || !S.cam.room) camMsg('Waiting for the Live Production page on the laptop…'); again(5000); } else again(6000); });
+    window.__ctlPeer = peer;
+  }).catch(() => camMsg('No internet: OBS needs the internet to follow the control page.'));
+  function go() {
+    const peer = window.__ctlPeer; if (!peer || !peer.open) return again();
+    if (conn && conn.open) return;
+    conn = peer.connect(P + '-ctl-' + String(code).toLowerCase());
+    conn.on('data', m => { if (m && m.t === 'state') applyState(m.s); });
+    conn.on('open', () => { conn.send({ t: 'hello' }); clearTimeout(t); });
+    conn.on('close', () => again(2000));
+    conn.on('error', () => again());
+    again(10000);
+    setInterval(() => { try { conn && conn.open && conn.send({ t: 'ping', cam: camStatus }); } catch (e) { } }, 2000);
+  }
 }
 function defaults() {
   return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false }, follow: true, live: false,
@@ -454,6 +482,8 @@ function studioInit() {
   ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name);
   ST.live = false;
   if (!ST.cam.room) ST.cam.room = newRoom();
+  if (!ST.ctl) ST.ctl = newRoom();
+  store.set('state', ST);
   $('pvFrame').src = 'live.html?out=1&preview=1';
   if (live) live.onmessage = e => {
     const m = e.data || {};
@@ -492,6 +522,9 @@ function studioInit() {
   $('openTv').onclick = () => { tvWin = window.open('live.html?out=1', P + 'tvout', 'popup,width=1280,height=720'); if (!tvWin) alert('The browser blocked the window. Allow pop-ups for this site (icon at the right of the address bar), then try again.'); };
   $('liveBtn').onclick = () => { ST.live = !ST.live; changed(); };
   $('clearAll').onclick = () => { ST.scr.on = false; ST.ann.on = false; ST.name.on = false; ST.live = false; changed(); };
+  $('obsLink').value = obsUrl();
+  $('copyObs').onclick = () => { navigator.clipboard.writeText(obsUrl()).then(() => { $('copyObs').textContent = 'Copied ✓'; setTimeout(() => $('copyObs').textContent = 'Copy', 1800); }); };
+  ctlServer();
   $('nsNameIn').value = ST.name.name; $('nsSubIn').value = ST.name.sub;
   $('annText').value = ST.ann.items.join('\n');
   render(); send();
@@ -500,7 +533,22 @@ function newRoom() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; co
 const camUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?cam=' + ST.cam.room;
 let saveT = 0;
 function changed(soft) { render(); send(); clearTimeout(saveT); saveT = setTimeout(() => store.set('state', ST), soft ? 400 : 0); }
-function send() { live && live.postMessage({ t: 'state', s: ST }); }
+const ctlConns = new Set(); let obsSeen = 0;
+function send() { live && live.postMessage({ t: 'state', s: ST }); ctlConns.forEach(c => { try { c.open && c.send({ t: 'state', s: ST }); } catch (e) { } }); }
+const obsUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?out=1&obs=1&room=' + ST.ctl;
+function ctlServer() {
+  loadScript(PEERJS).then(() => {
+    const peer = new Peer(P + '-ctl-' + ST.ctl, { debug: 0 });
+    peer.on('connection', c => {
+      c.on('open', () => { ctlConns.add(c); c.send({ t: 'state', s: ST }); });
+      c.on('data', m => { if (m && m.t === 'hello') c.send({ t: 'state', s: ST }); if (m && m.t === 'ping') { obsSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); } });
+      c.on('close', () => ctlConns.delete(c));
+    });
+    peer.on('disconnected', () => setTimeout(() => { try { !peer.destroyed && peer.reconnect(); } catch (e) { } }, 1500));
+    peer.on('error', e => { if (e.type === 'unavailable-id') { $('obsState').textContent = '⚠ This control page is already open in another tab or window: use that one.'; try { peer.destroy(); } catch (x) { } setTimeout(ctlServer, 8000); } });
+    peer.on('open', () => { $('obsState').textContent = ''; });
+  }).catch(() => { $('obsState').textContent = '⚠ No internet: OBS cannot follow this page.'; });
+}
 let qrFor = '';
 function render() {
   document.querySelectorAll('#camSeg button').forEach(b => b.classList.toggle('on', b.dataset.src === ST.cam.src));
@@ -527,6 +575,7 @@ function chips() {
   set('chipCam', cam, ST.cam.src === 'none' ? 'Logo only' : cam ? 'Camera live' : 'Camera waiting');
   if (ST.cam.src === 'none') $('chipCam').className = 'chip';
   set('chipTv', tv, tv ? 'TV window open' : 'TV window closed');
+  if (Date.now() - obsSeen < 5000) { $('chipTv').className = 'chip ok'; $('chipTv').textContent = tv ? 'TV + OBS connected' : 'OBS connected'; }
   $('chipSl').className = 'chip' + (sl ? ' ok' : ''); $('chipSl').textContent = sl ? 'Scripture Live linked' : 'Scripture Live';
 }
 function drawQR(text) {
