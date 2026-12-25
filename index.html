@@ -376,9 +376,11 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <div class="ann-strip" id="annList"></div>
       </div>
       <div class="card devcard" id="devCard" hidden></div>
+      <div id="vodHome"></div>
       <div class="sec-head"><h2>Our services</h2><span class="mute">Airport Ridge, Takoradi</span></div>
       <div class="svc-strip" id="weekList"></div>
       <div class="quick">
+        <button data-go="mRead"><span>✝️</span>Holy Bible</button>
         <button data-go="mAttend"><span>✅</span>Attendance</button>
         <button data-go="mMedia"><span>🎙️</span>Sermons</button>
         <button data-go="mDev"><span>📖</span>Devotion</button>
@@ -489,6 +491,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button data-go="mNew"><span>👋</span><div><b>I'm new here</b><small>Fill the welcome card so we can know you</small></div></button>
         <button data-go="mCell"><span>🏠</span><div><b>Cell report</b><small>For cell leaders after each meeting</small></div></button>
         <button data-go="mSouls"><span>📣</span><div><b>Evangelism</b><small>Record a soul reached</small></div></button>
+        <button data-go="mRead"><span>✝️</span><div><b>Holy Bible</b><small>Read, highlight and share the Scriptures</small></div></button>
         <button data-go="mBible"><span>📚</span><div><b>Bible study</b><small>Reading plan, Bible study quizzes and my notes</small></div></button>
         <button data-go="mDuty"><span>🗓️</span><div><b>Workers' duty roster</b><small>See when you are on duty, confirm or ask to swap</small></div></button>
         <button data-go="mChoir"><span>🎵</span><div><b>Choir &amp; worship</b><small>This week's songs, lyrics and rehearsals</small></div></button>
@@ -497,6 +500,80 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <a href="#admin"><span>🔐</span><div><b>Leaders' dashboard</b><small>For pastors and leaders with a PIN</small></div></a>
       </div>
     </section>
+
+<style>
+/* ---- Holy Bible reader ---- */
+#mRead{padding-bottom:30px}
+.hb-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 20px;margin-bottom:14px;color:#fff;background:radial-gradient(circle at 85% 10%,rgba(255,215,120,.35),transparent 45%),linear-gradient(150deg,var(--brown2),var(--brown) 70%)}
+.hb-hero::after{content:"";position:absolute;right:-30px;bottom:-40px;width:170px;height:170px;border-radius:50%;border:14px solid rgba(255,210,90,.12)}
+.hb-hero small{letter-spacing:3px;text-transform:uppercase;font-size:11px;color:var(--gold2);font-weight:800}
+.hb-hero h2{font:700 30px/1.1 Georgia,"Times New Roman",serif;margin:6px 0 4px}
+.hb-hero p{margin:0;opacity:.85;font-size:14px}
+.hb-search{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}
+.hb-search input{margin:0;border:0;border-radius:12px;padding:12px 14px;font-size:16px}
+.hb-search button{border:0;border-radius:12px;padding:0 16px;font-weight:800;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--brown)}
+.hb-vod{position:relative;border-radius:18px;padding:18px 18px 16px;margin-bottom:14px;background:linear-gradient(135deg,#fff8e6,#fff);border:1px solid var(--line);box-shadow:0 1px 3px rgba(60,35,10,.05)}
+.hb-vod .lab{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.hb-vod blockquote{margin:8px 0 10px;font:italic 500 19px/1.45 Georgia,"Times New Roman",serif;color:var(--ink)}
+.hb-vod .ref{font-weight:800;color:var(--brown)}
+.hb-vod .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hb-chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:700;color:var(--brown)}
+.hb-chip.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:transparent}
+.hb-tabs{display:flex;gap:6px;margin:4px 0 10px}
+.hb-tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:800;color:var(--mute)}
+.hb-tabs button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.hb-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.hb-books button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 6px;font-size:13.5px;font-weight:700;color:var(--ink);text-align:center;line-height:1.15}
+.hb-books button i{display:block;font-style:normal;font-size:11px;color:var(--mute);font-weight:500;margin-top:3px}
+.hb-chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px}
+.hb-chaps button{aspect-ratio:1;border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:800;font-size:16px;color:var(--brown)}
+.hb-chaps button.read{background:#fff4dc;border-color:var(--gold)}
+.hb-bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:6px;background:var(--cream);padding:8px 0 10px;margin:0 0 6px}
+.hb-bar .t{flex:1;font:700 18px/1.2 Georgia,"Times New Roman",serif;color:var(--brown);text-align:center}
+.hb-bar button{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:40px;height:40px;font-weight:800;color:var(--brown)}
+.hb-page{background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:22px 18px 26px;box-shadow:0 2px 10px rgba(60,35,10,.06)}
+.hb-page h3{font:700 26px/1.15 Georgia,"Times New Roman",serif;text-align:center;margin:0;color:var(--brown)}
+.hb-page .cn{display:block;text-align:center;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);font-weight:800;margin:6px 0 16px}
+.hb-text{font-family:Georgia,"Times New Roman",serif;color:#2b2018;line-height:1.75}
+.hb-text .v{border-radius:6px;padding:1px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hb-text .v sup{font:800 .62em system-ui,sans-serif;color:var(--gold);margin-right:3px;vertical-align:.45em}
+.hb-text .v.sel{outline:2px dashed var(--gold);outline-offset:1px}
+.hb-text .v.h1{background:#fff1a8}.hb-text .v.h2{background:#d7f0d0}.hb-text .v.h3{background:#d6e6ff}.hb-text .v.h4{background:#ffd9e0}
+.hb-text .dc{float:left;font:700 3.4em/0.85 Georgia,serif;color:var(--brown);margin:6px 8px 0 0}
+.hb-nav{display:flex;gap:8px;margin-top:14px}
+.hb-nav button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px;font-weight:800;color:var(--brown)}
+.hb-sheet{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:9;background:var(--brown);color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:560px;margin:auto}
+.hb-sheet b{flex:1 1 100%;font-size:14px;color:var(--gold2)}
+.hb-sheet button{border:0;border-radius:99px;padding:8px 12px;font-weight:800;font-size:13px;background:rgba(255,255,255,.12);color:#fff}
+.hb-sheet .sw{width:30px;height:30px;padding:0;border:2px solid rgba(255,255,255,.6)}
+.hb-cont{display:flex;align-items:center;gap:12px;cursor:pointer}
+.hb-cont .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#fff4dc}
+.hb-load{padding:30px 0;text-align:center;color:var(--mute)}
+#vodHome .hb-vod{margin-top:4px}
+</style>
+<section id="mRead" class="page" hidden>
+  <div class="hb-hero">
+    <small>Holy Bible · KJV</small>
+    <h2>Thy word is a lamp</h2>
+    <p>Read, highlight and share the Scriptures</p>
+    <form class="hb-search" id="hbForm"><input id="hbQ" placeholder="e.g. John 3:16 or Psalm 23" autocomplete="off" enterkeyhint="go"><button>Go</button></form>
+  </div>
+  <div id="hbHome">
+    <div id="hbVod"></div>
+    <div class="card hb-cont" id="hbCont" hidden><span class="ic">🔖</span><div style="flex:1"><b>Continue reading</b><div class="mute" id="hbContT"></div></div><span>→</span></div>
+    <div class="hb-tabs"><button data-t="ot" class="on">Old Testament</button><button data-t="nt">New Testament</button></div>
+    <div class="hb-books" id="hbBooks"></div>
+  </div>
+  <div id="hbChap" hidden>
+    <div class="hb-bar"><button id="hbBack1">←</button><div class="t" id="hbChapT"></div><span style="min-width:40px"></span></div>
+    <div class="hb-chaps" id="hbChaps"></div>
+  </div>
+  <div id="hbRead" hidden>
+    <div class="hb-bar"><button id="hbBack2">←</button><div class="t" id="hbReadT"></div><button id="hbMinus" aria-label="Smaller text">A−</button><button id="hbPlus" aria-label="Bigger text">A+</button></div>
+    <div class="hb-page"><h3 id="hbBook"></h3><span class="cn" id="hbCn"></span><div class="hb-text" id="hbText"></div></div>
+    <div class="hb-nav"><button id="hbPrev">← Previous</button><button id="hbNext">Next →</button></div>
+  </div>
+</section>
 
     <!-- Bible study -->
     <section id="mBible" class="page" hidden>
@@ -666,6 +743,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
     <button data-p="mHome" class="on"><span>🏠</span>Home</button>
     <button data-p="mAttend"><span>✅</span>Attend</button>
     <button data-p="mMedia"><span>▶️</span>Sermons</button>
+    <button data-p="mRead"><span>📖</span>Bible</button>
     <button data-p="mGive"><span>🎁</span>Give</button>
     <button data-p="mMore"><span>☰</span>More</button>
   </nav>
@@ -1238,6 +1316,7 @@ function mShow(p) {
   mPages.forEach(x => $(x).hidden = x !== p); mCur = p; topSolid();
   document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   if (p === 'mAttend') renderAttend();
+  if (p === 'mRead') renderRead();
   if (p === 'mMedia') { loadMedia(); loadRecordings(); }
   if (p === 'mDev') renderDev(); if (p === 'mPray') renderPray(); if (p === 'mGive') renderGive(); if (p === 'mCell') renderCell();
   if (p === 'mBible') renderBible(); if (p === 'mDuty') renderDuty(); if (p === 'mChoir') renderChoir(); if (p === 'mBuild') renderBuild();
@@ -2541,7 +2620,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.25-2';
+const APP_VERSION = '2026.12.25-bible1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
@@ -2556,6 +2635,142 @@ async function checkVersion() {
 checkVersion(); setInterval(checkVersion, 10 * 60e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 route(); loadInfo(); flush();
+</script>
+<script>/* Holy Bible reader */
+const HB_CHURCH = "The Ekklesia Dominion";
+const HB_BOOKS = [
+['Genesis',50,'gen ge gn'],['Exodus',40,'exo ex exod'],['Leviticus',27,'lev le lv'],['Numbers',36,'num nu nm nb'],['Deuteronomy',34,'deut deu dt deuteronomi'],
+['Joshua',24,'josh jos'],['Judges',21,'judg jdg jg'],['Ruth',4,'rut ru'],['1 Samuel',31,'1sam 1sa'],['2 Samuel',24,'2sam 2sa'],['1 Kings',22,'1kgs 1ki 1kin'],['2 Kings',25,'2kgs 2ki 2kin'],
+['1 Chronicles',29,'1chr 1ch 1chron'],['2 Chronicles',36,'2chr 2ch 2chron'],['Ezra',10,'ezr'],['Nehemiah',13,'neh ne'],['Esther',10,'esth est es'],['Job',42,'jb'],
+['Psalms',150,'psalm ps psa pss sam psalms'],['Proverbs',31,'prov pro prv proverb'],['Ecclesiastes',12,'eccl ecc ec qoh'],['Song of Solomon',8,'song songs sos song of songs songs of solomon canticles'],
+['Isaiah',66,'isa is'],['Jeremiah',52,'jer je jr'],['Lamentations',5,'lam la'],['Ezekiel',48,'ezek eze ezk'],['Daniel',12,'dan da dn'],['Hosea',14,'hos ho'],['Joel',3,'jl'],['Amos',9,'am'],
+['Obadiah',1,'obad ob'],['Jonah',4,'jon jnh'],['Micah',7,'mic mc'],['Nahum',3,'nah na'],['Habakkuk',3,'hab hb'],['Zephaniah',3,'zeph zep zp'],['Haggai',2,'hag hg'],['Zechariah',14,'zech zec zc'],['Malachi',4,'mal ml'],
+['Matthew',28,'matt mt mat'],['Mark',16,'mrk mk mr'],['Luke',24,'luk lk'],['John',21,'jn jhn joh'],['Acts',28,'act ac acts of the apostles'],['Romans',16,'rom ro rm roman'],
+['1 Corinthians',16,'1cor 1co'],['2 Corinthians',13,'2cor 2co'],['Galatians',6,'gal ga'],['Ephesians',6,'eph ephes'],['Philippians',4,'phil php pp philipians phillipians'],['Colossians',4,'col'],
+['1 Thessalonians',5,'1thess 1th 1thes'],['2 Thessalonians',3,'2thess 2th 2thes'],['1 Timothy',6,'1tim 1ti'],['2 Timothy',4,'2tim 2ti'],['Titus',3,'tit'],['Philemon',1,'philem phm'],['Hebrews',13,'heb hebrew'],
+['James',5,'jas jm'],['1 Peter',5,'1pet 1pe 1pt'],['2 Peter',3,'2pet 2pe 2pt'],['1 John',5,'1jn 1jhn'],['2 John',1,'2jn 2jhn'],['3 John',1,'3jn 3jhn'],['Jude',1,'jud'],['Revelation',22,'rev re revelations rv']
+].map(([name, chapters, ab], i) => ({ name, chapters, ab: ab.split(' '), i, file: name.replace(/ /g, '') }));
+
+const HB_SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
+const HB_CACHE = 'bible-kjv-books';
+const HB_VOD = ['John 3:16','Psalm 23:1','Philippians 4:13','Jeremiah 29:11','Isaiah 40:31','Romans 8:28','Proverbs 3:5','Joshua 1:9','Matthew 6:33','Psalm 46:1','2 Timothy 1:7','Isaiah 41:10','Romans 12:2','Psalm 91:1','Hebrews 11:1','Galatians 2:20','Matthew 11:28','Psalm 121:1','1 Corinthians 13:4','Ephesians 2:8','Zechariah 4:6','Lamentations 3:22','Psalm 37:4','John 14:6','Romans 10:9','Acts 1:8','Psalm 27:1','2 Corinthians 5:17','James 1:5','Deuteronomy 31:6','Isaiah 26:3','Psalm 34:8','Matthew 5:14','John 15:5','Romans 15:13','Psalm 119:105','Hebrews 13:8','1 Peter 5:7','Micah 6:8','Nehemiah 8:10','Psalm 100:4','John 10:10','Romans 5:8','Colossians 3:23','Ephesians 3:20','Psalm 103:2','Isaiah 9:6','1 John 4:19','Habakkuk 3:19','Malachi 3:10'];
+const hbMem = {};
+async function hbBook(b) {
+  if (hbMem[b.file]) return hbMem[b.file];
+  const url = HB_SRC + b.file + '.json';
+  let r = null, c = null;
+  try { c = await caches.open(HB_CACHE); r = await c.match(url); } catch (e) {}
+  if (!r) { r = await fetch(url); if (!r.ok) throw new Error('Could not load ' + b.name); if (c) { try { await c.put(url, r.clone()); } catch (e) {} } }
+  const j = await r.json();
+  return (hbMem[b.file] = j.chapters.map(ch => ch.verses.map(v => v.text)));
+}
+function hbFind(name) {
+  const n = String(name).toLowerCase().replace(/\./g, '').replace(/^(first|1st|i)\s+/, '1 ').replace(/^(second|2nd|ii)\s+/, '2 ').replace(/^(third|3rd|iii)\s+/, '3 ').replace(/\s+/g, ' ').trim();
+  const k = n.replace(/ /g, '');
+  return HB_BOOKS.find(b => b.name.toLowerCase() === n || b.name.toLowerCase().replace(/ /g, '') === k || b.ab.includes(k))
+      || HB_BOOKS.find(b => k.length >= 3 && b.name.toLowerCase().replace(/ /g, '').startsWith(k));
+}
+function hbParse(q) {
+  const m = String(q).trim().match(/^((?:[1-3]|first|second|third|1st|2nd|3rd|i{1,3})?\s*[a-z][a-z .]*?)\s*(\d{1,3})(?:\s*[:.v ]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?)?\s*$/i);
+  if (!m) { const b = hbFind(q); return b ? { b, c: 1 } : null; }
+  const b = hbFind(m[1]); if (!b) return null;
+  const c = Math.min(Math.max(+m[2], 1), b.chapters);
+  return { b, c, v1: m[3] ? +m[3] : 0, v2: m[4] ? +m[4] : (m[3] ? +m[3] : 0) };
+}
+const hbS = { testament: 'ot', book: null, ch: 1, size: store.get('hbSize', 19), sel: new Set() };
+const hbHL = () => store.get('hbHL', {});
+function hbShow(view) { ['hbHome', 'hbChap', 'hbRead'].forEach(x => $(x).hidden = x !== view); const top = $('mTop'); const h = top && getComputedStyle(top).position.match(/fixed|sticky/) ? top.offsetHeight : 0; document.querySelectorAll('.hb-bar').forEach(x => x.style.top = h + 'px'); scrollTo(0, 0); }
+function hbBooks() {
+  const list = HB_BOOKS.filter(b => hbS.testament === 'ot' ? b.i < 39 : b.i >= 39);
+  $('hbBooks').innerHTML = list.map(b => `<button data-hb="${b.i}">${esc(b.name)}<i>${b.chapters} chapter${b.chapters > 1 ? 's' : ''}</i></button>`).join('');
+}
+function hbChapters(b) {
+  hbS.book = b; $('hbChapT').textContent = b.name;
+  const done = store.get('hbDone', {});
+  $('hbChaps').innerHTML = Array.from({ length: b.chapters }, (_, i) => `<button data-hc="${i + 1}" class="${done[b.file + ' ' + (i + 1)] ? 'read' : ''}">${i + 1}</button>`).join('');
+  hbShow('hbChap');
+}
+async function hbOpen(b, c, v1, v2) {
+  hbS.book = b; hbS.ch = c; hbS.sel.clear(); hbSheet();
+  hbShow('hbRead');
+  $('hbReadT').textContent = `${b.name} ${c}`; $('hbBook').textContent = b.name; $('hbCn').textContent = `Chapter ${c}`;
+  $('hbText').innerHTML = '<div class="hb-load">Opening the Word…</div>';
+  $('hbText').style.fontSize = hbS.size + 'px';
+  try {
+    const data = await hbBook(b); const vs = data[c - 1] || [];
+    const hl = hbHL();
+    $('hbText').innerHTML = vs.map((t, i) => {
+      const k = `${b.file} ${c}:${i + 1}`, cls = hl[k] ? ' h' + hl[k] : '';
+      const body = i === 0 ? `<span class="dc">${c}</span>${esc(t)}` : `<sup>${i + 1}</sup>${esc(t)}`;
+      return `<span class="v${cls}" data-v="${i + 1}">${body}</span> `;
+    }).join('');
+    store.set('hbLast', { f: b.file, c });
+    const done = store.get('hbDone', {}); done[b.file + ' ' + c] = 1; store.set('hbDone', done);
+    $('hbPrev').disabled = b.i === 0 && c === 1; $('hbNext').disabled = b.i === 65 && c === b.chapters;
+    if (v1) { for (let v = v1; v <= (v2 || v1); v++) hbS.sel.add(v); hbMark(); const el = $('hbText').querySelector(`[data-v="${v1}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); hbSheet(); }
+  } catch (e) { $('hbText').innerHTML = `<div class="hb-load">${esc(netMsg(e))}</div>`; }
+}
+function hbMark() { $('hbText').querySelectorAll('.v').forEach(el => el.classList.toggle('sel', hbS.sel.has(+el.dataset.v))); }
+function hbRefLabel() { const v = [...hbS.sel].sort((a, b) => a - b); if (!v.length) return ''; const run = v.length > 1 && v[v.length - 1] - v[0] === v.length - 1; return `${hbS.book.name} ${hbS.ch}:${run ? v[0] + '-' + v[v.length - 1] : v.join(',')}`.replace(/:(\d+)-\1$/, ':$1'); }
+function hbSelText() { const v = [...hbS.sel].sort((a, b) => a - b); return v.map(n => { const el = $('hbText').querySelector(`[data-v="${n}"]`); return el ? el.textContent.replace(/^\d+/, '').trim() : ''; }).join(' '); }
+function hbSheet() {
+  let s = $('hbSheet');
+  if (!hbS.sel.size || $('mRead').hidden) { if (s) s.remove(); return; }
+  if (!s) { s = document.createElement('div'); s.id = 'hbSheet'; s.className = 'hb-sheet'; document.body.appendChild(s); }
+  s.innerHTML = `<b>${esc(hbRefLabel())}</b>
+    <button class="sw" data-hl="1" style="background:#fff1a8" aria-label="Yellow"></button><button class="sw" data-hl="2" style="background:#d7f0d0" aria-label="Green"></button><button class="sw" data-hl="3" style="background:#d6e6ff" aria-label="Blue"></button><button class="sw" data-hl="4" style="background:#ffd9e0" aria-label="Pink"></button><button data-hl="0">Clear</button>
+    <button data-hx="copy">Copy</button><button data-hx="wa">WhatsApp</button><button data-hx="x">✕</button>`;
+}
+function hbVodHTML(compact) {
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const ref = HB_VOD[day % HB_VOD.length], p = hbParse(ref);
+  return `<div class="hb-vod" data-vod="${esc(ref)}"><span class="lab">✨ Verse of the day</span><blockquote id="${compact ? 'vodTxtH' : 'vodTxt'}">…</blockquote><span class="ref">${esc(ref)} · KJV</span>
+    <div class="acts"><button class="hb-chip gold" data-vodread="${esc(ref)}">Read chapter</button><button class="hb-chip" data-vodwa="${esc(ref)}">Share</button></div></div>`;
+}
+async function hbVodFill(id, ref) { const p = hbParse(ref); try { const d = await hbBook(p.b); const t = d[p.c - 1][p.v1 - 1]; const el = $(id); if (el) { el.textContent = '“' + t + '”'; el.dataset.t = t; } } catch (e) { const el = $(id); if (el) el.textContent = 'Connect to the internet to load today’s verse.'; } }
+function hbHomeVod() {
+  const box = $('vodHome'); if (!box) return;
+  box.innerHTML = hbVodHTML(true); hbVodFill('vodTxtH', box.querySelector('[data-vod]').dataset.vod);
+}
+function renderRead() {
+  hbBooks();
+  $('hbVod').innerHTML = hbVodHTML(false); hbVodFill('vodTxt', $('hbVod').querySelector('[data-vod]').dataset.vod);
+  const last = store.get('hbLast'); const lb = last && HB_BOOKS.find(b => b.file === last.f);
+  $('hbCont').hidden = !lb; if (lb) $('hbContT').textContent = `${lb.name} ${last.c}`;
+  if ($('hbRead').hidden && $('hbChap').hidden) hbShow('hbHome');
+}
+function hbShare(text) {
+  const msg = text + '\n\n— ' + (typeof HB_CHURCH !== 'undefined' ? HB_CHURCH : '');
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg.trim()), '_blank', 'noopener');
+}
+document.addEventListener('click', async e => {
+  const t = e.target;
+  const bk = t.closest('[data-hb]'); if (bk) return hbChapters(HB_BOOKS[+bk.dataset.hb]);
+  const hc = t.closest('[data-hc]'); if (hc) return hbOpen(hbS.book, +hc.dataset.hc);
+  const tb = t.closest('.hb-tabs button'); if (tb) { hbS.testament = tb.dataset.t; document.querySelectorAll('.hb-tabs button').forEach(x => x.classList.toggle('on', x === tb)); return hbBooks(); }
+  const vr = t.closest('[data-vodread]'); if (vr) { const p = hbParse(vr.dataset.vodread); if (typeof mShow === 'function' && $('mRead').hidden) mShow('mRead'); return hbOpen(p.b, p.c, p.v1, p.v2); }
+  const vw = t.closest('[data-vodwa]'); if (vw) { const q = vw.closest('.hb-vod').querySelector('blockquote'); return hbShare((q.dataset.t ? '“' + q.dataset.t + '”\n' : '') + vw.dataset.vodwa + ' (KJV)'); }
+  const v = t.closest('#hbText .v'); if (v) { const n = +v.dataset.v; hbS.sel.has(n) ? hbS.sel.delete(n) : hbS.sel.add(n); hbMark(); return hbSheet(); }
+  const hl = t.closest('#hbSheet [data-hl]'); if (hl) { const all = hbHL(); hbS.sel.forEach(n => { const k = `${hbS.book.file} ${hbS.ch}:${n}`; if (+hl.dataset.hl) all[k] = +hl.dataset.hl; else delete all[k]; }); store.set('hbHL', all); const keep = hbS.book, c = hbS.ch; hbS.sel.clear(); hbSheet(); return hbOpen(keep, c); }
+  const hx = t.closest('#hbSheet [data-hx]'); if (hx) {
+    const txt = '“' + hbSelText() + '”\n' + hbRefLabel() + ' (KJV)';
+    if (hx.dataset.hx === 'copy') { try { await navigator.clipboard.writeText(txt); toast('Verse copied'); } catch (x) { toast('Could not copy'); } }
+    if (hx.dataset.hx === 'wa') hbShare(txt);
+    hbS.sel.clear(); hbMark(); return hbSheet();
+  }
+});
+$('hbForm').addEventListener('submit', e => { e.preventDefault(); const p = hbParse($('hbQ').value); if (!p) return toast('Type a book and chapter, e.g. Romans 8 or John 3:16'); $('hbQ').blur(); hbOpen(p.b, p.c, p.v1, p.v2); });
+$('hbCont').onclick = () => { const l = store.get('hbLast'); const b = l && HB_BOOKS.find(x => x.file === l.f); if (b) hbOpen(b, l.c); };
+$('hbBack1').onclick = () => hbShow('hbHome');
+$('hbBack2').onclick = () => { hbS.sel.clear(); hbSheet(); hbChapters(hbS.book); };
+$('hbPrev').onclick = () => { const b = hbS.book; if (hbS.ch > 1) hbOpen(b, hbS.ch - 1); else if (b.i > 0) { const pb = HB_BOOKS[b.i - 1]; hbOpen(pb, pb.chapters); } };
+$('hbNext').onclick = () => { const b = hbS.book; if (hbS.ch < b.chapters) hbOpen(b, hbS.ch + 1); else if (b.i < 65) hbOpen(HB_BOOKS[b.i + 1], 1); };
+$('hbMinus').onclick = () => { hbS.size = Math.max(14, hbS.size - 2); store.set('hbSize', hbS.size); $('hbText').style.fontSize = hbS.size + 'px'; };
+$('hbPlus').onclick = () => { hbS.size = Math.min(30, hbS.size + 2); store.set('hbSize', hbS.size); $('hbText').style.fontSize = hbS.size + 'px'; };
+mPages.push('mRead');
+document.addEventListener('click', e => { const b = e.target.closest('nav.bottom button,[data-go]'); if (b && (b.dataset.p || b.dataset.go) !== 'mRead') { hbS.sel.clear(); hbSheet(); } }, true);
+hbHomeVod();
+
 </script>
 </body>
 </html>
