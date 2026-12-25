@@ -128,6 +128,22 @@ html.hidecur #stage{cursor:none}
 #nameStrip b{font-size:3.6cqh;font-weight:900;letter-spacing:.1cqh}
 #nameStrip span{font-size:2.3cqh;color:var(--gold2);font-weight:600;margin-top:.3cqh}
 #nameStrip .tag{padding:0 1cqw;font-size:4cqh}
+#annFull{position:absolute;inset:0;z-index:4;display:none;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(201,140,46,.45),transparent 70%),linear-gradient(180deg,var(--deep),#0c0603);overflow:hidden}
+#annFull.on{display:block;animation:afIn .6s ease}
+@keyframes afIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+#annFull .afBlur{position:absolute;inset:-5cqh;background:center/cover;filter:blur(5cqh) brightness(.45);display:none}
+#annFull .afImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
+#annFull.img .afBlur,#annFull.img .afImg{display:block}#annFull.img .afText{display:none}
+#annFull .afText{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6cqh 8cqw;gap:3cqh}
+#annFull .afHead{display:flex;align-items:center;gap:1.5cqw;font-weight:900;letter-spacing:.6cqh;font-size:3cqh;color:var(--gold2)}
+#annFull .afHead img{width:9cqh;height:9cqh;border-radius:50%;background:#fff;animation:xSpinT 6s linear infinite}
+@keyframes xSpinT{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+#annFull h2{margin:0;font-size:9cqh;font-weight:900;line-height:1.1;text-transform:uppercase;letter-spacing:.2cqh;text-shadow:0 1cqh 4cqh rgba(0,0,0,.5);animation:afUp .7s cubic-bezier(.2,.9,.3,1) both}
+#annFull p{margin:0;font-family:Lora,serif;font-weight:600;font-size:5cqh;line-height:1.35;max-width:86cqw;color:#fff3d6;animation:afUp .7s .15s cubic-bezier(.2,.9,.3,1) both}
+@keyframes afUp{from{opacity:0;transform:translateY(4cqh)}to{opacity:1;transform:none}}
+#annFull .afDots{position:absolute;left:0;right:0;bottom:4cqh;display:flex;justify-content:center;gap:1cqw}
+#annFull .afDots i{width:1.4cqh;height:1.4cqh;border-radius:50%;background:rgba(255,255,255,.35)}#annFull .afDots i.on{background:var(--gold)}
+#stage.af-on #ann,#stage.af-on .lt,#stage.af-on #soc{display:none!important}
 #ann{position:absolute;left:0;right:0;bottom:0;height:calc(7cqh * var(--as));display:flex;background:var(--band);transform:translateY(100%);transition:transform .5s;box-shadow:0 -.5cqh 3cqh rgba(0,0,0,.4)}
 #ann.on{transform:none}
 #ann .tag{flex:none;display:flex;align-items:center;padding:0 1.6cqw;background:var(--gold);color:var(--ink);font-weight:900;font-size:calc(2.3cqh * var(--as));letter-spacing:.2cqh}
@@ -224,6 +240,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
     <div id="nameStrip" class="lt"><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
     <div id="scr" class="lt"><div class="tag"><span>📖</span><span id="scrRef"></span><span id="scrPage" style="margin-left:auto;opacity:.6;font-size:.75em"></span></div><div class="body"><div class="track" id="scrTrack"></div></div></div>
+    <div id="annFull"><div class="afBlur"></div><img class="afImg" alt=""><div class="afText"><div class="afHead"><img src="icon-192.png" alt=""><span>ANNOUNCEMENTS</span></div><h2 id="afTitle"></h2><p id="afBody"></p></div><div class="afDots" id="afDots"></div></div>
     <div id="ann"><div class="tag">ANNOUNCEMENTS</div><div class="body"><div class="track" id="annTrack"></div></div><div class="clock" id="clock"></div></div>
   </div>
   <div id="outHelp">Click once here for FULL SCREEN (hides the taskbar) · drag this window to the TV first</div>
@@ -247,6 +264,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <div class="pvbar">
           <button class="btn gold big" id="openTv">📺 Open TV / stream window</button>
           <button class="btn big" id="liveBtn">● LIVE badge</button>
+          <button class="btn big" id="afBtn">📢 Announcements full screen</button>
           <button class="btn big red" id="clearAll">✕ Clear screen</button>
           <a class="btn big" href="bible.html" target="scriptureLive">📖 Open Scripture Live</a>
         </div>
@@ -281,6 +299,8 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <h3>📢 Announcements ticker<span class="grow"></span><button class="btn sm" id="annToggle">Show</button></h3>
         <textarea id="annText" placeholder="One announcement per line, e.g.&#10;Prayer Factory — Friday 7 pm&#10;Choir rehearsal — Saturday 4 pm"></textarea>
         <div class="row" style="margin-top:8px">
+          <button class="btn sm gold" id="afBtn2">🖥️ Show full screen</button>
+          <select id="afSec" title="Seconds for each announcement"><option value="6">6 s each</option><option value="10">10 s each</option><option value="15">15 s each</option><option value="20">20 s each</option></select>
           <button class="btn sm" id="annLoad">⬇ Load services &amp; announcements from the church app</button>
         </div>
         <div class="row"><span style="font-size:13px;font-weight:700;width:90px">Speed</span><input type="range" id="annSpeed" min="3" max="20" step="1"><span id="annSpeedV" style="font-size:12px;width:26px"></span></div>
@@ -459,7 +479,7 @@ function remoteControl(code) {
 }
 function defaults() {
   return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false }, follow: true, live: false,
-    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' }, soc: { text: '', every: 10, at: 0 }, zoom: { z: 1, x: 0, y: 0, hw: 1 } };
+    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' }, soc: { text: '', every: 10, at: 0 }, zoom: { z: 1, x: 0, y: 0, hw: 1 }, annFull: { on: false, sec: 10 } };
 }
 let lastScr = '', lastAnn = '';
 function applyState(s) {
@@ -498,6 +518,7 @@ function applyState(s) {
   const n = s.name || {};
   $('nsName').textContent = n.name || ''; $('nsSub').textContent = n.sub || ''; $('nsSub').hidden = !n.sub;
   $('nameStrip').classList.toggle('on', !!(n.on && n.name && !scrOn));
+  { const af = s.annFull || {}, list = annSlides(s); const on = !!(af.on && list.length); $('annFull').classList.toggle('on', on); stage.classList.toggle('af-on', on); if (on) afTick(true); }
   $('liveDot').classList.toggle('on', !!s.live); stage.classList.toggle('live-on', !!s.live);
   $('socTxt').textContent = (s.soc && s.soc.text) || '';
   { const zm = s.zoom || {}, hw = Math.max(1, +zm.hw || 1), z = Math.max(1, +zm.z || 1), d = Math.max(1, z / hw), lim = (1 - 1 / d) / 2 * 100;
@@ -558,6 +579,25 @@ function crawlAnn() {
   requestAnimationFrame(() => crawl('ann', $('annTrack'), $('ann').querySelector('.body'), S.ann.speed || 8));
 }
 let pageT = 0;
+// full-screen announcements: flyers and text, one at a time (all screens in step)
+function annSlides(s) {
+  const fl = ((s.ann && s.ann.flyers) || []).filter(x => x && x.img).map(x => ({ img: x.img, title: x.title }));
+  const tx = ((s.ann && s.ann.items) || []).filter(Boolean).map(t => { const m = String(t).match(/^(.*?)(?:\s+[—:-]\s+|:\s+)(.+)$/); return m ? { title: m[1], body: m[2] } : { title: t, body: '' }; });
+  return fl.concat(tx);
+}
+let afKey = '';
+function afTick(force) {
+  if (!S || !S.annFull || !S.annFull.on) return;
+  const list = annSlides(S); if (!list.length) return;
+  const sec = Math.max(5, +S.annFull.sec || 10), i = Math.floor(Date.now() / (sec * 1000)) % list.length, it = list[i], key = i + '|' + JSON.stringify(it);
+  if (!force && key === afKey) return; afKey = key;
+  const box = $('annFull');
+  box.classList.toggle('img', !!it.img);
+  if (it.img) { const im = box.querySelector('.afImg'); if (im.src !== it.img) im.src = it.img; box.querySelector('.afBlur').style.backgroundImage = `url("${it.img}")`; }
+  else { const h = $('afTitle'), p = $('afBody'); h.textContent = it.title; p.textContent = it.body; p.hidden = !it.body; [h, p].forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; }); h.style.fontSize = it.title.length > 40 ? '6.5cqh' : '9cqh'; p.style.fontSize = it.body.length > 160 ? '3.8cqh' : '5cqh'; }
+  $('afDots').innerHTML = list.length > 1 ? list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('') : '';
+}
+setInterval(() => afTick(false), 500);
 let rsT = 0; function restartCrawls() { clearTimeout(rsT); rsT = setTimeout(() => { crawlScr(); crawlAnn(); }, 150); }
 
 /* ---------- camera feed on the stage ---------- */
@@ -625,7 +665,7 @@ async function startPhone(room) {
 let ST = null, tvWin = null, tvSeen = 0, slSeen = 0, camLive = 0;
 function studioInit() {
   ST = Object.assign(defaults(), store.get('state', {}));
-  ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name); ST.soc = Object.assign(defaults().soc, ST.soc); ST.zoom = Object.assign(defaults().zoom, ST.zoom, { hw: 1 });
+  ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name); ST.soc = Object.assign(defaults().soc, ST.soc); ST.zoom = Object.assign(defaults().zoom, ST.zoom, { hw: 1 }); ST.annFull = Object.assign(defaults().annFull, ST.annFull, { on: false });
   ST.live = false;
   if (ST.v !== 2 && ST.v !== 3) { ST.logo = defaults().logo; }
   if (ST.v !== 4) { ST.scr.size = 'half'; ST.v = 4; }
@@ -670,7 +710,10 @@ function studioInit() {
   // program
   $('openTv').onclick = () => { tvWin = window.open('live.html?out=1', P + 'tvout', 'popup,width=1280,height=720'); if (!tvWin) alert('The browser blocked the window. Allow pop-ups for this site (icon at the right of the address bar), then try again.'); };
   $('liveBtn').onclick = () => { ST.live = !ST.live; changed(); };
-  $('clearAll').onclick = () => { ST.scr.on = false; ST.ann.on = false; ST.name.on = false; ST.live = false; changed(); };
+  $('clearAll').onclick = () => { ST.scr.on = false; ST.ann.on = false; ST.name.on = false; ST.live = false; ST.annFull.on = false; changed(); };
+  const afToggle = () => { if (!ST.annFull.on && !annSlides(ST).length) { $('annMsg').textContent = 'Type announcements or load them from the church app first.'; $('annMsg').className = 'status err'; return; } ST.annFull.on = !ST.annFull.on; changed(); };
+  $('afBtn').onclick = afToggle; $('afBtn2').onclick = afToggle;
+  $('afSec').value = String(ST.annFull.sec); $('afSec').onchange = () => { ST.annFull.sec = +$('afSec').value; changed(); };
   $('obsLink').value = obsUrl();
   $('copyObs').onclick = () => { navigator.clipboard.writeText(obsUrl()).then(() => { $('copyObs').textContent = 'Copied ✓'; setTimeout(() => $('copyObs').textContent = 'Copy', 1800); }); };
   ctlServer();
@@ -747,6 +790,8 @@ function render() {
   $('nsToggle').textContent = ST.name.on ? 'Hide name' : 'Show name'; $('nsToggle').className = 'btn sm' + (ST.name.on ? ' on' : '');
   $('zmZ').value = ST.zoom.z; $('zmV').textContent = (+ST.zoom.z).toFixed(1) + '×';
   $('zmInfo').textContent = ST.cam.src === 'phone' ? (zoomMax > 1 ? '· phone lens zoom up to ' + zoomMax.toFixed(1) + '×' : zoomMax === 1 ? '· enlarged on the laptop' : '') : ST.cam.src === 'local' ? '· enlarged on the laptop' : '';
+  $('afBtn').className = 'btn big' + (ST.annFull.on ? ' on' : ''); $('afBtn').textContent = ST.annFull.on ? '📢 Announcements ON (click to stop)' : '📢 Announcements full screen';
+  $('afBtn2').textContent = ST.annFull.on ? '⏹ Stop full screen' : '🖥️ Show full screen';
   $('liveBtn').className = 'btn big' + (ST.live ? ' red' : ''); $('liveBtn').textContent = ST.live ? '● LIVE (on)' : '● LIVE badge';
 }
 const itemText = it => it.kind === 'lines' ? (it.lines || []).join(' / ') : it.verses ? it.verses.map(v => v.t).join(' ') : (it.text || '');
@@ -854,8 +899,9 @@ async function loadAnnouncements() {
     const seen = new Set();
     (d.events || []).filter(e => !e.date).forEach(e => { const k = e.name + e.day; if (seen.has(k)) return; seen.add(k); out.push(`${e.name} — ${e.day || ''}${e.start ? ' ' + fmtTime(e.start) : ''}`.trim()); });
     if (!out.length) throw new Error('No announcements or services found in the church app.');
+    ST.ann.flyers = (d.announcements || []).filter(a => a.image).map(a => { const m = String(a.image).match(/[-\w]{25,}/); return { title: a.title, img: m ? 'https://lh3.googleusercontent.com/d/' + m[0] + '=w1920' : String(a.image) }; });
     $('annText').value = out.join('\n'); ST.ann.items = out; changed();
-    $('annMsg').textContent = out.length + ' lines loaded. Edit them if you like, then press Show.';
+    $('annMsg').textContent = out.length + ' lines' + (ST.ann.flyers.length ? ' and ' + ST.ann.flyers.length + ' flyer(s)' : '') + ' loaded. Press Show for the ticker or Show full screen.';
   } catch (e) { $('annMsg').textContent = e.message; $('annMsg').className = 'status err'; }
 }
 const fmtDay = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
