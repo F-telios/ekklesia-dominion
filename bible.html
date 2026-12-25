@@ -55,6 +55,9 @@ header select{border-radius:8px;padding:6px;border:0;font:inherit;font-size:12px
 main{display:grid;grid-template-columns:330px 1fr 300px;gap:12px;padding:12px;min-height:0}
 .col{display:flex;flex-direction:column;gap:12px;min-height:0}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:0}
+.col>.card{overflow:auto}
+.pastebox{background:#fff8e6;border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+.pastebox>summary{cursor:pointer;font-weight:800;font-size:13px}
 .card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#7a5a2a}
 .scroll{overflow:auto}
 #search{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px;font:inherit;font-size:15px}
@@ -227,28 +230,28 @@ body.screen{background:#000;overflow:hidden;cursor:none}
         <div id="results" class="scroll" style="max-height:220px"></div>
       </div>
       <div id="lib-so" hidden>
+        <details class="pastebox" id="pasteBox"><summary>✍️ Paste a song (words not listed)</summary>
+          <input id="lyTitle" placeholder="Song title" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+          <textarea id="lyricsBox" placeholder="Paste the lyrics. Leave an empty line between verses."></textarea>
+          <button class="btn gold" id="lyShow" style="margin-top:6px">Show these words</button>
+        </details>
         <div class="hint" style="margin:0">Songs the choir leader chose for each service (Admin → Choir &amp; worship). Click a song to put its words on the screen.</div>
         <div id="songList" class="scroll" style="max-height:220px"></div>
         <div class="grp"><h4>📗 Hymn book · MHB numbers · free to use</h4>
           <input id="hymnQ" placeholder="Search: MHB number (e.g. 431), title or words" autocomplete="off" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
           <div id="hymnList" class="scroll" style="max-height:220px"></div></div>
-        <details style="margin-top:8px"><summary class="hint" style="cursor:pointer;margin:0">Song not listed? Paste the words</summary>
-          <input id="lyTitle" placeholder="Song title" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
-          <textarea id="lyricsBox" placeholder="Paste the lyrics. Leave an empty line between verses."></textarea>
-          <button class="btn gold" id="lyShow" style="margin-top:6px">Show these words</button>
-        </details>
       </div>
       <div id="lib-an" hidden>
-        <div class="hint" style="margin:0">Announcements posted in the church app. Play them on the screen while people arrive.</div>
-        <div class="loopbar"><button class="btn gold" id="loopBtn">▶ Play announcements</button>
-          <select id="loopSec" title="Seconds per slide"><option value="8">8 s each</option><option value="12" selected>12 s each</option><option value="20">20 s each</option></select>
-          <label class="hint" style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" id="loopLogo" checked> add logo</label></div>
-        <details id="myAnnBox" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:13px">✍️ Write an announcement</summary>
+        <details id="myAnnBox" class="pastebox"><summary>✍️ Write an announcement</summary>
           <input id="maTitle" placeholder="Title, e.g. Youth Camp 2027" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
           <input id="maDate" type="date" title="Date (optional)" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
           <textarea id="maText" placeholder="Details: time, venue, who to call…" style="width:100%;min-height:70px;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></textarea>
           <div class="loopbar"><button class="btn gold" id="maShow">📺 Show now</button><button class="btn" id="maAdd">＋ Add to the list</button><span id="maMsg" class="hint" style="margin:0"></span></div>
         </details>
+        <div class="hint" style="margin:0">Announcements posted in the church app. Play them on the screen while people arrive.</div>
+        <div class="loopbar"><button class="btn gold" id="loopBtn">▶ Play announcements</button>
+          <select id="loopSec" title="Seconds per slide"><option value="8">8 s each</option><option value="12" selected>12 s each</option><option value="20">20 s each</option></select>
+          <label class="hint" style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" id="loopLogo" checked> add logo</label></div>
         <div id="annList" class="scroll" style="max-height:260px"></div>
       </div>
       <div class="row" style="margin-top:8px"><span id="libStatus" class="hint" style="margin:0"></span><div class="grow"></div><button class="btn" id="libRefresh" style="padding:5px 10px;font-size:12px">↻ Refresh</button></div>
