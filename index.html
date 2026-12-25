@@ -336,6 +336,11 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{text-align:left;padding:7px 6px;border-bottom:1px solid #f1ead9}
 .link.danger{color:var(--bad)}
 @media (max-width:640px){.pform{flex-direction:column;align-items:stretch}.rline{flex-direction:column;align-items:flex-start}}
+
+.side nav a.navlink{display:flex;gap:10px;align-items:center;color:var(--gold2);padding:11px 12px;border-radius:10px;font-size:15px;text-decoration:none;font-weight:700;border:1px dashed rgba(240,199,94,.45);margin-top:6px}
+.side nav a.navlink:hover{background:rgba(240,199,94,.16)}
+.qa a.qalink{display:inline-block;border:1px solid var(--gold2);background:var(--gold2);color:var(--brown);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none}
+@media (max-width:860px){.side nav a.navlink{white-space:nowrap;padding:8px 10px;font-size:14px;margin-top:0}}
 .qrpix{width:260px;height:260px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}</style>
 </head>
 <body>
@@ -701,6 +706,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button data-a="aChoir"><span>🎵</span>Choir &amp; worship</button>
         <button data-a="aProj"><span>🏗️</span>Building &amp; pledges</button>
         <button data-a="aRep"><span>⚙️</span>Reports &amp; settings</button>
+        <a class="navlink" href="bible.html" target="_blank" rel="noopener"><span>📖</span>Scripture Live (projector)</a>
       </nav>
       <button class="side-install" id="installSide" hidden>📲 Install app</button>
       <button class="link out" id="logout">Log out</button>
@@ -723,6 +729,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
               <button data-qa="aAnn">📢 Post announcement</button>
               <button data-qa="aMedia">🎙️ Upload sermon</button>
               <button data-links data-qa="aRep">🔗 Church links</button>
+              <a class="qalink" href="bible.html" target="_blank" rel="noopener">📖 Scripture Live</a>
             </div>
           </div>
         </div>
@@ -2534,7 +2541,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.25-1';
+const APP_VERSION = '2026.12.25-2';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
