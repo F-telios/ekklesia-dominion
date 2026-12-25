@@ -23,7 +23,8 @@ html[data-role=out] body,html[data-role=cam] body{background:#000;overflow:hidde
 /* ================= STAGE (TV / stream picture) ================= */
 #stageWrap{position:fixed;inset:0;background:#000}
 #stageWrap.flexed{display:flex!important;align-items:center;justify-content:center}
-#stage{position:relative;width:min(100vw,177.7778vh);aspect-ratio:16/9;overflow:hidden;container-type:size;background:#000;color:#fff}
+#stage{position:relative;width:min(100vw,177.7778vh);aspect-ratio:16/9;overflow:hidden;container-type:size;background:#000;color:#fff;--ss:1.5;--as:1.25}
+html.fill #stage{width:100vw;height:100vh;aspect-ratio:auto}
 html.hidecur #stage{cursor:none}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #vid.mirror{transform:scaleX(-1)}
@@ -36,34 +37,35 @@ html.hidecur #stage{cursor:none}
 #bug{position:absolute;top:3.6cqh;right:2.6cqw;display:flex;align-items:center;gap:1.2cqw;opacity:0;transform:translateY(-2cqh);transition:opacity .6s,transform .6s;pointer-events:none}
 #bug.on{opacity:1;transform:none}
 #bug img{width:9.5cqh;height:9.5cqh;border-radius:50%;background:#fff;box-shadow:0 .4cqh 2cqh rgba(0,0,0,.5)}
-#bug span{font-size:2.5cqh;font-weight:900;letter-spacing:.25cqh;text-transform:uppercase;text-shadow:0 .2cqh 1cqh rgba(0,0,0,.9);max-width:30cqw;line-height:1.15}
+#bug span{font-size:2.5cqh;font-weight:900;letter-spacing:.25cqh;text-transform:uppercase;text-shadow:0 .2cqh 1cqh rgba(0,0,0,.9);white-space:nowrap;line-height:1.15}
 /* lower thirds */
-.lt{position:absolute;left:2.6cqw;right:2.6cqw;bottom:4cqh;display:flex;align-items:stretch;border-radius:1.2cqh;overflow:hidden;box-shadow:0 1cqh 4cqh rgba(0,0,0,.55);opacity:0;transform:translateY(4cqh);transition:opacity .5s,transform .5s,bottom .5s;pointer-events:none}
-#stage.ann-on .lt{bottom:11.2cqh}
+.lt{position:absolute;left:2cqw;right:2cqw;bottom:3cqh;display:flex;align-items:stretch;border-radius:1.2cqh;overflow:hidden;box-shadow:0 1cqh 4cqh rgba(0,0,0,.55);opacity:0;transform:translateY(4cqh);transition:opacity .5s,transform .5s,bottom .5s;pointer-events:none}
+#stage.ann-on .lt{bottom:calc(7cqh * var(--as) + 3cqh)}
 .lt.on{opacity:1;transform:none}
-.lt .tag{flex:none;display:flex;align-items:center;gap:.8cqw;padding:0 1.8cqw;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--ink);font-weight:900;font-size:3cqh;letter-spacing:.1cqh;white-space:nowrap}
+.lt .tag{flex:none;display:flex;align-items:center;gap:.8cqw;padding:0 1.8cqw;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--ink);font-weight:900;font-size:calc(3cqh * (1 + (var(--ss) - 1) * .5));letter-spacing:.1cqh;white-space:nowrap}
 .lt .body{position:relative;flex:1;overflow:hidden;background:linear-gradient(90deg,rgba(18,10,3,.94),rgba(18,10,3,.86))}
-#scr{height:11.5cqh}
-#scr .track{position:absolute;top:50%;left:0;white-space:nowrap;font-family:Lora,serif;font-size:4.4cqh;font-weight:500;will-change:transform;transform:translate(110cqw,-50%)}
-#scr .track sup{font-family:Montserrat,sans-serif;font-size:2.2cqh;font-weight:800;color:var(--gold2);margin:0 .4cqw 0 .9cqw;vertical-align:1.4cqh}
+#scr{height:calc(11.5cqh * var(--ss))}
+#scr .track{position:absolute;top:50%;left:0;white-space:nowrap;font-family:Lora,serif;font-size:calc(4.6cqh * var(--ss));font-weight:600;will-change:transform;transform:translate(110cqw,-50%)}
+#scr .track sup{font-family:Montserrat,sans-serif;font-size:calc(2.2cqh * var(--ss));font-weight:800;color:var(--gold2);margin:0 .4cqw 0 .9cqw;vertical-align:1.4cqh}
 #scr .body{-webkit-mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97%,transparent)}
-#scr.box{height:auto;max-height:27cqh}
-#scr.box .tag{align-items:flex-start;padding-top:2.2cqh}
-#scr.box .body{background:rgba(18,10,3,.95);-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);max-height:27cqh}
-#scr.box .track{position:relative;top:0;white-space:normal;padding:2cqh 2cqw;font-size:3.7cqh;line-height:1.4;transform:none}
+#scr.box{height:auto;max-height:calc(min(60cqh, 27cqh * var(--ss)))}
+#scr.box{flex-direction:column}
+#scr.box .tag{padding:1cqh 2cqw;justify-content:flex-start}
+#scr.box .body{background:rgba(18,10,3,.95);-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);max-height:calc(min(60cqh, 27cqh * var(--ss)))}
+#scr.box .track{position:relative;top:0;white-space:normal;padding:2cqh 2cqw;font-size:calc(3.8cqh * var(--ss));line-height:1.4;transform:none}
 #scr.box .track .ln{display:block;text-align:center}
 #nameStrip{width:max-content;max-width:70cqw;right:auto;height:auto}
 #nameStrip .body{padding:1.4cqh 2.2cqw;display:flex;flex-direction:column;justify-content:center}
 #nameStrip b{font-size:3.6cqh;font-weight:900;letter-spacing:.1cqh}
 #nameStrip span{font-size:2.3cqh;color:var(--gold2);font-weight:600;margin-top:.3cqh}
 #nameStrip .tag{padding:0 1cqw;font-size:4cqh}
-#ann{position:absolute;left:0;right:0;bottom:0;height:7cqh;display:flex;background:var(--band);transform:translateY(100%);transition:transform .5s;box-shadow:0 -.5cqh 3cqh rgba(0,0,0,.4)}
+#ann{position:absolute;left:0;right:0;bottom:0;height:calc(7cqh * var(--as));display:flex;background:var(--band);transform:translateY(100%);transition:transform .5s;box-shadow:0 -.5cqh 3cqh rgba(0,0,0,.4)}
 #ann.on{transform:none}
-#ann .tag{flex:none;display:flex;align-items:center;padding:0 1.6cqw;background:var(--gold);color:var(--ink);font-weight:900;font-size:2.3cqh;letter-spacing:.2cqh}
+#ann .tag{flex:none;display:flex;align-items:center;padding:0 1.6cqw;background:var(--gold);color:var(--ink);font-weight:900;font-size:calc(2.3cqh * var(--as));letter-spacing:.2cqh}
 #ann .body{position:relative;flex:1;overflow:hidden}
-#ann .track{position:absolute;top:50%;left:0;white-space:nowrap;font-size:2.9cqh;font-weight:700;will-change:transform;transform:translate(110cqw,-50%)}
+#ann .track{position:absolute;top:50%;left:0;white-space:nowrap;font-size:calc(3cqh * var(--as));font-weight:700;will-change:transform;transform:translate(110cqw,-50%)}
 #ann .track i{font-style:normal;color:var(--gold2);margin:0 2cqw}
-#ann .clock{flex:none;display:flex;align-items:center;padding:0 1.4cqw;font-weight:800;font-size:2.6cqh;background:rgba(0,0,0,.35)}
+#ann .clock{flex:none;display:flex;align-items:center;padding:0 1.4cqw;font-weight:800;font-size:calc(2.6cqh * var(--as));background:rgba(0,0,0,.35)}
 #liveDot{position:absolute;top:3.6cqh;left:2.6cqw;display:none;align-items:center;gap:.6cqw;background:var(--red);color:#fff;font-weight:900;font-size:2cqh;letter-spacing:.2cqh;padding:.6cqh 1cqw;border-radius:.6cqh}
 #liveDot.on{display:flex}
 #liveDot::before{content:"";width:1.2cqh;height:1.2cqh;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
@@ -192,6 +194,10 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
           <span style="font-size:13px;font-weight:700">Style</span>
           <div class="seg" style="flex:1"><button data-style="crawl">Scrolling line</button><button data-style="box">Box (2–4 lines)</button></div>
         </div>
+        <div class="row">
+          <span style="font-size:13px;font-weight:700">Text size</span>
+          <div class="seg" style="flex:1" id="sizeSeg"><button data-size="1">Normal</button><button data-size="1.5">Large</button><button data-size="2">Extra large</button></div>
+        </div>
         <div class="row"><span style="font-size:13px;font-weight:700;width:90px">Speed</span><input type="range" id="scrSpeed" min="3" max="20" step="1"><span id="scrSpeedV" style="font-size:12px;width:26px"></span></div>
         <div class="now" id="scrNow">Nothing showing yet.</div>
         <div class="status" id="scrMsg"></div>
@@ -298,6 +304,7 @@ let S = null, camKey = '', curVideo = null;
 function stageInit() {
   document.title = PREVIEW ? 'Preview' : 'TV output · Ekklesia Dominion TV';
   $('stageWrap').classList.add('flexed');
+  if (!PREVIEW && !QS.has('obs')) document.documentElement.classList.add('fill');
   if (QS.has('obs')) { $('outHelp').remove(); document.documentElement.classList.add('hidecur'); }
   if (PREVIEW || QS.has('obs')) { $('outHelp') && $('outHelp').remove(); } else { setTimeout(() => $('outHelp').style.opacity = 0, 6000); keepAwake(); }
   const full = () => { if (PREVIEW) return; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); };
@@ -340,7 +347,7 @@ function remoteControl(code) {
 }
 function defaults() {
   return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false }, follow: true, live: false,
-    scr: { on: false, item: null, style: 'crawl', speed: 8 }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' } };
+    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 1.5 }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' } };
 }
 let lastScr = '', lastAnn = '';
 function applyState(s) {
@@ -348,7 +355,8 @@ function applyState(s) {
   applyCam(s.cam || {});
   const stage = $('stage'), scrOn = !!(s.scr && s.scr.on && s.scr.item);
   // scripture / song lower third
-  const key = JSON.stringify([scrOn && s.scr.item, s.scr.style, s.scr.speed]);
+  const ss = s.scr.size || 1.5; stage.style.setProperty('--ss', ss); stage.style.setProperty('--as', ss >= 2 ? 1.45 : ss >= 1.5 ? 1.25 : 1);
+  const key = JSON.stringify([scrOn && s.scr.item, s.scr.style, s.scr.speed, ss]);
   if (key !== lastScr) {
     lastScr = key;
     const it = s.scr.item;
@@ -364,7 +372,7 @@ function applyState(s) {
   }
   // announcements ticker
   const items = (s.ann && s.ann.items || []).filter(Boolean), annOn = !!(s.ann && s.ann.on && items.length);
-  const akey = JSON.stringify([annOn && items, s.ann && s.ann.speed]);
+  const akey = JSON.stringify([annOn && items, s.ann && s.ann.speed, ss]);
   if (akey !== lastAnn) {
     lastAnn = akey;
     $('annTrack').innerHTML = items.map(esc).join('<i>◆</i>') + '<i>◆</i>';
@@ -481,7 +489,8 @@ function studioInit() {
   ST = Object.assign(defaults(), store.get('state', {}));
   ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name);
   ST.live = false;
-  if (ST.v !== 2) { ST.logo = defaults().logo; ST.v = 2; }
+  if (ST.v !== 2 && ST.v !== 3) { ST.logo = defaults().logo; }
+  if (ST.v !== 3) { ST.scr.size = 1.5; ST.v = 3; }
   if (!ST.cam.room) ST.cam.room = newRoom();
   if (!ST.ctl) ST.ctl = newRoom();
   store.set('state', ST);
@@ -509,6 +518,7 @@ function studioInit() {
   $('refHide').onclick = () => { ST.scr.on = false; changed(); };
   document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { ST.scr.style = b.dataset.style; changed(); });
   $('scrSpeed').oninput = () => { ST.scr.speed = +$('scrSpeed').value; changed(); };
+  document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { ST.scr.size = +b.dataset.size; changed(); });
   // announcements
   $('annText').oninput = () => { ST.ann.items = $('annText').value.split('\n').map(s => s.trim()).filter(Boolean); changed(true); };
   $('annToggle').onclick = () => { ST.ann.on = !ST.ann.on; if (ST.ann.on && !ST.ann.items.length) $('annMsg').textContent = 'Type at least one announcement first.'; changed(); };
@@ -560,6 +570,7 @@ function render() {
   $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
   $('follow').checked = ST.follow;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === ST.scr.style));
+  document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', +b.dataset.size === (ST.scr.size || 1.5)));
   $('scrSpeed').value = ST.scr.speed; $('scrSpeedV').textContent = ST.scr.speed;
   $('annSpeed').value = ST.ann.speed; $('annSpeedV').textContent = ST.ann.speed;
   const it = ST.scr.item;
