@@ -121,15 +121,33 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .scr .logo .ring{position:absolute;inset:-46px;border-radius:50%;border:3px solid rgba(246,210,122,.6);box-shadow:0 0 26px rgba(233,185,73,.55),inset 0 0 26px rgba(233,185,73,.35);animation:hbRing 7s linear infinite}
 .scr .logo .ring::after{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff6d6;box-shadow:0 0 18px 6px #f6d27a}
 .scr .logo .ring.r2{inset:-80px;opacity:.45;animation-duration:12s;animation-direction:reverse}
-/* ---- logo intro: flies in from the back, letters drop one by one ---- */
+/* ---- logo intro: plays continuously, a different style each time ---- */
 .intro{perspective:1600px}
 .intro .fly{transform-style:preserve-3d}
-.intro.play .fly{animation:hbFly 2.4s cubic-bezier(.16,.84,.3,1) both}
 .intro .ch{display:inline-block;white-space:pre}
-.intro.play .ch{animation:hbDrop .75s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(1.7s + var(--i) * .08s)}
+.intro .fly,.intro h2,.intro p{transition:opacity .5s,filter .5s}
+.intro.out .fly,.intro.out h2,.intro.out p{opacity:0;filter:blur(8px)}
+.intro.play.s1 .fly{animation:hbFly 2.4s cubic-bezier(.16,.84,.3,1) both}
+.intro.play.s1 .ch{animation:hbDrop .75s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(1.7s + var(--i) * .08s)}
+.intro.play.s2 .fly{animation:hbBurst 1.6s cubic-bezier(.2,1.4,.4,1) both}
+.intro.play.s2 .ch{animation:hbType .45s ease both;animation-delay:calc(1.2s + var(--i) * .09s)}
+.intro.play.s3 .fly{animation:hbSwing 2.6s cubic-bezier(.2,.8,.2,1) both}
+.intro.play.s3 .ch{animation:hbRise .8s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(1.6s + var(--i) * .06s)}
+.intro.play.s4 .fly{animation:hbFlipX 2s cubic-bezier(.3,1.2,.4,1) both}
+.intro.play.s4 .ch{animation:hbFlipCh .9s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(1.3s + var(--i) * .07s)}
+.intro.play.s5 .fly{animation:hbGlowIn 2s ease both}
+.intro.play.s5 .ch{animation:hbShine 1.2s ease both;animation-delay:calc(1s + var(--i) * .05s)}
 .intro.play .tagl{animation:hbFade 1s ease both;animation-delay:var(--td,3s)}
 @keyframes hbFly{0%{transform:translateZ(-3000px) rotateY(-200deg);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
 @keyframes hbDrop{0%{transform:translateY(-160%) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hbBurst{0%{transform:scale(0) rotateZ(-180deg);opacity:0;filter:brightness(3)}60%{opacity:1;filter:brightness(2)}100%{transform:none;opacity:1;filter:none}}
+@keyframes hbType{0%{opacity:0;transform:translateY(.25em);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes hbSwing{0%{transform:translateX(-1500px) translateZ(-900px) rotateY(540deg);opacity:0}20%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes hbRise{0%{opacity:0;transform:translateY(120%) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes hbFlipX{0%{transform:rotateX(-270deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hbFlipCh{0%{opacity:0;transform:rotateY(-90deg) scale(1.6)}100%{opacity:1;transform:none}}
+@keyframes hbGlowIn{0%{opacity:0;transform:scale(1.3);filter:blur(20px) brightness(2.5)}100%{opacity:1;transform:none;filter:none}}
+@keyframes hbShine{0%{opacity:0;color:#fff;text-shadow:0 0 .4em #fff6d6,0 0 .9em #f6d27a}60%{opacity:1;color:#fff;text-shadow:0 0 .4em #fff6d6,0 0 .9em #f6d27a}100%{opacity:1}}
 @keyframes hbFade{from{opacity:0;transform:translateY(12px)}to{opacity:.85;transform:none}}
 @keyframes hbSpin{from{transform:rotateX(8deg) rotateY(0)}to{transform:rotateX(8deg) rotateY(360deg)}}
 @keyframes hbRing{from{transform:rotateX(76deg) rotateZ(0)}to{transform:rotateX(76deg) rotateZ(360deg)}}
@@ -2435,16 +2453,27 @@ const slideRef = (p, sl) => { const a = sl[0].n, z = sl[sl.length - 1].n; return
 
 /* ================= SCREEN RENDERING (shared) ================= */
 const slideLabel = sl => !sl ? '' : sl.kind === 'lyrics' ? sl.title + (sl.part ? ' (' + sl.part + ')' : '') : sl.kind === 'ann' || sl.kind === 'img' || sl.kind === 'points' ? sl.title : sl.kind === 'logo' ? 'Church logo' : sl.ref;
-function hbIntro(root) {
+const HB_STYLES = [{ c: 's1', b: 1.7, k: .08 }, { c: 's2', b: 1.2, k: .09 }, { c: 's3', b: 1.6, k: .06 }, { c: 's4', b: 1.3, k: .07 }, { c: 's5', b: 1, k: .05 }];
+function hbIntro(root, n) {
   if (!root) return;
   const h = root.querySelector('h2'), p = root.querySelector('p');
-  if (h && !h.dataset.split) { h.dataset.split = 1; const t = h.textContent; h.innerHTML = [...t].map((c, i) => `<span class="ch" style="--i:${i}">${c === ' ' ? ' ' : c.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]))}</span>`).join(''); if (p) { p.classList.add('tagl'); root.style.setProperty('--td', (1.9 + t.length * 0.08) + 's'); } }
-  root.classList.remove('play'); void root.offsetWidth; root.classList.add('play');
+  if (h && !h.dataset.split) { h.dataset.split = 1; const t = h.textContent; h.innerHTML = [...t].map((c, i) => `<span class="ch" style="--i:${i}">${c === ' ' ? ' ' : c.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]))}</span>`).join(''); if (p) p.classList.add('tagl'); }
+  const st = HB_STYLES[(n || 0) % HB_STYLES.length], len = h ? h.textContent.length : 10;
+  root.classList.remove('play', 'out', 's1', 's2', 's3', 's4', 's5'); void root.offsetWidth;
+  root.style.setProperty('--td', (st.b + len * st.k + 0.5) + 's');
+  root.classList.add('play', st.c);
 }
+// keep it going: a new style every 12 seconds while the logo is on screen
+function hbStart(root) {
+  if (!root || root._hb) return;
+  let n = Math.floor(Math.random() * HB_STYLES.length); hbIntro(root, n);
+  root._hb = setInterval(() => { root.classList.add('out'); setTimeout(() => hbIntro(root, ++n), 600); }, 12000);
+}
+function hbStop(root) { if (root && root._hb) { clearInterval(root._hb); root._hb = 0; } }
 function newScreen() { return document.getElementById('scrTpl').content.firstElementChild.cloneNode(true); }
 function paint(el, st) {
   const wasLogo = el.classList.contains('mode-logo');
-  setTimeout(() => { const isLogo = el.classList.contains('mode-logo'); if (isLogo && !wasLogo) hbIntro(el.querySelector('.logo')); }, 0);
+  setTimeout(() => { const isLogo = el.classList.contains('mode-logo'), lg = el.querySelector('.logo'); if (isLogo && !wasLogo) hbStart(lg); else if (!isLogo) hbStop(lg); }, 0);
   el.className = 'scr th-' + st.theme + (st.mode === 'logo' ? ' mode-logo' : st.mode === 'black' ? ' mode-black' : '');
   const ref = el.querySelector('.ref'), txt = el.querySelector('.txt'), content = el.querySelector('.content');
   if (!st.slide) { ref.innerHTML = ''; txt.innerHTML = ''; if (st.mode === 'text') el.classList.add('mode-logo'); return; }
@@ -2494,8 +2523,7 @@ if (location.hash === '#screen') {
   let last = null;
   const show = st => { last = st; document.fonts.ready.then(() => paint(el, st)); };
   show({ theme: 'gold', size: 1, mode: 'logo', slide: null });
-  setTimeout(() => el.classList.contains('mode-logo') && hbIntro(el.querySelector('.logo')), 300);
-  setInterval(() => el.classList.contains('mode-logo') && hbIntro(el.querySelector('.logo')), 60000);
+  setTimeout(() => el.classList.contains('mode-logo') && hbStart(el.querySelector('.logo')), 300);
   if (chan) { chan.onmessage = e => { if (e.data.type === 'state') { if (e.data.v && e.data.v !== BUILD) { location.reload(); return; } show(e.data.st); } }; chan.postMessage({ type: 'hello' }); }
   const fs = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); };
   addEventListener('dblclick', fs); addEventListener('click', fs);
