@@ -894,10 +894,14 @@ async function camOn(room) {
   try { await loadScript(PEERJS); } catch (e) { camState('NO INTERNET'); return; }
   openPeer(room);
 }
+let peerOpenedAt = 0, camRoom = '';
+// if no screen has connected for a while, register the phone again (a sleeping connection can stop receiving calls)
+setInterval(() => { if (ROLE === 'cam' && camStream && camRoom && !calls.size && peerOpenedAt && Date.now() - peerOpenedAt > 30000) { try { camPeerP && camPeerP.destroy(); } catch (e) { } peerOpenedAt = 0; openPeer(camRoom); } }, 10000);
+document.addEventListener('visibilitychange', () => { if (ROLE === 'cam' && document.visibilityState === 'visible' && camStream && camRoom && !calls.size) { try { camPeerP && camPeerP.destroy(); } catch (e) { } peerOpenedAt = 0; openPeer(camRoom); } });
 function openPeer(room) {
-  camState('CONNECTING');
+  camState('CONNECTING'); camRoom = room;
   const peer = camPeerP = new Peer(peerId(room), { debug: 0 });
-  peer.on('open', () => updateCount());
+  peer.on('open', () => { peerOpenedAt = Date.now(); updateCount(); });
   peer.on('connection', conn => {
     if (conn.metadata && conn.metadata.ctl) {   // the laptop's control page: zoom only, no picture
       conn.on('data', m => { if (m && m.t === 'zoom') { wantZoom = +m.z || 1; applyZoom().then(r => { try { conn.send(Object.assign({ t: 'zoomcap' }, r)); } catch (e) { } }); } });
@@ -918,7 +922,7 @@ function openPeer(room) {
   });
   peer.on('disconnected', () => { camState('RECONNECTING'); setTimeout(() => { try { !peer.destroyed && peer.reconnect(); } catch (e) { } }, 1500); });
   peer.on('error', e => {
-    if (e.type === 'unavailable-id') { camState('WAITING'); try { peer.destroy(); } catch (x) { } setTimeout(() => camStream && openPeer(room), 4000); }
+    if (e.type === 'unavailable-id') { camState('WAITING'); try { peer.destroy(); } catch (x) { } setTimeout(() => camStream && camPeerP === peer && openPeer(room), 4000); }
     else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { camState('RECONNECTING'); }
   });
 }
