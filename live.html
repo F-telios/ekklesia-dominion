@@ -27,7 +27,7 @@ html[data-role=out] body,html[data-role=cam] body{background:#000;overflow:hidde
 html.fill #stage{width:100vw;height:100vh;aspect-ratio:auto}
 html.hidecur #stage{cursor:none}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#vid{transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-origin:50% 50%}
+#vid{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .18s;transform-origin:50% 50%}
 #noCam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;background:radial-gradient(circle at 50% 40%,var(--deep),#000 75%);text-align:center}
 #noCam .orbit{position:relative;width:34cqh;height:34cqh;transform-style:preserve-3d;animation:hbBob 6s ease-in-out infinite;margin-bottom:2cqh}
 #noCam .orbit::before{content:"";position:absolute;inset:-7cqh;border-radius:50%;background:radial-gradient(circle,rgba(246,210,122,.45),transparent 65%);animation:hbGlow 4s ease-in-out infinite;transform:translateZ(-60px)}
@@ -155,6 +155,21 @@ html.hidecur #stage{cursor:none}
 #liveDot.on{display:flex}
 #soc{position:absolute;top:3.6cqh;left:2.6cqw;display:flex;align-items:center;gap:1cqw;max-width:62cqw;padding:1.2cqh 2cqw 1.2cqh 1.2cqw;border-radius:99px;background:linear-gradient(90deg,var(--deep),rgba(20,10,3,.92));border:.3cqh solid var(--gold);box-shadow:0 1cqh 4cqh rgba(0,0,0,.5);font-weight:800;font-size:2.8cqh;transform:translateX(-120%);transition:transform .8s cubic-bezier(.2,1.2,.4,1);pointer-events:none}
 #soc.on{transform:none}
+#songT{position:absolute;left:2.6cqw;top:3.6cqh;display:flex;align-items:center;gap:1.2cqw;padding:1.2cqh 2.4cqw 1.2cqh 1.2cqw;border-radius:1.6cqh;background:linear-gradient(90deg,rgba(20,10,3,.94),rgba(20,10,3,.8));border-left:.6cqh solid var(--gold);box-shadow:0 1cqh 4cqh rgba(0,0,0,.5);transform:translateX(-130%);transition:transform .8s cubic-bezier(.2,1.2,.4,1);pointer-events:none;z-index:3}
+#songT.on{transform:none}#songT .ic{font-size:4.5cqh}#songT small{display:block;font-size:1.8cqh;letter-spacing:.3cqh;color:var(--gold2);font-weight:800}#songT b{font-size:3.6cqh;font-weight:900}
+#stage.live-on #songT{top:9cqh}
+/* scripture takes over the screen */
+#stage.v-full #scr{top:5cqh;bottom:5cqh;left:4cqw;right:4cqw;height:auto;max-height:none;flex-direction:column;background:radial-gradient(ellipse 80% 70% at 50% 40%,rgba(201,140,46,.35),transparent 70%),linear-gradient(180deg,var(--deep),#0c0603);border-radius:2cqh}
+#stage.v-full.ann-on #scr{bottom:calc(7cqh * var(--as) + 3cqh)}
+#stage.v-full #scr .tag{font-size:4.6cqh;padding:1.6cqh 2.6cqw}
+#stage.v-full #scr .body{max-height:none;flex:1;background:none;display:flex;align-items:center;-webkit-mask-image:none;mask-image:none}
+#stage.v-full #scr.box .track{font-size:8cqh;line-height:1.3;padding:2cqh 3cqw;font-weight:600;width:100%;text-align:center}
+#stage.v-full #scr .track sup{font-size:3.6cqh;vertical-align:2.8cqh}
+#stage.v-full:not(.v-pip) #vid{opacity:0!important}
+#stage.v-pip #scr{right:36cqw}
+#stage.v-pip #vid{top:5cqh;right:2.5cqw;left:auto;width:31cqw;height:17.44cqw;border:.5cqh solid var(--gold);border-radius:1.6cqh;z-index:3;box-shadow:0 1cqh 5cqh rgba(0,0,0,.6);transition:all .7s cubic-bezier(.2,.8,.2,1)}
+#stage.v-pip #bug,#stage.v-full #nameStrip{display:none}
+#stage.v-logo #vid{opacity:0!important}#stage.v-logo #noCam{display:flex!important;z-index:2}
 #soc .ic{display:grid;place-items:center;width:5cqh;height:5cqh;border-radius:50%;background:var(--gold);font-size:2.8cqh}
 #stage.live-on #soc{top:9cqh}
 #liveDot::before{content:"";width:1.2cqh;height:1.2cqh;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
@@ -236,6 +251,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <video id="vid" autoplay playsinline muted></video>
     <div id="noCam" class="intro"><div class="fly"><div class="orbit"><div class="coin"><div class="face f"><img src="icon-512.png" alt=""></div><div class="edge" style="--z:-13"></div><div class="edge" style="--z:-12"></div><div class="edge" style="--z:-11"></div><div class="edge" style="--z:-10"></div><div class="edge" style="--z:-9"></div><div class="edge" style="--z:-8"></div><div class="edge" style="--z:-7"></div><div class="edge" style="--z:-6"></div><div class="edge" style="--z:-5"></div><div class="edge" style="--z:-4"></div><div class="edge" style="--z:-3"></div><div class="edge" style="--z:-2"></div><div class="edge" style="--z:-1"></div><div class="edge" style="--z:0"></div><div class="edge" style="--z:1"></div><div class="edge" style="--z:2"></div><div class="edge" style="--z:3"></div><div class="edge" style="--z:4"></div><div class="edge" style="--z:5"></div><div class="edge" style="--z:6"></div><div class="edge" style="--z:7"></div><div class="edge" style="--z:8"></div><div class="edge" style="--z:9"></div><div class="edge" style="--z:10"></div><div class="edge" style="--z:11"></div><div class="edge" style="--z:12"></div><div class="edge" style="--z:13"></div><div class="face b"><img src="icon-512.png" alt=""></div></div><div class="ring"></div><div class="ring r2"></div></div></div><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p><small id="camMsg"></small></div>
     <div id="liveDot">LIVE</div>
+    <div id="songT"><span class="ic">🎵</span><span><small>NOW SINGING</small><b id="songTxt"></b></span></div>
     <div id="soc"><span class="ic">📣</span><span id="socTxt"></span></div>
     <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
     <div id="nameStrip" class="lt"><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
@@ -261,6 +277,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
       <div class="card">
         <h3>📺 Program (what the TV and the stream show)</h3>
         <div class="pv"><iframe id="pvFrame" title="Preview" allow="camera;microphone;autoplay;fullscreen"></iframe></div>
+        <div class="seg" id="viewSeg" style="margin-top:10px"><button data-v="cam">🎥 Camera</button><button data-v="scripture">📖 Scripture full</button><button data-v="pip">🔲 Scripture + camera</button><button data-v="logo">⛪ Logo</button></div>
         <div class="pvbar">
           <button class="btn gold big" id="openTv">📺 Open TV / stream window</button>
           <button class="btn big" id="liveBtn">● LIVE badge</button>
@@ -268,6 +285,8 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
           <button class="btn big red" id="clearAll">✕ Clear screen</button>
           <a class="btn big" href="bible.html" target="scriptureLive">📖 Open Scripture Live</a>
         </div>
+        <div class="now" style="margin-top:12px"><b>🎬 Director phone</b>: switch cameras, scripture and zoom from another phone.
+          <div class="qr" style="margin-top:6px"><div id="dirQr" style="width:110px;height:110px;background:#fff;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;flex:none"></div><div style="flex:1;min-width:160px"><div class="link" id="dirLink"></div><div class="row" style="margin-top:6px"><button class="btn sm" id="dirCopy">Copy link</button><a class="btn sm" id="dirWa" target="_blank" rel="noopener">WhatsApp</a></div><div class="hint" id="dirState" style="margin-top:4px"></div></div></div></div>
         <div class="now" style="margin-top:12px"><b>🎬 OBS link</b> (OBS → Sources → + → <b>Browser</b>, width 1920, height 1080):
           <div class="row" style="margin-top:6px"><input id="obsLink" readonly style="flex:1;font-size:12px"><button class="btn sm" id="copyObs">Copy</button></div>
           <div class="hint" style="margin-top:4px">Keep this control page open while streaming: OBS follows everything you do here. <span id="obsState"></span></div></div>
@@ -322,6 +341,8 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
               <div class="row" style="margin-top:8px"><button class="btn sm" id="copyLink">Copy link</button><a class="btn sm" id="waLink" target="_blank" rel="noopener">WhatsApp</a><button class="btn sm" id="newCode">New code</button></div>
             </div>
           </div>
+          <div class="row" style="margin-top:10px"><b style="font-size:13px">Phone cameras</b><div class="seg" id="camCount" style="flex:1"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div></div>
+          <div id="slotList" style="display:grid;gap:6px;margin-top:8px"></div>
           <p class="hint">On the camera phone: scan the code (or open the link), tap <b>Start camera</b> and hold the phone sideways on a tripod. Phone and laptop should be on the same Wi-Fi for the best picture; mobile data also works.</p>
         </div>
         <div id="localBox" hidden>
@@ -394,7 +415,7 @@ const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
-const ROLE = QS.has('cam') ? 'cam' : QS.has('out') ? 'out' : 'studio';
+const ROLE = QS.has('cam') ? 'cam' : QS.has('out') ? 'out' : QS.has('director') ? 'dir' : 'studio';
 const PREVIEW = QS.has('preview');
 document.documentElement.dataset.role = ROLE;
 const $ = id => document.getElementById(id);
@@ -444,8 +465,9 @@ function stageInit() {
   live && live.postMessage({ t: 'hello' });
   if (QS.get('room')) remoteControl(QS.get('room'));
   // let the studio know this screen is open (the TV window, not the little preview)
-  setInterval(() => live && live.postMessage({ t: 'ping', preview: PREVIEW, cam: camStatus }), 2000);
+  setInterval(() => live && live.postMessage({ t: 'ping', preview: PREVIEW, cam: camStatus, slots: Object.values(slots).map(x => !!x.stream) }), 2000);
   // social media banner: slides in for 15 seconds every few minutes (all screens in step), or when "Show now" is pressed
+  setInterval(() => { const sg = S && S.song; $('songT').classList.toggle('on', !!(sg && sg.title && Date.now() - sg.at < 9000)); }, 500);
   setInterval(() => { const so = S && S.soc; let on = false; if (so && so.text) { const now = Date.now(); if (so.at && now - so.at < 15000) on = true; else if (+so.every > 0 && now % (so.every * 60000) < 15000) on = true; } $('soc').classList.toggle('on', on); }, 500);
   const tick = () => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
   tick(); setInterval(tick, 10000);
@@ -474,12 +496,12 @@ function remoteControl(code) {
     conn.on('close', () => again(2000));
     conn.on('error', () => again());
     again(10000);
-    setInterval(() => { try { conn && conn.open && conn.send({ t: 'ping', cam: camStatus }); } catch (e) { } }, 2000);
+    setInterval(() => { try { conn && conn.open && conn.send({ t: 'ping', cam: camStatus, slots: Object.values(slots).map(x => !!x.stream) }); } catch (e) { } }, 2000);
   }
 }
 function defaults() {
-  return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false }, follow: true, live: false,
-    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' }, soc: { text: '', every: 10, at: 0 }, zoom: { z: 1, x: 0, y: 0, hw: 1 }, annFull: { on: false, sec: 10 } };
+  return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false, count: 1, active: 1 }, follow: true, live: false,
+    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' }, soc: { text: '', every: 10, at: 0 }, zoom: { z: 1, x: 0, y: 0, hw: 1 }, annFull: { on: false, sec: 10 }, view: 'cam', song: null };
 }
 let lastScr = '', lastAnn = '';
 function applyState(s) {
@@ -487,14 +509,16 @@ function applyState(s) {
   applyCam(s.cam || {});
   const stage = $('stage'), scrOn = !!(s.scr && s.scr.on && s.scr.item);
   // scripture / song lower third
-  const half = (s.scr.size || 'half') === 'half', ss = half ? 2 : (+s.scr.size || 1.5);
+  const view = s.view || 'cam', full = scrOn && (view === 'scripture' || view === 'pip');
+  stage.classList.toggle('v-full', full); stage.classList.toggle('v-pip', scrOn && view === 'pip'); stage.classList.toggle('v-logo', view === 'logo');
+  const half = !full && (s.scr.size || 'half') === 'half', ss = half ? 2 : (+s.scr.size || 1.5);
   stage.classList.toggle('half', half); stage.style.setProperty('--ss', ss); stage.style.setProperty('--as', ss >= 2 ? 1.45 : ss >= 1.5 ? 1.25 : 1);
-  const key = JSON.stringify([scrOn && s.scr.item, s.scr.style, s.scr.speed, ss, half]);
+  const key = JSON.stringify([scrOn && s.scr.item, s.scr.style, s.scr.speed, ss, half, view]);
   if (key !== lastScr) {
     lastScr = key;
     const it = s.scr.item;
     if (scrOn) {
-      const box = half || s.scr.style === 'box' || it.kind === 'lines';
+      const box = full || half || s.scr.style === 'box' || it.kind === 'lines';
       $('scr').classList.toggle('box', box);
       $('scrRef').textContent = it.ref || '';
       $('scrTrack').innerHTML = it.kind === 'lines' ? (it.lines || []).map(l => `<span class="ln">${esc(l)}</span>`).join('')
@@ -521,6 +545,7 @@ function applyState(s) {
   { const af = s.annFull || {}, list = annSlides(s); const on = !!(af.on && list.length); $('annFull').classList.toggle('on', on); stage.classList.toggle('af-on', on); if (on) afTick(true); }
   $('liveDot').classList.toggle('on', !!s.live); stage.classList.toggle('live-on', !!s.live);
   $('socTxt').textContent = (s.soc && s.soc.text) || '';
+  $('songTxt').textContent = (s.song && s.song.title) || '';
   { const zm = s.zoom || {}, hw = Math.max(1, +zm.hw || 1), z = Math.max(1, +zm.z || 1), d = Math.max(1, z / hw), lim = (1 - 1 / d) / 2 * 100;
     const tx = Math.max(-1, Math.min(1, +zm.x || 0)) * lim, ty = Math.max(-1, Math.min(1, +zm.y || 0)) * lim;
     $('vid').style.transform = `scale(${d}) translate(${tx}%, ${ty}%)` + (s.cam && s.cam.mirror ? ' scaleX(-1)' : ''); }
@@ -545,8 +570,8 @@ function crawlScr() {
     // box: scroll upwards slowly only if the passage is taller than the box
     requestAnimationFrame(() => {
       clearTimeout(pageT); $('scrPage').textContent = '';
-      if ($('stage').classList.contains('half')) {
-        const it = S.scr.item || {}, fit = min => { let f = 8.5; t.style.fontSize = f + 'cqh'; while (f > min && t.scrollHeight > b.clientHeight) { f -= 0.25; t.style.fontSize = f + 'cqh'; } return t.scrollHeight <= b.clientHeight; };
+      if ($('stage').classList.contains('half') || $('stage').classList.contains('v-full')) {
+        const big = $('stage').classList.contains('v-full'), it = S.scr.item || {}, fit = min => { let f = big ? 11 : 8.5; t.style.fontSize = f + 'cqh'; while (f > min && t.scrollHeight > b.clientHeight) { f -= 0.25; t.style.fontSize = f + 'cqh'; } return t.scrollHeight <= b.clientHeight; };
         if (fit(6.2) || !(it.verses && it.verses.length > 1)) { if (!fit(6.2)) fit(4.6); }
         else {
           // too long to read at a large size: show it a few verses at a time
@@ -612,15 +637,20 @@ function lostVideo(why) { $('vid').srcObject = null; curVideo = null; $('noCam')
 function stopCam() {
   clearTimeout(camRetry); camRetry = 0;
   if (camCall) { try { camCall.close(); } catch (e) { } camCall = null; }
+  Object.values(slots).forEach(x => { clearTimeout(x.t); try { x.call && x.call.close(); } catch (e) { } }); slots = {};
   if (camPeer) { try { camPeer.destroy(); } catch (e) { } camPeer = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   $('vid').srcObject = null; curVideo = null; $('noCam').hidden = false; camMsg(''); camStatus = 'none';
 }
 function applyCam(c) {
-  const key = JSON.stringify([c.src, c.room, c.device]);
-  if (key === camKey) return; camKey = key; stopCam();
-  if (c.src === 'local') startLocal(c.device);
-  else if (c.src === 'phone' && c.room) startPhone(c.room);
+  const key = JSON.stringify([c.src, c.room, c.device, c.src === 'phone' ? (+c.count || 1) : 1]);
+  if (key !== camKey) {
+    camKey = key; stopCam(); activeSlot = Math.max(1, +c.active || 1);
+    if (c.src === 'local') startLocal(c.device);
+    else if (c.src === 'phone' && c.room) startPhone(c.room, c.count);
+    return;
+  }
+  if (c.src === 'phone' && (+c.active || 1) !== activeSlot) showSlot(+c.active || 1);
 }
 async function startLocal(device) {
   camStatus = 'waiting'; camMsg('Opening the camera…');
@@ -629,33 +659,45 @@ async function startLocal(device) {
     showVideo(localStream);
   } catch (e) { camStatus = 'error'; camMsg('Could not open the camera: ' + (e.name === 'NotAllowedError' ? 'please allow the camera (🔒 in the address bar).' : e.message)); }
 }
-async function startPhone(room) {
+const slotRoom = (room, n) => n > 1 ? room + '-' + n : room;
+let slots = {}, activeSlot = 1;
+function showSlot(n, msg) {
+  activeSlot = n; const sl = slots[n];
+  const v = $('vid'); v.style.opacity = 0;
+  setTimeout(() => { if (sl && sl.stream) { showVideo(sl.stream); camMsg(''); } else lostVideo(msg || ('Waiting for camera ' + n + '… open its link on the phone and tap Start camera.')); v.style.opacity = 1; }, 180);
+}
+async function startPhone(room, count) {
   camStatus = 'waiting'; camMsg('Waiting for the phone… open the camera link on the phone and tap Start camera.');
   try { await loadScript(PEERJS); } catch (e) { camStatus = 'error'; camMsg('No internet: the phone camera needs the internet to connect.'); return; }
-  const myKey = camKey;
-  const retry = (ms = 4000) => { if (camKey !== myKey) return; clearTimeout(camRetry); camRetry = setTimeout(() => { if (camKey === myKey && camStatus !== 'live') dial(); }, ms); };
+  const myKey = camKey, n = Math.max(1, Math.min(4, +count || 1));
+  slots = {}; for (let i = 1; i <= n; i++) slots[i] = { n: i, id: peerId(slotRoom(room, i)), stream: null, call: null, t: 0 };
   const peer = camPeer = new Peer({ debug: 0 });
+  const bySlotId = id => Object.values(slots).find(x => x.id === id);
+  const retry = (sl, ms = 4000) => { if (camKey !== myKey || !sl) return; clearTimeout(sl.t); sl.t = setTimeout(() => { if (camKey === myKey && !sl.stream) dial(sl); }, ms); };
+  const gone = (sl, why) => { sl.stream = null; if (sl.n === activeSlot) lostVideo(why); retry(sl, 1500); };
   peer.on('call', call => {
-    if (camCall && camCall !== call) { try { camCall.close(); } catch (e) { } }
-    camCall = call; call.answer();
-    call.on('stream', s => { if (camKey === myKey) { showVideo(s); camMsg(''); } });
-    call.on('close', () => { if (camCall === call) { lostVideo('Phone camera disconnected. Reconnecting…'); retry(1500); } });
+    const sl = bySlotId(call.peer); if (!sl) { try { call.close(); } catch (e) { } return; }
+    if (sl.call && sl.call !== call) { try { sl.call.close(); } catch (e) { } }
+    sl.call = call; call.answer();
+    call.on('stream', st => { if (camKey !== myKey) return; sl.stream = st; if (sl.n === activeSlot) { showVideo(st); camMsg(''); } st.getVideoTracks().forEach(t => t.addEventListener('ended', () => { if (sl.stream === st) gone(sl, 'Camera ' + sl.n + ' stopped.'); })); });
+    call.on('close', () => { if (sl.call === call) gone(sl, 'Camera ' + sl.n + ' disconnected. Reconnecting…'); });
     const pc = call.peerConnection;
-    if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (['failed', 'disconnected', 'closed'].includes(pc.iceConnectionState) && camCall === call) { lostVideo('Phone camera connection lost. Reconnecting…'); setTimeout(() => { if (pc.iceConnectionState !== 'connected' && pc.iceConnectionState !== 'completed') { try { call.close(); } catch (e) { } retry(500); } }, 4000); } });
+    if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (['failed', 'disconnected', 'closed'].includes(pc.iceConnectionState) && sl.call === call) setTimeout(() => { if (!['connected', 'completed'].includes(pc.iceConnectionState) && sl.call === call) { try { call.close(); } catch (e) { } gone(sl, 'Camera ' + sl.n + ' connection lost. Reconnecting…'); } }, 4000); });
   });
-  peer.on('open', dial);
+  peer.on('open', () => Object.values(slots).forEach(dial));
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
   peer.on('error', e => {
-    if (e.type === 'peer-unavailable') { camMsg('Waiting for the phone… open the camera link on the phone and tap Start camera.'); retry(); }
-    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { camMsg('Connection problem, retrying…'); retry(6000); }
+    const msg = String(e.message || ''), sl = Object.values(slots).find(x => msg.includes(x.id));
+    if (e.type === 'peer-unavailable') { if (sl) { if (sl.n === activeSlot && !sl.stream) camMsg('Waiting for camera ' + sl.n + '… open its link on the phone and tap Start camera.'); retry(sl); } }
+    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { camMsg('Connection problem, retrying…'); Object.values(slots).forEach(x => retry(x, 6000)); }
   });
-  function dial() {
-    if (camKey !== myKey || !peer.open) return;
-    const conn = peer.connect(peerId(room), { metadata: { preview: PREVIEW } });
-    conn.on('open', () => { camMsg('Phone found. Starting the picture…'); });
-    conn.on('close', () => { if (camStatus !== 'live') retry(); });
-    conn.on('error', () => retry());
-    retry(9000);   // nothing within 9 s → try again
+  function dial(sl) {
+    if (camKey !== myKey || !peer.open || sl.stream) return;
+    const conn = peer.connect(sl.id, { metadata: { preview: PREVIEW } });
+    conn.on('open', () => { if (sl.n === activeSlot) camMsg('Camera ' + sl.n + ' found. Starting the picture…'); });
+    conn.on('close', () => { if (!sl.stream) retry(sl); });
+    conn.on('error', () => retry(sl));
+    retry(sl, 9000);
   }
 }
 
@@ -676,7 +718,7 @@ function studioInit() {
   if (live) live.onmessage = e => {
     const m = e.data || {};
     if (m.t === 'hello') send();
-    if (m.t === 'ping') { if (!m.preview) tvSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); }
+    if (m.t === 'ping') { if (!m.preview) tvSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); if (m.slots) { const k = JSON.stringify(m.slots); if (k !== JSON.stringify(slotLive)) { slotLive = m.slots; ST.camLive = m.slots; render(); sendDir(); } } }
   };
   // scripture from Scripture Live (same laptop)
   const sl = 'BroadcastChannel' in window ? new BroadcastChannel(P + '-scripture') : null;
@@ -715,6 +757,14 @@ function studioInit() {
   $('afBtn').onclick = afToggle; $('afBtn2').onclick = afToggle;
   $('afSec').value = String(ST.annFull.sec); $('afSec').onchange = () => { ST.annFull.sec = +$('afSec').value; changed(); };
   $('obsLink').value = obsUrl();
+  $('dirLink').textContent = dirUrl(); $('dirWa').href = 'https://wa.me/?text=' + encodeURIComponent('Director phone link (Ekklesia Dominion TV control): ' + dirUrl());
+  $('dirCopy').onclick = () => navigator.clipboard.writeText(dirUrl()).then(() => { $('dirCopy').textContent = 'Copied ✓'; setTimeout(() => $('dirCopy').textContent = 'Copy link', 1800); });
+  loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').then(() => { const q = qrcode(0, 'M'); q.addData(dirUrl()); q.make(); $('dirQr').innerHTML = q.createSvgTag({ cellSize: 3, margin: 1, scalable: true }).replace('<svg', '<svg style="width:100px;height:100px"'); }).catch(() => { });
+  setInterval(() => { $('dirState').textContent = Date.now() - dirSeen < 30000 ? '📱 Director phone connected' : ''; }, 3000);
+  $('camCount').onclick = e => { const b = e.target.closest('button'); if (!b) return; ST.cam.count = +b.dataset.n; if ((+ST.cam.active || 1) > ST.cam.count) ST.cam.active = 1; if (qrSlot > ST.cam.count) qrSlot = 1; changed(); };
+  $('slotList').onclick = e => { const q = e.target.closest('[data-qr]'), t = e.target.closest('[data-take]'); if (q) { qrSlot = +q.dataset.qr; render(); } if (t) takeCam(+t.dataset.take); };
+  $('viewSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; ST.view = b.dataset.v; changed(); };
+  addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if (/^[1-4]$/.test(e.key) && ST.cam.src === 'phone' && +e.key <= (+ST.cam.count || 1)) takeCam(+e.key); });
   $('copyObs').onclick = () => { navigator.clipboard.writeText(obsUrl()).then(() => { $('copyObs').textContent = 'Copied ✓'; setTimeout(() => $('copyObs').textContent = 'Copy', 1800); }); };
   ctlServer();
   $('socIn').value = ST.soc.text; $('socEvery').value = String(ST.soc.every);
@@ -737,7 +787,9 @@ function studioInit() {
   render(); send();
 }
 function newRoom() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(6)); r.forEach(x => s += a[x % a.length]); return s; }
-const camUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?cam=' + ST.cam.room;
+const camUrl = n => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?cam=' + slotRoom(ST.cam.room, n || qrSlot);
+let qrSlot = 1, slotLive = [], dirSeen = 0;
+const dirUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?director=' + ST.ctl;
 let saveT = 0;
 function changed(soft) { render(); send(); clearTimeout(saveT); saveT = setTimeout(() => store.set('state', ST), soft ? 400 : 0); }
 const ctlConns = new Set(); let obsSeen = 0;
@@ -746,28 +798,42 @@ const obsUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') +
 let zoomConn = null, zoomRoom = '', zoomMax = 0, zoomT = 0;
 function phoneZoom() {
   if (!ST || ST.cam.src !== 'phone') { if (ST && ST.zoom.hw !== 1) { ST.zoom.hw = 1; send(); } return; }
-  if (zoomConn && zoomConn.open && zoomRoom === ST.cam.room) { try { zoomConn.send({ t: 'zoom', z: ST.zoom.z }); } catch (e) { } return; }
+  const zid = slotRoom(ST.cam.room, +ST.cam.active || 1);
+  if (zoomConn && zoomConn.open && zoomRoom === zid) { try { zoomConn.send({ t: 'zoom', z: ST.zoom.z }); } catch (e) { } return; }
   const peer = window.__studioPeer; if (!peer || !peer.open) return;
   if (zoomConn) { try { zoomConn.close(); } catch (e) { } }
-  zoomRoom = ST.cam.room;
-  const c = zoomConn = peer.connect(peerId(ST.cam.room), { metadata: { ctl: true } });
+  zoomRoom = zid;
+  const c = zoomConn = peer.connect(peerId(zid), { metadata: { ctl: true } });
   c.on('open', () => c.send({ t: 'zoom', z: ST.zoom.z }));
   c.on('data', m => { if (m && m.t === 'zoomcap') { zoomMax = +m.max || 1; const hw = Math.max(1, +m.hw || 1); if (hw !== ST.zoom.hw) { ST.zoom.hw = hw; send(); } render(); } });
   c.on('close', () => { if (zoomConn === c) { zoomConn = null; clearTimeout(zoomT); zoomT = setTimeout(phoneZoom, 5000); } });
   c.on('error', () => { clearTimeout(zoomT); zoomT = setTimeout(phoneZoom, 6000); });
+}
+function sendDir() { ctlConns.forEach(c => { try { c.open && c.director && c.send({ t: 'state', s: ST }); } catch (e) { } }); }
+function takeCam(n) { ST.cam.active = Math.max(1, Math.min(+ST.cam.count || 1, n)); ST.zoom.hw = 1; changed(); setTimeout(phoneZoom, 600); }
+function directorCmd(m) {
+  const c = m.c;
+  if (c === 'cam') { if (ST.cam.src !== 'phone') { ST.cam.src = 'phone'; } takeCam(+m.n); return; }
+  if (c === 'view') { ST.view = m.v; changed(); return; }
+  if (c === 'zin') return $('zmIn').click(); if (c === 'zout') return $('zmOut').click();
+  if (c === 'zp') { const b = document.querySelector(`[data-zp="${m.p}"]`); return b && b.click(); }
+  if (c === 'pan') { const b = document.querySelector(`[data-pan="${m.p}"]`); return b && b.click(); }
+  if (c === 'af') return $('afBtn').click(); if (c === 'live') return $('liveBtn').click(); if (c === 'clear') return $('clearAll').click();
+  if (c === 'scrhide') { ST.scr.on = false; changed(); return; }
+  if (c === 'name') { ST.name.on = !ST.name.on; changed(); return; }
 }
 function ctlServer() {
   loadScript(PEERJS).then(() => {
     const peer = window.__studioPeer = new Peer(P + '-ctl-' + ST.ctl, { debug: 0 });
     peer.on('connection', c => {
       c.on('open', () => { ctlConns.add(c); c.send({ t: 'state', s: ST }); });
-      c.on('data', m => { if (m && m.t === 'hello') c.send({ t: 'state', s: ST }); if (m && m.t === 'ping') { obsSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); } });
+      c.on('data', m => { if (m && m.t === 'hello') c.send({ t: 'state', s: ST }); if (m && m.t === 'ping') { obsSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); } if (m && m.t === 'dir') { dirSeen = Date.now(); c.director = true; directorCmd(m); } });
       c.on('close', () => ctlConns.delete(c));
     });
     peer.on('disconnected', () => setTimeout(() => { try { !peer.destroyed && peer.reconnect(); } catch (e) { } }, 1500));
     peer.on('error', e => { if (e.type === 'unavailable-id') { $('obsState').textContent = '⚠ This control page is already open in another tab or window: use that one.'; try { peer.destroy(); } catch (x) { } setTimeout(ctlServer, 8000); } });
     peer.on('open', () => { $('obsState').textContent = ''; phoneZoom(); });
-    setInterval(() => { if (ST.cam.src === 'phone' && (!zoomConn || !zoomConn.open || zoomRoom !== ST.cam.room)) phoneZoom(); }, 8000);
+    setInterval(() => { if (ST.cam.src === 'phone' && (!zoomConn || !zoomConn.open || zoomRoom !== slotRoom(ST.cam.room, +ST.cam.active || 1))) phoneZoom(); }, 8000);
   }).catch(() => { $('obsState').textContent = '⚠ No internet: OBS cannot follow this page.'; });
 }
 let qrFor = '';
@@ -776,7 +842,12 @@ function render() {
   $('phoneBox').hidden = ST.cam.src !== 'phone'; $('localBox').hidden = ST.cam.src !== 'local';
   $('roomCode').textContent = ST.cam.room.toUpperCase(); $('camLink').textContent = camUrl();
   $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('Church camera link (open on the camera phone): ' + camUrl());
-  if (qrFor !== ST.cam.room && ST.cam.src === 'phone') { qrFor = ST.cam.room; drawQR(camUrl()); }
+  if (qrFor !== ST.cam.room + qrSlot && ST.cam.src === 'phone') { qrFor = ST.cam.room + qrSlot; drawQR(camUrl()); }
+  $('roomCode').textContent = slotRoom(ST.cam.room, qrSlot).toUpperCase(); $('camLink').textContent = camUrl();
+  $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('Church camera ' + qrSlot + ' link (open on the camera phone): ' + camUrl());
+  document.querySelectorAll('#camCount button').forEach(b => b.classList.toggle('on', +b.dataset.n === (+ST.cam.count || 1)));
+  { const n = +ST.cam.count || 1; let h = ''; for (let i = 1; i <= n; i++) { const on = (+ST.cam.active || 1) === i, lv = !!slotLive[i - 1]; h += `<div class="row" style="padding:6px 8px;border:1px solid ${on ? 'var(--ok)' : 'var(--line)'};border-radius:10px;background:${on ? '#eef8f1' : '#fff'}"><b style="font-size:13px">📷 Camera ${i}</b><span class="hint" style="margin:0">${lv ? '🟢 live' : '⚪ waiting'}${on ? ' · ON AIR' : ''}</span><span class="grow"></span><button class="btn sm" data-qr="${i}">QR</button><button class="btn sm ${on ? 'on' : 'gold'}" data-take="${i}">${on ? 'On air' : '▶ Take'}</button></div>`; } $('slotList').innerHTML = h; $('slotList').hidden = n < 2 && false; }
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (ST.view || 'cam')));
   $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
   $('follow').checked = ST.follow;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === ST.scr.style));
@@ -823,8 +894,9 @@ function fromScriptureLive(st) {
   const sl = st.slide;
   let item = null;
   if (st.mode === 'text' && sl) {
-    if (sl.kind === 'verse' && sl.verses) item = { kind: 'verse', ref: sl.ref, verses: sl.verses.map(v => ({ n: v.n, t: v.t })) };
-    else if ((sl.kind === 'lyrics' || sl.kind === 'points') && sl.lines) item = { kind: 'lines', ref: sl.title || (sl.kind === 'lyrics' ? 'Worship' : 'Key point'), lines: sl.lines.slice(0, 4) };
+    if (item) { } else if (sl.kind === 'verse' && sl.verses) item = { kind: 'verse', ref: sl.ref, verses: sl.verses.map(v => ({ n: v.n, t: v.t })) };
+    if (sl.kind === 'lyrics' && sl.title && (!ST.song || ST.song.title !== sl.title)) ST.song = { title: sl.title, at: Date.now() };
+    if ((sl.kind === 'lyrics' || sl.kind === 'points') && sl.lines) item = { kind: 'lines', ref: sl.title || (sl.kind === 'lyrics' ? 'Worship' : 'Key point'), lines: sl.lines.slice(0, 4) };
     else if (sl.kind === 'ann') item = { kind: 'verse', ref: sl.title || 'Announcement', text: String(sl.text || '').replace(/\n+/g, ' · ') };
     else if (sl.kind === 'give') item = { kind: 'verse', ref: '💰 Offering', text: [sl.network, String(sl.momo || '').replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3'), sl.name].filter(Boolean).join(' · ') };
     else if (sl.kind === 'visit') item = { kind: 'verse', ref: '🙋 First time here?', text: 'Welcome! Scan the QR code on the screen to fill your welcome card. We would love to know you.' };
@@ -914,6 +986,7 @@ let camStream = null, camFacing = 'environment', camPeerP = null, camMicOn = tru
 const calls = new Map();
 function camInit() {
   const room = (QS.get('cam') || '').trim().toLowerCase();
+  { const m = room.match(/-(\d)$/); $('camTop').querySelector('b').firstChild.textContent = 'Camera ' + (m ? m[1] : '1') + ' '; document.title = 'Camera ' + (m ? m[1] : '1') + ' · Live'; }
   if (!room) { $('camMsg2').innerHTML = '<h2>No code</h2>Open the camera link from the laptop (Live Production page).'; $('camStart').hidden = true; return; }
   $('camQ').value = store.get('q', '720');
   $('camStart').onclick = () => camOn(room);
@@ -1009,7 +1082,46 @@ function camOff() {
 }
 
 /* ===================================================================== */
-if (ROLE === 'out') stageInit(); else if (ROLE === 'cam') camInit(); else studioInit();
+if (ROLE === 'out') stageInit(); else if (ROLE === 'cam') camInit(); else if (ROLE === 'dir') dirInit(); else studioInit();
+function dirInit() {
+  document.title = 'Director · ' + CHURCH;
+  document.body.style.cssText = 'margin:0;background:#140b04;color:#fff;font-family:Montserrat,sans-serif';
+  const B = 'border:0;border-radius:14px;padding:15px 8px;font:800 15px Montserrat,sans-serif;color:#1c1108;background:#fff8e8';
+  document.body.insertAdjacentHTML('beforeend', `<div style="max-width:560px;margin:0 auto;padding:14px">
+    <div style="display:flex;align-items:center;gap:10px"><img src="icon-192.png" style="width:40px;height:40px;border-radius:50%;background:#fff"><b style="font-size:17px">Director<br><small style="color:#f6d27a;font-size:11px;letter-spacing:1px">${CHURCH.toUpperCase()} TV</small></b><span id="dS" style="margin-left:auto;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:#555">CONNECTING</span></div>
+    <div style="margin:14px 0 6px;font-weight:800;font-size:13px">🎥 Cameras</div><div id="dCams" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+    <div style="margin:16px 0 6px;font-weight:800;font-size:13px">📺 What the TV shows</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button data-c="view" data-v="cam" style="${B}">🎥 Camera</button><button data-c="view" data-v="scripture" style="${B}">📖 Scripture full</button><button data-c="view" data-v="pip" style="${B}">🔲 Scripture + camera</button><button data-c="view" data-v="logo" style="${B}">⛪ Logo</button></div>
+    <div id="dNow" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#2e1d0d;font-size:13px;color:#f6d27a;min-height:18px"></div>
+    <div style="margin:16px 0 6px;font-weight:800;font-size:13px">🔍 Zoom</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><button data-c="zout" style="${B};font-size:22px">➖</button><button data-c="zp" data-p="wide" style="${B}">Wide</button><button data-c="zin" style="${B};font-size:22px">➕</button><button data-c="zp" data-p="chest" style="${B}">Head &amp; chest</button><button data-c="zp" data-p="face" style="${B}">Face</button><button data-c="pan" data-p="c" style="${B}">● Centre</button></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px"><button data-c="pan" data-p="1,0" style="${B}">◀</button><button data-c="pan" data-p="0,1" style="${B}">▲</button><button data-c="pan" data-p="0,-1" style="${B}">▼</button><button data-c="pan" data-p="-1,0" style="${B}">▶</button></div>
+    <div style="margin:16px 0 6px;font-weight:800;font-size:13px">⚡ Quick</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button data-c="af" style="${B}">📢 Announcements full</button><button data-c="scrhide" style="${B}">📖 Hide scripture</button><button data-c="name" style="${B}">✝ Preacher's name</button><button data-c="live" style="${B}">● LIVE badge</button><button data-c="clear" style="${B};background:#c0392b;color:#fff;grid-column:1/-1">✕ Clear screen</button></div></div>`);
+  let conn = null, t = 0, S2 = null;
+  const st = (x, ok) => { const e = $('dS'); e.textContent = x; e.style.background = ok ? '#2e7d4f' : '#555'; };
+  const draw = () => {
+    if (!S2) return; const n = +S2.cam.count || 1, live = S2.camLive || [];
+    let h = ''; for (let i = 1; i <= n; i++) { const on = S2.cam.src === 'phone' && (+S2.cam.active || 1) === i; h += `<button data-c="cam" data-n="${i}" style="${B};padding:22px 8px;font-size:18px;${on ? 'background:#c0392b;color:#fff' : ''}">📷 ${i}${on ? ' · ON AIR' : ''}<br><small style="font-size:11px;font-weight:700">${live[i - 1] ? '🟢 live' : '⚪ waiting'}</small></button>`; }
+    $('dCams').innerHTML = h;
+    document.querySelectorAll('[data-c=view]').forEach(b => { const on = (S2.view || 'cam') === b.dataset.v; b.style.background = on ? '#e9b949' : '#fff8e8'; });
+    const it = S2.scr && S2.scr.on && S2.scr.item; $('dNow').textContent = it ? '📖 ' + (it.ref || '') : 'No scripture on screen';
+    const af = document.querySelector('[data-c=af]'); af.style.background = S2.annFull && S2.annFull.on ? '#2e7d4f' : '#fff8e8'; af.style.color = S2.annFull && S2.annFull.on ? '#fff' : '#1c1108';
+    const lv = document.querySelector('[data-c=live]'); lv.style.background = S2.live ? '#c0392b' : '#fff8e8'; lv.style.color = S2.live ? '#fff' : '#1c1108';
+  };
+  loadScript(PEERJS).then(() => {
+    const peer = new Peer({ debug: 0 });
+    const dial = () => { conn = peer.connect(P + '-ctl-' + String(QS.get('director')).toLowerCase()); conn.on('open', () => { st('CONNECTED', true); conn.send({ t: 'dir', c: 'hello' }); conn.send({ t: 'hello' }); }); conn.on('data', m => { if (m && m.t === 'state') { S2 = m.s; draw(); } }); conn.on('close', () => { st('RECONNECTING'); clearTimeout(t); t = setTimeout(dial, 2500); }); };
+    peer.on('open', dial);
+    peer.on('error', e => { st(e.type === 'peer-unavailable' ? 'LAPTOP NOT FOUND' : 'RECONNECTING'); clearTimeout(t); t = setTimeout(() => peer.open && dial(), 4000); });
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
+  }).catch(() => st('NO INTERNET'));
+  setInterval(() => { try { conn && conn.open && conn.send({ t: 'dir', c: 'hello' }); } catch (e) { } }, 10000);
+  document.body.addEventListener('click', e => {
+    const b = e.target.closest('[data-c]'); if (!b || !conn || !conn.open) return;
+    conn.send({ t: 'dir', c: b.dataset.c, n: b.dataset.n, v: b.dataset.v, p: b.dataset.p }); if (navigator.vibrate) navigator.vibrate(25);
+  });
+}
 window.__live = { get S() { return S; }, get ST() { return ST; }, parseRef, passage, applyState };
 </script>
 </body>

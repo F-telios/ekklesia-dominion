@@ -497,6 +497,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button data-go="mChoir"><span>🎵</span><div><b>Choir &amp; worship</b><small>This week's songs, lyrics and rehearsals</small></div></button>
         <button data-go="mBuild"><span>🏗️</span><div><b>Building project &amp; pledges</b><small>Make a pledge and record what you have paid</small></div></button>
         <a href="tel:0240525520"><span>📞</span><div><b>Call the church</b><small>024 052 5520 · 055 009 7973</small></div></a>
+        <button data-go="mNotes"><span>📝</span><div><b>Live sermon notes</b><small>Key points of today&#39;s sermon, live on your phone</small></div></button>
         <a href="kids.html"><span>👶</span><div><b>Children&#39;s check-in</b><small>Sunday school drop-off and pick-up codes (teachers)</small></div></a>
         <a href="#" id="moreLive"><span>🔴</span><div><b>Watch live</b><small>Join the service on YouTube or Facebook</small></div></a>
         <a href="#admin"><span>🔐</span><div><b>Leaders' dashboard</b><small>For pastors and leaders with a PIN</small></div></a>
@@ -678,6 +679,19 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         </div>
         <button class="btn gold" id="gnSend">Send</button>
         <p class="ok-msg" id="gnMsg"></p>
+      </div>
+    </section>
+
+    <!-- Live sermon notes -->
+    <section id="mNotes" class="page" hidden>
+      <div class="card">
+        <h2>📝 Live sermon notes</h2>
+        <p class="mute" id="lnStatus">Connecting…</p>
+        <h3 id="lnTitle" style="margin:10px 0 4px"></h3>
+        <ol id="lnPoints" style="padding-left:20px;line-height:1.55;font-size:16px"></ol>
+        <div id="lnScr" class="mute" style="margin-top:8px"></div>
+        <button class="btn gold" id="lnCopy" style="margin-top:12px">📋 Copy my notes</button>
+        <p class="mute" style="font-size:12px;margin-top:10px">Key points appear here by themselves while the pastor preaches. Keep this page open.</p>
       </div>
     </section>
 
@@ -1313,12 +1327,13 @@ $('mClose').onclick = closeModal; $('modal').onclick = e => { if (e.target.id ==
    MEMBER APP
    ====================================================================== */
 let info = store.get('info', null);
-const mPages = ['mHome', 'mAttend', 'mMedia', 'mSouls', 'mRes', 'mMore', 'mDev', 'mPray', 'mGive', 'mNew', 'mCell', 'mBible', 'mDuty', 'mChoir', 'mBuild'];
+const mPages = ['mNotes', 'mHome', 'mAttend', 'mMedia', 'mSouls', 'mRes', 'mMore', 'mDev', 'mPray', 'mGive', 'mNew', 'mCell', 'mBible', 'mDuty', 'mChoir', 'mBuild'];
 function mShow(p) {
   mPages.forEach(x => $(x).hidden = x !== p); mCur = p; topSolid();
   document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   if (p === 'mAttend') renderAttend();
   if (p === 'mRead') renderRead();
+  if (p === 'mNotes') liveNotes();
   if (p === 'mMedia') { loadMedia(); loadRecordings(); }
   if (p === 'mDev') renderDev(); if (p === 'mPray') renderPray(); if (p === 'mGive') renderGive(); if (p === 'mCell') renderCell();
   if (p === 'mBible') renderBible(); if (p === 'mDuty') renderDuty(); if (p === 'mChoir') renderChoir(); if (p === 'mBuild') renderBuild();
@@ -1328,6 +1343,27 @@ document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => mS
 $('heroBtn').onclick = () => mShow('mAttend');
 $('heroWatch').onclick = () => mShow('mMedia');
 // watch the service live on the church's YouTube channel (or Facebook page)
+// live sermon notes: key points sent from Scripture Live while the pastor preaches
+let lnConn = null, lnPeer = null, lnData = null, lnRetry = 0;
+function liveNotes() {
+  const show = () => {
+    const d = lnData; if (!d) return;
+    $('lnTitle').textContent = d.title || (d.points.length ? 'Today\u2019s sermon' : '');
+    $('lnPoints').innerHTML = d.points.map(p => `<li style="margin-bottom:6px">${esc(p)}</li>`).join('');
+    $('lnScr').innerHTML = d.scriptures.length ? '📖 ' + d.scriptures.map(esc).join(' · ') : '';
+    $('lnStatus').textContent = d.live ? '● Live: the sermon is on' : (d.points.length ? 'Sermon finished. Copy your notes below.' : 'Waiting for the sermon to start…');
+  };
+  if (lnConn && lnConn.open) return show();
+  const go = () => {
+    if (!lnPeer || lnPeer.destroyed) lnPeer = new Peer({ debug: 0 });
+    const dial = () => { lnConn = lnPeer.connect('ekd-notes'); lnConn.on('open', () => { $('lnStatus').textContent = 'Connected. Waiting for key points…'; }); lnConn.on('data', m => { if (m && m.t === 'notes') { lnData = m; try { store.set('lastNotes', m); } catch (e) { } show(); } }); lnConn.on('close', () => { clearTimeout(lnRetry); lnRetry = setTimeout(() => mCur === 'mNotes' && dial(), 4000); }); };
+    lnPeer.on('error', e => { if (e.type === 'peer-unavailable') { $('lnStatus').textContent = 'No live notes right now. They appear here during the sermon.'; clearTimeout(lnRetry); lnRetry = setTimeout(() => mCur === 'mNotes' && dial(), 8000); } });
+    if (lnPeer.open) dial(); else lnPeer.on('open', dial);
+  };
+  lnData = lnData || store.get('lastNotes', null); show();
+  if (window.Peer) go(); else { const x = document.createElement('script'); x.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; x.onload = go; x.onerror = () => { $('lnStatus').textContent = 'No internet connection.'; }; document.head.appendChild(x); }
+}
+document.addEventListener('click', e => { if (e.target.closest('#lnCopy') && lnData) { const t = (lnData.title ? lnData.title + '\n' : '') + lnData.points.map((p, i) => (i + 1) + '. ' + p).join('\n') + (lnData.scriptures.length ? '\nScriptures: ' + lnData.scriptures.join(', ') : ''); navigator.clipboard.writeText(t).then(() => { $('lnCopy').textContent = 'Copied ✓'; setTimeout(() => $('lnCopy').textContent = '📋 Copy my notes', 1800); }); } });
 function watchLive() {
   const so = (info && info.social) || {};
   const url = so.youtube ? (/youtube\.com\/(@|channel\/|c\/|user\/)/i.test(so.youtube) ? so.youtube.replace(/\/+$/, '').replace(/\/(videos|featured|streams|live)$/i, '') + '/live' : so.youtube) : so.facebook || '';
@@ -2623,14 +2659,14 @@ function route() {
   const isAdmin = location.hash === '#admin';
   $('member').hidden = isAdmin; $('admin').hidden = !isAdmin;
   if (isAdmin) { slideshow('loginSlides', null, 1600); showInstall(); if (PIN) enterAdmin(); else { $('login').hidden = false; $('shell').hidden = true; } }
-  else { renderHome(); const go = new URLSearchParams(location.search).get('go'); if (qk || go === 'attend') mShow('mAttend'); else if (go === 'sermons') mShow('mMedia'); else if (go === 'new') mShow('mNew'); else if (go === 'give') mShow('mGive'); else if (go === 'live') watchLive(); }
+  else { renderHome(); const go = new URLSearchParams(location.search).get('go'); if (qk || go === 'attend') mShow('mAttend'); else if (go === 'sermons') mShow('mMedia'); else if (go === 'new') mShow('mNew'); else if (go === 'give') mShow('mGive'); else if (go === 'live') watchLive(); else if (go === 'notes') mShow('mNotes'); }
 }
 addEventListener('hashchange', route);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.26-af1';
+const APP_VERSION = '2026.12.26-mc1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;

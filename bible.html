@@ -188,6 +188,25 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .scr .xtra .mid{font-size:54px;font-weight:700}
 .scr .xtra .sm2{font-family:Lora,serif;font-style:italic;font-size:40px;opacity:.85}
 .scr .xtra .url{font-size:30px;opacity:.7;letter-spacing:1px}
+.scr .xtra .names{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 34px;max-width:1600px}
+.scr .xtra .names span{font-size:64px;font-weight:900;color:#fff;animation:bdPop .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes bdPop{from{transform:scale(0) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.scr .xtra .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.scr .xtra .confetti i{position:absolute;top:-40px;width:18px;height:28px;border-radius:4px;animation:cfFall linear infinite}
+@keyframes cfFall{to{transform:translateY(1200px) rotate(720deg)}}
+.scr .xtra .count{font-size:260px;font-weight:900;line-height:1;color:var(--gold2,#f6d27a)}
+.scr .xtra .testi{font-family:Lora,serif;font-weight:700;font-size:60px;line-height:1.35;max-width:1600px}
+.scr .xtra .quizq{font-size:76px;font-weight:900;line-height:1.15;max-width:1700px}
+.scr .xtra .opts{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:1700px;max-width:100%}
+.scr .xtra .opts div{display:flex;align-items:center;gap:22px;padding:26px 32px;border-radius:20px;font-size:50px;font-weight:800;text-align:left;color:#fff;position:relative;overflow:hidden}
+.scr .xtra .opts b{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.25);flex:none}
+.scr .xtra .opts .o0{background:#c0392b}.scr .xtra .opts .o1{background:#2b6cc0}.scr .xtra .opts .o2{background:#c99a1e}.scr .xtra .opts .o3{background:#2e8b57}
+.scr .xtra .opts .dim{opacity:.25}.scr .xtra .opts .win{outline:8px solid #fff;transform:scale(1.03)}
+.scr .xtra .opts em{position:absolute;right:26px;font-style:normal;font-size:40px;opacity:.9}
+.scr .xtra .qtime{font-size:60px;font-weight:900;color:var(--gold2,#f6d27a)}
+.scr .xtra .board{width:1100px;max-width:100%}
+.scr .xtra .board div{display:flex;justify-content:space-between;font-size:52px;font-weight:800;padding:12px 26px;border-bottom:2px solid rgba(255,255,255,.12)}
+.scr .xtra .board div:first-child{color:var(--gold2,#f6d27a);font-size:62px}
 .scr .mname{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;padding:0 80px}
 .scr.k-name .mname{display:flex}.scr.mode-logo .mname,.scr.mode-black .mname{display:none!important}
 .scr .mname .coin img{border-radius:50%;background:#fff}.scr.k-name .content,.scr.k-name .foot{opacity:0}
@@ -205,6 +224,14 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .th-gold .ref,.th-gold .logo h2{color:var(--gold2)}
 .th-gold .txt sup{color:var(--gold)}
 .th-dark{background:#000;color:#fff}
+.th-rays{background:#120a03;color:#fff}.th-rays .bgl{background:repeating-conic-gradient(from 0deg at 50% 110%,rgba(246,210,122,.16) 0deg 6deg,transparent 6deg 18deg),radial-gradient(ellipse 80% 70% at 50% 100%,rgba(233,185,73,.55),transparent 70%),linear-gradient(180deg,#2a1708,#0c0603);background-size:100% 100%;animation:mvRays 30s linear infinite}.th-rays .ref{color:#f6d27a}
+@keyframes mvRays{0%{filter:hue-rotate(0deg) brightness(1)}50%{filter:hue-rotate(-12deg) brightness(1.15)}100%{filter:hue-rotate(0deg) brightness(1)}}
+.th-clouds{background:#0b1730;color:#fff}.th-clouds .bgl{background:radial-gradient(ellipse 40% 25% at 20% 30%,rgba(255,255,255,.22),transparent 70%),radial-gradient(ellipse 45% 25% at 80% 60%,rgba(255,255,255,.18),transparent 70%),radial-gradient(ellipse 35% 20% at 50% 85%,rgba(255,255,255,.15),transparent 70%),linear-gradient(180deg,#24467e,#0b1730);background-size:200% 100%;animation:mvClouds 40s ease-in-out infinite alternate}.th-clouds .ref{color:#f6d27a}
+@keyframes mvClouds{from{background-position:0% 0%}to{background-position:100% 0%}}
+.th-waves{background:#04141c;color:#fff}.th-waves .bgl{background:radial-gradient(ellipse 120% 40% at 50% 120%,rgba(40,180,200,.45),transparent 60%),radial-gradient(ellipse 120% 40% at 30% 110%,rgba(30,120,200,.4),transparent 60%),linear-gradient(180deg,#062a3a,#020b10);background-size:200% 200%;animation:mvWaves 16s ease-in-out infinite alternate}.th-waves .ref{color:#f6d27a}
+@keyframes mvWaves{from{background-position:0% 100%}to{background-position:100% 60%}}
+.th-glory{background:#140b04;color:#fff}.th-glory .bgl{background:radial-gradient(circle at 50% 45%,rgba(255,236,170,.55),transparent 35%),radial-gradient(circle at 50% 45%,rgba(233,185,73,.35),transparent 60%),linear-gradient(180deg,#3d250f,#0c0603);animation:mvGlory 6s ease-in-out infinite alternate}.th-glory .ref{color:#f6d27a}
+@keyframes mvGlory{from{transform:scale(1);opacity:.85}to{transform:scale(1.08);opacity:1}}
 .th-blue{background:#06122e;color:#fff}.th-blue .bgl{background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(64,120,255,.45),transparent 70%),linear-gradient(180deg,#0c2161,#050c24)}.th-blue .ref{color:#f6d27a}
 .th-red{background:#2a0505;color:#fff}.th-red .bgl{background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(220,60,40,.4),transparent 70%),linear-gradient(180deg,#5a0b0b,#1c0303)}.th-red .ref{color:#f6d27a}
 .th-purple{background:#1a0627;color:#fff}.th-purple .bgl{background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(170,90,230,.42),transparent 70%),linear-gradient(180deg,#3d0f5e,#12041d)}.th-purple .ref{color:#f6d27a}
@@ -286,7 +313,7 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 <main>
   <div class="col">
     <div class="card lib">
-      <div class="tabs" id="libTabs"><button data-lib="sc" class="on">📖 Scripture</button><button data-lib="so">🎵 Songs</button><button data-lib="an">📢 Notices</button><button data-lib="mn">🎤 Minister</button><button data-lib="sv">⏱ Service</button></div>
+      <div class="tabs" id="libTabs"><button data-lib="sc" class="on">📖 Scripture</button><button data-lib="so">🎵 Songs</button><button data-lib="an">📢 Notices</button><button data-lib="mn">🎤 Minister</button><button data-lib="sv">⏱ Service</button><button data-lib="mo">🎉 More</button></div>
       <div id="lib-sc">
         <input id="search" placeholder="e.g. John 3:16 · 1 Cor 13:4-7 · Ps 23 · grace" autocomplete="off">
         <div class="hint">Type a reference and press <kbd>Enter</kbd> to show it, or type words to search.</div>
@@ -303,6 +330,23 @@ body.screen{background:#000;overflow:hidden;cursor:none}
         <div class="grp"><h4>📗 Hymn book · MHB numbers · free to use</h4>
           <input id="hymnQ" placeholder="Search: MHB number (e.g. 431), title or words" autocomplete="off" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
           <div id="hymnList" class="scroll" style="max-height:220px"></div></div>
+      </div>
+      <div id="lib-mo" hidden>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">🔐 Leader PIN (for birthdays &amp; headcount)</b>
+          <div class="loopbar"><input id="moPin" type="password" autocomplete="off" placeholder="Your leader PIN" style="flex:1;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"><button class="btn" id="moLoad">↻ Load</button></div>
+          <div class="hint" id="moMsg" style="margin:4px 0 0"></div></div>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">🎂 Birthdays this week</b><div class="hint" id="bdList" style="margin:4px 0 0">Type your PIN and press Load.</div>
+          <input id="bdExtra" placeholder="Add names, separated by commas" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+          <div class="loopbar"><button class="btn gold" id="bdGo">🎂 Show birthday slide</button></div></div>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">👥 Headcount</b> <span class="hint" id="hcNow" style="margin:0"></span><div class="hint" style="margin:2px 0 0">From today's attendance check-ins. Also shows on the preacher's screen.</div>
+          <div class="loopbar"><button class="btn gold" id="hcGo">👥 Show "Present today"</button><label class="hint" style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" id="hcAuto" checked> update every minute</label></div></div>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">🙌 Testimonies</b><div class="hint" style="margin:2px 0 0">Approved testimonies from the church app. Click one to show it.</div><div id="tsList"></div></div>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">🧠 Live Bible quiz</b><div class="hint" style="margin:2px 0 0">People play on their phones; scores show on the screen.</div>
+          <div class="loopbar"><select id="qzN"><option value="5">5 questions</option><option value="10" selected>10 questions</option><option value="15">15 questions</option></select><button class="btn gold" id="qzStart">▶ Open the quiz</button></div>
+          <details style="margin-top:6px"><summary class="hint" style="cursor:pointer;margin:0">Use my own questions</summary><textarea id="qzOwn" placeholder="One per line:  Question | answer 1 | answer 2 | answer 3 | answer 4 | number of the right answer" style="width:100%;min-height:80px;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12px"></textarea></details>
+          <div id="qzCtl" hidden><div class="hint" id="qzState" style="margin:6px 0 0"></div><div class="loopbar"><button class="btn gold" id="qzNext">Next ▶</button><button class="btn" id="qzBoard">🏆 Scores</button><button class="btn" id="qzEnd">End quiz</button></div></div></div>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">📝 Live sermon notes for members</b><div class="hint" style="margin:2px 0 0">Key points picked up by the sermon recorder appear live on members' phones (church app → Live sermon notes).</div>
+          <div class="loopbar"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="lnOn"> Share live</label><span class="hint" id="lnState" style="margin:0"></span></div></div>
       </div>
       <div id="lib-sv" hidden>
         <div class="pastebox" style="border-style:solid"><b style="font-size:13px">⏱ Countdown before service</b>
@@ -398,7 +442,7 @@ body.screen{background:#000;overflow:hidden;cursor:none}
     <div class="card set">
       <h3>Screen settings</h3>
       <div class="row" style="gap:18px">
-        <label>Look <select id="theme"><option value="gold">Church gold</option><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Royal blue</option><option value="red">Deep red</option><option value="purple">Royal purple</option><option value="green">Forest green</option><option value="sunrise">Sunrise</option><option value="lower">Live stream (green, bottom)</option></select></label>
+        <label>Look <select id="theme"><option value="gold">Church gold</option><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Royal blue</option><option value="red">Deep red</option><option value="purple">Royal purple</option><option value="green">Forest green</option><option value="sunrise">Sunrise</option><option value="rays">✨ Moving: light rays</option><option value="clouds">✨ Moving: clouds</option><option value="waves">✨ Moving: waves</option><option value="glory">✨ Moving: glory light</option><option value="lower">Live stream (green, bottom)</option></select></label>
         <label>Words per slide <input type="number" id="maxWords" min="8" max="120" value="50"></label>
         <label>Text size <select id="size"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option><option value="1.6">Huge</option><option value="1.9">Very huge</option><option value="2.3">Maximum</option><option value="2.8">Giant</option><option value="3.4">Super giant</option><option value="0.85">Small</option></select></label>
         <label>Flyers <select id="flyer"><option value="fill">Fill the screen (big)</option><option value="fit">Show the whole flyer</option></select></label>
@@ -2564,7 +2608,7 @@ function makeSlides(p) {
 const slideRef = (p, sl) => { const a = sl[0].n, z = sl[sl.length - 1].n; return `${bname(p.ref.book)} ${p.ref.ch}:${a}${z !== a ? '–' + z : ''}`; };
 
 /* ================= SCREEN RENDERING (shared) ================= */
-const slideLabel = sl => !sl ? '' : sl.kind === 'lyrics' ? sl.title + (sl.part ? ' (' + sl.part + ')' : '') : sl.kind === 'ann' || sl.kind === 'img' || sl.kind === 'points' ? sl.title : sl.kind === 'logo' ? 'Church logo' : sl.kind === 'name' ? '🎤 ' + sl.name : sl.kind === 'count' ? '⏱ Countdown' : sl.kind === 'give' ? '💰 Offering' : sl.kind === 'visit' ? '🙋 First-timers' : sl.ref;
+const slideLabel = sl => !sl ? '' : sl.kind === 'lyrics' ? sl.title + (sl.part ? ' (' + sl.part + ')' : '') : sl.kind === 'ann' || sl.kind === 'img' || sl.kind === 'points' ? sl.title : sl.kind === 'logo' ? 'Church logo' : sl.kind === 'name' ? '🎤 ' + sl.name : sl.kind === 'count' ? '⏱ Countdown' : sl.kind === 'give' ? '💰 Offering' : sl.kind === 'visit' ? '🙋 First-timers' : sl.kind === 'bday' ? '🎂 Birthdays' : sl.kind === 'head' ? '👥 Headcount' : sl.kind === 'testi' ? '🙌 Testimony · ' + sl.name : sl.kind === 'quiz' ? '🧠 Bible quiz' : sl.ref;
 const HB_STYLES = [{ c: 's1', b: 1.7, k: .08 }, { c: 's2', b: 1.2, k: .09 }, { c: 's3', b: 1.6, k: .06 }, { c: 's4', b: 1.3, k: .07 }, { c: 's5', b: 1, k: .05 }, { c: 's6', b: 1.1, k: .07 }, { c: 's7', b: 1.2, k: .05 }, { c: 's8', b: 1.2, k: .07 }];
 function hbIntro(root, n) {
   if (!root) return;
@@ -2601,7 +2645,20 @@ function paintExtra(el, sl) {
   const x = el.querySelector('.xtra'), key = JSON.stringify(sl);
   if (x.dataset.key === key) return; x.dataset.key = key;
   const e = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  if (sl.kind === 'count') {
+  if (sl.kind === 'bday') {
+    const cols = ['#e9b949', '#f6d27a', '#c0392b', '#2b6cc0', '#2e8b57', '#fff'];
+    const conf = Array.from({ length: 40 }, (_, i) => `<i style="left:${(i * 97) % 100}%;background:${cols[i % 6]};animation-duration:${4 + (i % 5)}s;animation-delay:${-(i % 7) * .7}s"></i>`).join('');
+    x.innerHTML = `<div class="confetti">${conf}</div><h2>🎂 Happy Birthday!</h2><div class="names">${(sl.names || []).map((n, i) => `<span style="animation-delay:${.4 + i * .25}s">${e(n)}</span>`).join('')}</div><div class="sm2">\u201cThe LORD bless thee, and keep thee.\u201d \u2014 Numbers 6:24</div>`;
+  } else if (sl.kind === 'head') {
+    x.innerHTML = `<img class="xl" src="icon-512.png" alt=""><div class="msg">Present today</div><div class="count">${+sl.n || 0}</div><div class="sm2">Thank you for worshipping with us</div>`;
+  } else if (sl.kind === 'testi') {
+    x.innerHTML = `<h2>🙌 Testimony</h2><div class="testi">\u201c${e(sl.text)}\u201d</div><div class="mid">\u2014 ${e(sl.name || '')}</div>`;
+  } else if (sl.kind === 'quiz') {
+    const L = 'ABCD';
+    if (sl.phase === 'join') x.innerHTML = `<h2>🧠 Bible Quiz</h2><div class="row2"><div class="qr" data-qr="${e(sl.url)}"></div><div><div class="mid">Scan to play on your phone</div><div class="big" style="font-size:120px;margin-top:10px">${e(String(sl.code).toUpperCase())}</div><div class="mid" style="margin-top:20px">${+sl.n || 0} player${sl.n == 1 ? '' : 's'} joined</div><div class="sm2" style="margin-top:10px">${e((sl.names || []).join(' \u00B7 '))}</div></div></div>`;
+    else if (sl.phase === 'q' || sl.phase === 'reveal') x.innerHTML = `<div class="mid" style="opacity:.7">Question ${sl.i + 1} of ${sl.total}${sl.phase === 'q' ? ` \u00B7 <span class="qtime cd" data-until="${+sl.ends}" data-end="Time!">20</span>` : ` \u00B7 ${+sl.answered || 0} answered`}</div><div class="quizq">${e(sl.q)}</div><div class="opts">${(sl.options || []).map((o, k) => `<div class="o${k}${sl.phase === 'reveal' ? (k === sl.correct ? ' win' : ' dim') : ''}"><b>${L[k]}</b>${e(o)}${sl.phase === 'reveal' ? `<em>${(sl.counts || [])[k] || 0}</em>` : ''}</div>`).join('')}</div>`;
+    else x.innerHTML = `<h2>🏆 ${sl.final ? 'Final scores' : 'Leaderboard'}</h2><div class="board">${(sl.board || []).map((b, k) => `<div><span>${k + 1}. ${e(b.name)}</span><span>${b.score}</span></div>`).join('') || '<div><span>No answers yet</span></div>'}</div>`;
+  } else if (sl.kind === 'count') {
     x.innerHTML = `<img class="xl" src="icon-512.png" alt=""><div class="msg">${e(sl.msg || 'Service starts in')}</div><div class="cd" data-until="${+sl.until}" data-end="${e(sl.end || 'Welcome! Let us worship')}">${fmtCount(sl.until - Date.now())}</div>`;
   } else if (sl.kind === 'give') {
     const num = String(sl.momo || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3');
@@ -2623,7 +2680,7 @@ function paint(el, st) {
   if (!st.slide) { ref.innerHTML = ''; txt.innerHTML = ''; if (st.mode === 'text') el.classList.add('mode-logo'); return; }
   const sl = st.slide, kind = sl.kind || 'verse';
   if (kind === 'logo') { el.classList.add('mode-logo'); return; }
-  if (kind === 'count' || kind === 'give' || kind === 'visit') { el.classList.add('k-x'); paintExtra(el, sl); return; }
+  if (['count', 'give', 'visit', 'bday', 'head', 'testi', 'quiz'].includes(kind)) { el.classList.add('k-x'); paintExtra(el, sl); return; }
   if (kind === 'name') {
     el.classList.add('k-name');
     const mn = el.querySelector('.mname'), h = mn.querySelector('h2'), p = mn.querySelector('p'), key = [sl.name, sl.role, sl.style].join('|');
@@ -2668,14 +2725,15 @@ function paint(el, st) {
 function slideAt(i) { const sl = S.slides[i]; return !sl ? null : S.kind === 'verse' ? (S.passage ? { kind: 'verse', ref: slideRef(S.passage, sl), verses: sl } : null) : sl; }
 function state() {
   const slide = slideAt(S.idx);
-  return { theme: S.theme, size: S.size, mode: S.mode, slide, flyer: S.flyer || 'fill', next: slideAt(S.idx + 1), timer: S.timer || null, opts: S.opts || {} };
+  return { theme: S.theme, size: S.size, mode: S.mode, slide, flyer: S.flyer || 'fill', next: slideAt(S.idx + 1), timer: S.timer || null, opts: S.opts || {}, head: S.head || null };
 }
 
 /* ================= PROJECTOR MODE ================= */
 const BUILD = '2026.12.25-5';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
-const RQ = new URLSearchParams(location.search).get('remote');
+const RQ = new URLSearchParams(location.search).get('remote'), QQ = new URLSearchParams(location.search).get('quiz');
 if (location.hash === '#stage') initStage();
+else if (QQ) initQuizPlayer(QQ);
 else if (RQ) initRemote(RQ);
 else if (location.hash === '#screen') {
   document.body.classList.add('screen');
@@ -2720,7 +2778,7 @@ function initStage() {
   document.title = "Preacher's screen";
   document.body.style.cssText = 'margin:0;background:#000;color:#fff;font-family:Montserrat,sans-serif;overflow:hidden;cursor:none';
   document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;display:flex;flex-direction:column;padding:2.5vh 3vw;gap:2vh">
-    <div style="display:flex;align-items:center;gap:3vw"><div id="pClock" style="font-size:7vh;font-weight:900"></div><div style="flex:1"></div><div style="text-align:right"><div style="font-size:2.2vh;opacity:.6;letter-spacing:.3vh">SERMON TIME</div><div id="pTimer" style="font-size:9vh;font-weight:900;font-variant-numeric:tabular-nums">--:--</div></div></div>
+    <div style="display:flex;align-items:center;gap:3vw"><div id="pClock" style="font-size:7vh;font-weight:900"></div><div style="flex:1"></div><div id="pHead" style="font-size:3vh;font-weight:800;color:#f6d27a"></div><div style="text-align:right"><div style="font-size:2.2vh;opacity:.6;letter-spacing:.3vh">SERMON TIME</div><div id="pTimer" style="font-size:9vh;font-weight:900;font-variant-numeric:tabular-nums">--:--</div></div></div>
     <div style="font-size:2.2vh;opacity:.55;letter-spacing:.3vh">ON SCREEN NOW</div>
     <div id="pNow" style="flex:1;font-family:Lora,serif;font-weight:700;font-size:6.5vh;line-height:1.3;overflow:hidden;color:#fff8e8"></div>
     <div style="border-top:.3vh solid #333;padding-top:1.5vh"><span style="font-size:2.2vh;opacity:.55;letter-spacing:.3vh">NEXT \u25B6 </span><span id="pNext" style="font-size:3.6vh;color:#f6d27a"></span></div>
@@ -2735,9 +2793,48 @@ function initStage() {
   };
   setInterval(tick, 500); tick();
   const fit = () => { const n = document.getElementById('pNow'); let fz = 7; n.style.fontSize = fz + 'vh'; while (fz > 3 && n.scrollHeight > n.clientHeight) { fz -= .25; n.style.fontSize = fz + 'vh'; } };
-  if (chan) { chan.onmessage = e => { if (e.data.type === 'state') { st = e.data.st; document.getElementById('pNow').textContent = st.mode === 'black' ? '(black screen)' : st.mode === 'logo' ? '(logo screen)' : stageText(st.slide); document.getElementById('pNext').textContent = stageText(st.next) || '\u2014'; fit(); tick(); } }; chan.postMessage({ type: 'hello' }); }
+  if (chan) { chan.onmessage = e => { if (e.data.type === 'state') { st = e.data.st; document.getElementById('pNow').textContent = st.mode === 'black' ? '(black screen)' : st.mode === 'logo' ? '(logo screen)' : stageText(st.slide); document.getElementById('pNext').textContent = stageText(st.next) || '\u2014'; document.getElementById('pHead').textContent = st.head ? '\uD83D\uDC65 ' + st.head + ' present' : ''; fit(); tick(); } }; chan.postMessage({ type: 'hello' }); }
   const fs = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); };
   addEventListener('click', fs); document.addEventListener('fullscreenchange', () => { document.getElementById('pTip').style.display = document.fullscreenElement ? 'none' : 'block'; });
+}
+
+/* ================= QUIZ PLAYER (phone) ================= */
+function initQuizPlayer(code) {
+  document.title = 'Bible quiz';
+  document.body.style.cssText = 'margin:0;background:#1c1108;color:#fff;font-family:Montserrat,sans-serif;min-height:100vh';
+  document.body.insertAdjacentHTML('beforeend', `<div style="max-width:520px;margin:0 auto;padding:16px">
+    <div style="display:flex;align-items:center;gap:10px"><img src="icon-192.png" style="width:42px;height:42px;border-radius:50%;background:#fff"><b style="font-size:18px">\uD83E\uDDE0 Bible quiz</b><span id="qS" style="margin-left:auto;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:#555">CONNECTING</span></div>
+    <div id="qJoin" style="margin-top:26px"><div style="font-weight:800;margin-bottom:8px">Your name</div><input id="qName" maxlength="20" style="width:100%;box-sizing:border-box;padding:16px;border-radius:14px;border:0;font:700 18px Montserrat" placeholder="e.g. Ama"><button id="qGo" style="width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;font:900 18px Montserrat;background:#e9b949;color:#1c1108">Join the quiz</button></div>
+    <div id="qBox" hidden style="margin-top:20px"><div id="qInfo" style="font-size:14px;opacity:.75"></div><div id="qQ" style="font-size:22px;font-weight:800;margin:10px 0 16px;line-height:1.3"></div><div id="qOpts" style="display:grid;gap:10px"></div><div id="qMsg" style="margin-top:18px;font-size:20px;font-weight:900;text-align:center"></div></div></div>`);
+  const C = ['#c0392b', '#2b6cc0', '#c99a1e', '#2e8b57'], L = 'ABCD';
+  let conn = null, cur = -1, name = '';
+  try { document.getElementById('qName').value = localStorage.getItem('quizName') || ''; } catch (e) { }
+  const st = (t, ok) => { const e = document.getElementById('qS'); e.textContent = t; e.style.background = ok ? '#2e7d4f' : '#555'; };
+  const msg = t => document.getElementById('qMsg').innerHTML = t;
+  const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  sc.onload = () => {
+    const peer = new Peer({ debug: 0 });
+    peer.on('open', () => { st('READY'); conn = peer.connect('ekd-quiz-' + String(code).toLowerCase()); conn.on('open', () => { st('CONNECTED', true); if (name) conn.send({ t: 'join', name }); }); conn.on('data', onData); conn.on('close', () => st('DISCONNECTED')); });
+    peer.on('error', e => st(e.type === 'peer-unavailable' ? 'QUIZ NOT OPEN' : 'PROBLEM'));
+  };
+  sc.onerror = () => st('NO INTERNET'); document.head.appendChild(sc);
+  document.getElementById('qGo').onclick = () => {
+    name = document.getElementById('qName').value.trim(); if (!name) return; try { localStorage.setItem('quizName', name); } catch (e) { }
+    if (conn && conn.open) conn.send({ t: 'join', name });
+    document.getElementById('qJoin').hidden = true; document.getElementById('qBox').hidden = false; msg('Waiting for the first question\u2026');
+  };
+  function onData(m) {
+    if (m.t === 'joined') { document.getElementById('qInfo').textContent = 'Playing as ' + m.name; }
+    if (m.t === 'q') {
+      cur = m.i; document.getElementById('qInfo').textContent = 'Question ' + (m.i + 1) + ' of ' + m.total; document.getElementById('qQ').textContent = m.q; msg('');
+      document.getElementById('qOpts').innerHTML = m.o.map((o, k) => `<button data-k="${k}" style="display:flex;align-items:center;gap:12px;padding:18px;border:0;border-radius:14px;background:${C[k]};color:#fff;font:800 18px Montserrat;text-align:left"><b style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);flex:none">${L[k]}</b>${o.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</button>`).join('');
+    }
+    if (m.t === 'got') { document.querySelectorAll('#qOpts button').forEach(b => b.disabled = true); msg('Answer sent \u2713'); }
+    if (m.t === 'reveal') { document.getElementById('qOpts').innerHTML = ''; msg(m.ok ? `\u2705 Correct! +${m.pts}<br><span style="font-size:15px;opacity:.8">Total ${m.score}</span>` : `\u274C The answer was: ${m.correct.replace(/[&<>]/g, '')}<br><span style="font-size:15px;opacity:.8">Total ${m.score}</span>`); }
+    if (m.t === 'board') msg(`\uD83C\uDFC6 ${m.final ? 'Final' : 'You are'} position ${m.rank} of ${m.of}<br><span style="font-size:15px;opacity:.8">${m.score} points</span>`);
+    if (m.t === 'end') { document.getElementById('qOpts').innerHTML = ''; msg('Thank you for playing! \uD83D\uDE4F'); }
+  }
+  document.body.addEventListener('click', e => { const b = e.target.closest('#qOpts button'); if (!b || !conn || !conn.open || b.disabled) return; conn.send({ t: 'ans', i: cur, k: +b.dataset.k }); b.style.outline = '4px solid #fff'; if (navigator.vibrate) navigator.vibrate(30); });
 }
 
 /* ================= PHONE REMOTE ================= */
@@ -2884,13 +2981,13 @@ function initControl() {
   const API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec';
   const pic = (id, w) => /^https?:/.test(id) ? id : `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w || 1920}`;
   let lib = (() => { try { return JSON.parse(localStorage.getItem('ekd-lib') || 'null'); } catch (e) { return null; } })() || { setlists: [], announcements: [], at: 0 };
-  document.querySelectorAll('#libTabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#libTabs button').forEach(x => x.classList.toggle('on', x === b)); ['sc', 'so', 'an', 'mn', 'sv'].forEach(k => $('lib-' + k).hidden = k !== b.dataset.lib); });
+  document.querySelectorAll('#libTabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#libTabs button').forEach(x => x.classList.toggle('on', x === b)); ['sc', 'so', 'an', 'mn', 'sv', 'mo'].forEach(k => $('lib-' + k).hidden = k !== b.dataset.lib); if (b.dataset.lib === 'mo') drawMore(); });
   async function loadLib() {
     $('libStatus').textContent = 'Getting songs and announcements…';
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'info' }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error');
-      lib = { setlists: j.data.setlists || [], announcements: j.data.announcements || [], giving: j.data.giving || {}, social: j.data.social || {}, at: Date.now() };
+      lib = { setlists: j.data.setlists || [], announcements: j.data.announcements || [], giving: j.data.giving || {}, social: j.data.social || {}, testimonies: j.data.testimonies || [], at: Date.now() };
       try { localStorage.setItem('ekd-lib', JSON.stringify(lib)); } catch (e) { }
       $('libStatus').textContent = 'Up to date.';
     } catch (e) { $('libStatus').textContent = lib.at ? 'Offline: showing the copy saved ' + new Date(lib.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '.' : 'Could not reach the church app. Check the internet.'; }
@@ -2973,6 +3070,133 @@ function initControl() {
   }
   window.__remoteNow = label => rmConns.forEach(c => { try { c.open && c.send({ t: 'now', label }); } catch (e) { } });
   setTimeout(rmStart, 1500);
+  // ===== 🎉 More: birthdays, headcount, testimonies, quiz, live notes =====
+  const PINK = 'ekd-leaderpin';
+  try { $('moPin').value = sessionStorage.getItem(PINK) || localStorage.getItem(PINK) || ''; } catch (e) { }
+  let dash = null;
+  async function loadDash(quiet) {
+    const pin = $('moPin').value.trim(); if (!pin) { if (!quiet) $('moMsg').textContent = 'Type your leader PIN first.'; return; }
+    try { localStorage.setItem(PINK, pin); } catch (e) { }
+    if (!quiet) $('moMsg').textContent = 'Loading…';
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'dashboard', pin }) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Could not load.');
+      dash = j.data; $('moMsg').textContent = '✓ Loaded ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      S.head = dash.todayCount || 0; $('hcNow').textContent = '· ' + S.head + ' present today'; broadcast();
+      const sl = S.slides[S.idx]; if (sl && sl.kind === 'head' && sl.n !== S.head) { sl.n = S.head; broadcast(); }
+      drawMore();
+    } catch (e) { $('moMsg').textContent = '✕ ' + e.message; }
+  }
+  $('moLoad').onclick = () => loadDash(false);
+  setInterval(() => { if ($('hcAuto').checked && $('moPin').value.trim()) loadDash(true); }, 60000);
+  if ($('moPin').value) setTimeout(() => loadDash(true), 2500);
+  const bdNames = () => { const b = ((dash && dash.extra && dash.extra.birthdays) || []).map(x => x.name); return b.concat($('bdExtra').value.split(',').map(x => x.trim()).filter(Boolean)); };
+  function drawMore() {
+    const b = (dash && dash.extra && dash.extra.birthdays) || null;
+    if (b) $('bdList').textContent = b.length ? b.map(x => x.name + ' (' + x.birthday + (x.inDays ? ', in ' + x.inDays + ' day' + (x.inDays > 1 ? 's' : '') : ', today') + ')').join(' · ') : 'No birthdays in the next 7 days.';
+    const ts = (lib && lib.testimonies) || [];
+    $('tsList').innerHTML = ts.length ? ts.map((t, i) => `<div class="ann" data-ts="${i}"><span>🙌</span><div>${esc(t.name)}<div class="hint" style="margin:0">${esc(String(t.text).slice(0, 90))}${String(t.text).length > 90 ? '…' : ''}</div></div></div>`).join('') : '<p class="hint">No approved testimonies yet.</p>';
+  }
+  $('bdGo').onclick = () => { const n = bdNames(); if (!n.length) { $('moMsg').textContent = 'No birthday names yet: load with your PIN or type names.'; return; } showOne({ kind: 'bday', names: n, title: 'Happy Birthday' }); };
+  $('hcGo').onclick = () => { if (S.head == null) { $('moMsg').textContent = 'Type your PIN and press Load first.'; return; } showOne({ kind: 'head', n: S.head, title: 'Present today' }); };
+  $('tsList').onclick = e => { const d = e.target.closest('[data-ts]'); if (!d) return; const t = lib.testimonies[+d.dataset.ts]; showOne({ kind: 'testi', name: t.name, text: t.text, title: 'Testimony' }); };
+
+  // ----- live Bible quiz (players on their phones) -----
+  const QBANK = [
+    ['Who was swallowed by a great fish?', ['Jonah', 'Elijah', 'Peter', 'Daniel'], 0], ['How many days and nights did it rain in the flood?', ['7', '12', '40', '100'], 2],
+    ['Who led the Israelites out of Egypt?', ['Joshua', 'Moses', 'Aaron', 'Abraham'], 1], ['What is the first book of the Bible?', ['Exodus', 'Psalms', 'Genesis', 'Matthew'], 2],
+    ['Who killed Goliath?', ['Saul', 'Samson', 'Jonathan', 'David'], 3], ['Where was Jesus born?', ['Nazareth', 'Bethlehem', 'Jerusalem', 'Galilee'], 1],
+    ['How many disciples did Jesus choose?', ['7', '10', '12', '70'], 2], ['Who denied Jesus three times?', ['Peter', 'John', 'Thomas', 'Judas'], 0],
+    ['What did Jesus turn water into at Cana?', ['Milk', 'Oil', 'Wine', 'Honey'], 2], ['Who was thrown into the lions\u2019 den?', ['Joseph', 'Daniel', 'Shadrach', 'Jeremiah'], 1],
+    ['In which garden did God place Adam and Eve?', ['Gethsemane', 'Eden', 'Canaan', 'Goshen'], 1], ['Who built the ark?', ['Noah', 'Moses', 'Abraham', 'Lot'], 0],
+    ['What is the last book of the Bible?', ['Jude', 'Acts', 'Malachi', 'Revelation'], 3], ['Who was the mother of Jesus?', ['Martha', 'Elizabeth', 'Mary', 'Anna'], 2],
+    ['Which apostle wrote the most letters in the New Testament?', ['Peter', 'Paul', 'John', 'James'], 1], ['What did God create on the first day?', ['Light', 'Animals', 'Man', 'The sea'], 0],
+    ['Who betrayed Jesus?', ['Peter', 'Judas Iscariot', 'Thomas', 'Barabbas'], 1], ['How many books are in the Bible?', ['39', '27', '66', '73'], 2],
+    ['\u201cThe LORD is my shepherd\u201d begins which Psalm?', ['Psalm 1', 'Psalm 23', 'Psalm 91', 'Psalm 121'], 1], ['Who was Abraham\u2019s wife?', ['Rebekah', 'Rachel', 'Sarah', 'Leah'], 2],
+    ['In which river was Jesus baptised?', ['Nile', 'Jordan', 'Euphrates', 'Tigris'], 1], ['Who baptised Jesus?', ['Peter', 'John the Baptist', 'Andrew', 'Elijah'], 1],
+    ['How many loaves fed the five thousand?', ['Two', 'Five', 'Seven', 'Twelve'], 1], ['Whose strength was in his hair?', ['Samson', 'Gideon', 'Goliath', 'Absalom'], 0],
+    ['Which city\u2019s walls fell after the people marched around it?', ['Jericho', 'Babylon', 'Nineveh', 'Ai'], 0], ['Who was the first king of Israel?', ['David', 'Solomon', 'Saul', 'Samuel'], 2],
+    ['What is the shortest verse in the Bible?', ['God is love', 'Jesus wept', 'Pray always', 'Rejoice evermore'], 1], ['Who climbed a sycamore tree to see Jesus?', ['Nicodemus', 'Zacchaeus', 'Bartimaeus', 'Matthew'], 1],
+    ['Which of these is NOT a fruit of the Spirit (Galatians 5)?', ['Love', 'Joy', 'Wealth', 'Peace'], 2], ['Who was sold into Egypt by his brothers?', ['Benjamin', 'Joseph', 'Reuben', 'Judah'], 1],
+    ['On which day did Jesus rise from the dead?', ['The first day', 'The second day', 'The third day', 'The seventh day'], 2], ['What did Moses receive on Mount Sinai?', ['A staff', 'The Ten Commandments', 'Manna', 'A crown'], 1],
+    ['Which disciple doubted the risen Jesus?', ['Thomas', 'Philip', 'Andrew', 'Bartholomew'], 0], ['Who wrote most of the Psalms?', ['Solomon', 'Moses', 'David', 'Asaph'], 2],
+    ['Who said, \u201cWhither thou goest, I will go\u201d?', ['Naomi', 'Ruth', 'Esther', 'Hannah'], 1], ['What did the prodigal son long to eat?', ['Bread', 'Fish', 'The husks the swine ate', 'Figs'], 2],
+    ['\u201cFor God so loved the ___\u201d (John 3:16)', ['church', 'world', 'nations', 'poor'], 1], ['Which king was known for his great wisdom?', ['Saul', 'Solomon', 'Hezekiah', 'Josiah'], 1],
+    ['What was Saul of Tarsus later called?', ['Peter', 'Paul', 'Silas', 'Barnabas'], 1], ['Who was taken up to heaven in a chariot of fire?', ['Enoch', 'Elisha', 'Elijah', 'Moses'], 2]
+  ];
+  const QZ = { on: false, peer: null, code: '', players: new Map(), qs: [], i: -1, phase: 'join', ends: 0, ans: new Map(), t: 0 };
+  const qzUrl = () => APP_URL + 'bible.html?quiz=' + QZ.code;
+  const qzBoard = () => [...QZ.players.values()].sort((a, b) => b.score - a.score).slice(0, 10).map(p => ({ name: p.name, score: p.score }));
+  const qzSend = m => QZ.players.forEach(p => { try { p.conn.open && p.conn.send(m); } catch (e) { } });
+  function qzSlide(extra) {
+    const q = QZ.qs[QZ.i] || {};
+    const base = { kind: 'quiz', title: 'Bible quiz', phase: QZ.phase, code: QZ.code, url: qzUrl(), n: QZ.players.size, names: [...QZ.players.values()].slice(-14).map(p => p.name), i: QZ.i, total: QZ.qs.length };
+    if (QZ.phase === 'q' || QZ.phase === 'reveal') Object.assign(base, { q: q.q, options: q.o, ends: QZ.ends, answered: QZ.ans.size });
+    if (QZ.phase === 'reveal') { const c = [0, 0, 0, 0]; QZ.ans.forEach(a => c[a.k]++); Object.assign(base, { correct: q.c, counts: c }); }
+    if (QZ.phase === 'board') Object.assign(base, { board: qzBoard(), final: QZ.i >= QZ.qs.length - 1 });
+    showOne(Object.assign(base, extra || {}));
+    $('qzState').textContent = QZ.phase === 'join' ? QZ.players.size + ' joined · code ' + QZ.code.toUpperCase() : QZ.phase === 'q' ? 'Question ' + (QZ.i + 1) + ' · ' + QZ.ans.size + '/' + QZ.players.size + ' answered' : QZ.phase === 'reveal' ? 'Answer shown' : 'Scores';
+  }
+  function qzReveal() {
+    if (QZ.phase !== 'q') return; clearTimeout(QZ.t); QZ.phase = 'reveal';
+    const q = QZ.qs[QZ.i];
+    QZ.players.forEach((p, id) => { const a = QZ.ans.get(id), ok = !!a && a.k === q.c, pts = ok ? 500 + Math.round(500 * Math.max(0, QZ.ends - a.at) / 20000) : 0; p.score += pts; try { p.conn.open && p.conn.send({ t: 'reveal', ok, pts, score: p.score, correct: q.o[q.c] }); } catch (e) { } });
+    qzSlide();
+  }
+  function qzNext() {
+    if (QZ.phase === 'q') return qzReveal();
+    if (QZ.phase === 'reveal') { QZ.phase = 'board'; qzSlide(); const b = qzBoard(); QZ.players.forEach(p => { try { p.conn.send({ t: 'board', rank: [...QZ.players.values()].sort((x, y) => y.score - x.score).indexOf(p) + 1, score: p.score, of: QZ.players.size, final: QZ.i >= QZ.qs.length - 1 }); } catch (e) { } }); return; }
+    if (QZ.i >= QZ.qs.length - 1) { qzEnd(); return; }
+    QZ.i++; QZ.phase = 'q'; QZ.ans = new Map(); QZ.ends = Date.now() + 20000;
+    const q = QZ.qs[QZ.i]; qzSend({ t: 'q', i: QZ.i, total: QZ.qs.length, q: q.q, o: q.o, ends: QZ.ends });
+    clearTimeout(QZ.t); QZ.t = setTimeout(qzReveal, 20500); qzSlide();
+    $('qzNext').textContent = 'Show answer ▶';
+  }
+  function qzEnd() { clearTimeout(QZ.t); qzSend({ t: 'end' }); if (QZ.peer) { try { QZ.peer.destroy(); } catch (e) { } } QZ.on = false; QZ.peer = null; $('qzCtl').hidden = true; $('qzStart').disabled = false; S.mode = 'logo'; broadcast(); }
+  $('qzStart').onclick = () => {
+    const own = $('qzOwn').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a.length >= 6 && a[0]).map(a => ({ q: a[0], o: a.slice(1, 5), c: Math.max(0, Math.min(3, (+a[5] || 1) - 1)) }));
+    const bank = QBANK.map(x => ({ q: x[0], o: x[1], c: x[2] })).sort(() => Math.random() - .5);
+    QZ.qs = (own.length ? own : bank).slice(0, own.length ? own.length : +$('qzN').value);
+    const a = 'abcdefghjkmnpqrstuvwxyz23456789'; QZ.code = ''; crypto.getRandomValues(new Uint8Array(5)).forEach(x => QZ.code += a[x % a.length]);
+    QZ.players = new Map(); QZ.i = -1; QZ.phase = 'join'; QZ.on = true;
+    const go = () => {
+      const peer = QZ.peer = new Peer('ekd-quiz-' + QZ.code, { debug: 0 });
+      peer.on('connection', c => {
+        c.on('data', m => {
+          if (!m || !QZ.on) return;
+          if (m.t === 'join') { const name = String(m.name || 'Player').slice(0, 20); QZ.players.set(c.peer, Object.assign(QZ.players.get(c.peer) || { score: 0 }, { name, conn: c })); c.send({ t: 'joined', name }); if (QZ.phase === 'join') qzSlide(); else $('qzState').textContent = QZ.players.size + ' players'; }
+          if (m.t === 'ans' && QZ.phase === 'q' && m.i === QZ.i && !QZ.ans.has(c.peer) && QZ.players.has(c.peer)) { QZ.ans.set(c.peer, { k: +m.k, at: Date.now() }); c.send({ t: 'got' }); qzSlide(); if (QZ.ans.size >= QZ.players.size) setTimeout(qzReveal, 800); }
+        });
+        c.on('close', () => { });
+      });
+      peer.on('open', () => { $('qzCtl').hidden = false; $('qzStart').disabled = true; $('qzNext').textContent = 'Start ▶'; qzSlide(); });
+      peer.on('error', e => { $('qzState').textContent = 'Connection problem: ' + e.type; });
+    };
+    if (window.Peer) go(); else { const x = document.createElement('script'); x.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; x.onload = go; x.onerror = () => { $('qzState').textContent = 'No internet: the quiz needs the internet.'; $('qzCtl').hidden = false; }; document.head.appendChild(x); }
+  };
+  $('qzNext').onclick = qzNext; $('qzBoard').onclick = () => { if (QZ.phase === 'q') qzReveal(); QZ.phase = 'board'; qzSlide(); $('qzNext').textContent = 'Next question ▶'; };
+  $('qzEnd').onclick = qzEnd;
+  const _qzSlide = qzSlide; // keep the button text in step
+  setInterval(() => { if (QZ.on) $('qzNext').textContent = QZ.phase === 'join' ? 'Start ▶' : QZ.phase === 'q' ? 'Show answer ▶' : QZ.phase === 'reveal' ? '🏆 Scores ▶' : QZ.i >= QZ.qs.length - 1 ? 'Finish' : 'Next question ▶'; }, 500);
+
+  // ----- live sermon notes for members' phones -----
+  const LN = { peer: null, conns: new Set(), last: '' };
+  $('lnOn').onchange = () => {
+    if (!$('lnOn').checked) { if (LN.peer) { try { LN.peer.destroy(); } catch (e) { } } LN.peer = null; LN.conns.clear(); $('lnState').textContent = ''; return; }
+    const go = () => {
+      const peer = LN.peer = new Peer('ekd-notes', { debug: 0 });
+      peer.on('open', () => { $('lnState').textContent = '● Sharing'; });
+      peer.on('connection', c => { c.on('open', () => { LN.conns.add(c); LN.last = ''; $('lnState').textContent = '● Sharing · ' + LN.conns.size + ' phone(s)'; }); c.on('close', () => { LN.conns.delete(c); $('lnState').textContent = '● Sharing · ' + LN.conns.size + ' phone(s)'; }); });
+      peer.on('error', e => { $('lnState').textContent = e.type === 'unavailable-id' ? 'Already shared from another computer.' : 'Connection problem.'; });
+    };
+    if (window.Peer) go(); else { const x = document.createElement('script'); x.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; x.onload = go; document.head.appendChild(x); }
+  };
+  setInterval(() => {
+    if (!LN.peer || !LN.conns.size || !window.__test || !__test.sermon) return;
+    const st = __test.sermon._st(); const msg = st ? { t: 'notes', title: st.title || '', points: (st.points || []).map(p => p.text), scriptures: st.scriptures || [], live: __test.sermon.rec } : { t: 'notes', points: [], scriptures: [], live: false };
+    const k = JSON.stringify(msg); if (k === LN.last) return; LN.last = k;
+    LN.conns.forEach(c => { try { c.open && c.send(msg); } catch (e) { } });
+  }, 2500);
   function drawLib() {
     const sets = lib.setlists || [];
     $('songList').innerHTML = sets.length ? sets.map((st, si) => `<div class="grp"><h4>${esc(fmtDay(st.date))} · ${esc(st.service || '')}</h4>${st.notes ? `<div class="hint" style="margin:0 0 4px">${esc(st.notes)}</div>` : ''}
