@@ -183,6 +183,7 @@ body.screen{background:#000;overflow:hidden;cursor:none}
     <div class="card">
       <h3>What the pastor is saying</h3>
       <div id="transcript"><span class="i">Tap “Start listening”. When the pastor mentions a scripture, it appears here and on the screen.</span></div>
+      <div class="bar" title="Microphone level: it should move when someone speaks"><i id="lvl" style="transition:width .08s"></i></div>
       <div id="micStatus" class="status"></div>
     </div>
     <div class="card scroll" style="flex:1">
@@ -227,6 +228,9 @@ body.screen{background:#000;overflow:hidden;cursor:none}
       <div id="offTxt" class="hint" style="margin:0">King James Version. Books load from the internet when needed.</div>
       <div class="bar"><i id="offBar"></i></div>
       <button class="btn" id="offBtn" style="margin-top:8px;width:100%">⬇ Save whole Bible for offline use (4 MB)</button>
+      <div id="qTxt" class="hint" style="margin-top:10px">Quote recognition: getting the Bible ready…</div>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="quotes" checked> Recognise verses quoted without the reference</label>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" id="songsRec" checked> Recognise songs from our song lists when they are sung</label>
       <div id="olTxt" class="hint" style="margin-top:10px">Listening: checking whether this computer can listen without internet…</div>
       <button class="btn" id="olBtn" style="margin-top:6px;width:100%" hidden>🎤 Set up offline listening</button>
     </div>
@@ -382,6 +386,58 @@ async function getPassage(r) {
   return { ref: r, verses, chapLen: chap.length };
 }
 
+/* ================= QUOTE DETECTION (verse spoken without its reference) ================= */
+const QSTOP = new Set('the and of a an to in that he she it they them their theirs is are was were be been being shall will would should may might can could do does did doth done have has hath had having not no nor for with his her hers him i me my mine you your yours thee thou thy thine ye we us our ours this these those there here which who whom whose what all so as but on at by from unto upon out up said say saith says let also even now then when if or into over under about after before again any every come came go went one two because how why where while than more most very just only own same such too well yea lo behold oh o'.split(' '));
+function stem(w) {
+  w = w.toLowerCase().replace(/[^a-z]/g, '');
+  if (w.length < 3 || QSTOP.has(w)) return '';
+  for (const suf of ['eth', 'est', 'ing', 'ed', 'es', 's']) { if (w.length - suf.length >= 3 && w.endsWith(suf)) { w = w.slice(0, -suf.length); break; } }
+  if (w.length > 3 && w.endsWith('e')) w = w.slice(0, -1);
+  return w;
+}
+const qtoks = t => String(t).split(/[^A-Za-z']+/).map(stem).filter(Boolean);
+const QI = { ready: false, building: false, vocab: new Map(), df: [], post: [], verses: [], seqs: [] };
+async function buildQuoteIndex(onProgress) {
+  if (QI.ready || QI.building) return QI.ready; QI.building = true;
+  try {
+    for (const b of BOOKS) {
+      const data = await loadBook(b);
+      data.forEach((ch, ci) => ch.forEach((t, vi) => {
+        const id = QI.verses.length; QI.verses.push([b.i, ci + 1, vi + 1]);
+        const seq = qtoks(t).map(w => { let k = QI.vocab.get(w); if (k === undefined) { k = QI.vocab.size; QI.vocab.set(w, k); QI.df.push(0); QI.post.push([]); } return k; });
+        QI.seqs.push(seq);
+        new Set(seq).forEach(k => { QI.df[k]++; QI.post[k].push(id); });
+      }));
+      if (onProgress) onProgress(b.i + 1);
+    }
+    const N = QI.verses.length; QI.idf = QI.df.map(d => Math.log(N / d)); QI.ready = true;
+  } catch (e) { QI.verses = []; QI.seqs = []; QI.vocab = new Map(); QI.df = []; QI.post = []; }
+  QI.building = false; return QI.ready;
+}
+// weighted longest common subsequence of word ids (order matters, gaps allowed)
+function wlcs(a, b, idf) {
+  const m = a.length, n = b.length, prev = new Float64Array(n + 1), cur = new Float64Array(n + 1);
+  for (let i = 1; i <= m; i++) { for (let j = 1; j <= n; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + idf[a[i - 1]] : Math.max(prev[j], cur[j - 1]); prev.set(cur); }
+  return prev[n];
+}
+function quoteMatch(text, opts) {
+  if (!QI.ready) return null;
+  const toks = qtoks(text).map(w => QI.vocab.get(w)).filter(k => k !== undefined);
+  if (toks.length < 3) return null;
+  const score = new Map();
+  new Set(toks).forEach(k => { const w = QI.idf[k]; if (QI.df[k] > 4000) return; QI.post[k].forEach(id => score.set(id, (score.get(id) || 0) + w)); });
+  const top = [...score.entries()].sort((x, y) => y[1] - x[1]).slice(0, 40);
+  const ranked = top.map(([id]) => ({ id, s: wlcs(toks, QI.seqs[id], QI.idf), n: 0 })).sort((x, y) => y.s - x.s);
+  if (!ranked.length) return null;
+  const best = ranked[0], second = ranked[1] ? ranked[1].s : 0;
+  const need = (opts && opts.min) || 15;
+  // strong enough, clearly better than the next verse, and at least 4 matching words
+  const matched = (() => { const a = toks, b = QI.seqs[best.id]; const set = new Set(b); return new Set(a.filter(k => set.has(k))).size; })();
+  if (best.s < need || matched < 4 || best.s < second * 1.2) return null;
+  const [bi, c, v] = QI.verses[best.id];
+  return { book: BOOKS[bi], ch: c, v1: v, v2: 0, score: best.s, second };
+}
+
 /* ================= SLIDES ================= */
 const S = { kind: 'verse', passage: null, song: null, slides: [], idx: 0, mode: 'text', theme: 'gold', size: 1, maxWords: 50 };
 const wc = s => s.split(/\s+/).length;
@@ -414,7 +470,7 @@ function paint(el, st) {
   el.classList.add('k-' + kind);
   if (kind === 'lyrics') { ref.innerHTML = esc(sl.title) + (sl.part ? `<small>${esc(sl.part)}</small>` : ''); txt.innerHTML = sl.lines.map(esc).join('<br>'); }
   else if (kind === 'ann') { ref.innerHTML = esc(sl.title); txt.textContent = sl.text || ''; }
-  else { ref.innerHTML = esc(sl.ref) + '<small>KJV</small>'; txt.innerHTML = sl.verses.map(v => `<sup>${v.n}</sup>${esc(v.t)}`).join(' '); }
+  else { if (!sl.verses) { el.classList.add('mode-logo'); return; } ref.innerHTML = esc(sl.ref || '') + '<small>KJV</small>'; txt.innerHTML = sl.verses.map(v => `<sup>${v.n}</sup>${esc(v.t)}`).join(' '); }
   // fit text: largest size that fits
   const lower = st.theme === 'lower';
   const maxH = lower ? 330 : 1080 - 160 - ref.offsetHeight - 34 - 60, maxW = lower ? 1640 : 1660;
@@ -431,6 +487,7 @@ function state() {
 }
 
 /* ================= PROJECTOR MODE ================= */
+const BUILD = '2026.12.25-3';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
 if (location.hash === '#screen') {
   document.body.classList.add('screen');
@@ -441,7 +498,7 @@ if (location.hash === '#screen') {
   let last = null;
   const show = st => { last = st; document.fonts.ready.then(() => paint(el, st)); };
   show({ theme: 'gold', size: 1, mode: 'logo', slide: null });
-  if (chan) { chan.onmessage = e => { if (e.data.type === 'state') show(e.data.st); }; chan.postMessage({ type: 'hello' }); }
+  if (chan) { chan.onmessage = e => { if (e.data.type === 'state') { if (e.data.v && e.data.v !== BUILD) { location.reload(); return; } show(e.data.st); } }; chan.postMessage({ type: 'hello' }); }
   const fs = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); };
   addEventListener('dblclick', fs);
   addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') fs(); else if (chan) chan.postMessage({ type: 'key', key: e.key }); });
@@ -470,7 +527,7 @@ function initControl() {
   function broadcast() {
     const st = state();
     document.fonts.ready.then(() => paint(pv, st));
-    if (chan) chan.postMessage({ type: 'state', st });
+    if (chan) chan.postMessage({ type: 'state', st, v: BUILD });
     $('pos').textContent = S.slides.length ? `${S.idx + 1} / ${S.slides.length}` : '–';
     $('liveRef').textContent = st.slide ? slideLabel(st.slide) + (loop.on ? '  · announcements playing' : '') : (S.mode === 'logo' ? 'Logo screen' : 'No scripture yet');
     $('livePill').textContent = S.mode === 'black' ? 'BLACK' : S.mode === 'logo' ? 'LOGO' : st.slide ? 'ON SCREEN' : 'READY';
@@ -648,6 +705,17 @@ function initControl() {
   /* ---------- offline download ---------- */
   async function offState() { const k = await idb.keys(); const n = BOOKS.filter(b => k.includes(b.file)).length; $('offBar').style.width = (n / 66 * 100) + '%'; $('offTxt').textContent = n === 66 ? 'King James Version · the whole Bible is saved on this computer. Works without internet.' : `King James Version · ${n} of 66 books saved on this computer.`; if (n === 66) $('offBtn').hidden = true; return n; }
   offState(); window.__offState = offState;
+  // keep the whole Bible on this computer so quoted verses can be recognised
+  (async () => {
+    const k = await idb.keys(); const missing = BOOKS.filter(b => !k.includes(b.file));
+    if (missing.length && navigator.onLine !== false) {
+      const q = missing.slice(); const w = async () => { while (q.length) { const b = q.shift(); try { await loadBook(b); } catch (e) { } } };
+      await Promise.all([w(), w(), w()]); offState();
+    }
+    const k2 = await idb.keys();
+    if (BOOKS.every(b => k2.includes(b.file))) { $('qTxt').textContent = 'Preparing quote recognition…'; await buildQuoteIndex(); $('qTxt').textContent = QI.ready ? '✅ Quoted verses are recognised, even without the reference.' : 'Quote recognition could not start.'; }
+    else $('qTxt').textContent = 'Save the whole Bible (button above) so quoted verses can be recognised.';
+  })();
   $('offBtn').onclick = async () => {
     $('offBtn').disabled = true; let done = 0;
     const queue = BOOKS.slice();
@@ -688,7 +756,7 @@ function initControl() {
     try {
       const st = await SR.available({ langs: [olLang()], processLocally: true });
       ol.ok = st === 'available';
-      if (ol.ok) { $('olTxt').textContent = '✅ Offline listening is ready on this computer.'; $('olBtn').hidden = true; }
+      if (ol.ok) { $('olTxt').textContent = '✅ Offline listening is ready. It is used only when there is no internet.'; $('olBtn').hidden = true; }
       else if (st === 'downloadable' || st === 'downloading') { $('olTxt').textContent = st === 'downloading' ? 'Downloading the offline listening model…' : 'This computer can listen without internet after a one-time download.'; $('olBtn').hidden = st === 'downloading'; }
       else { $('olTxt').textContent = 'Listening uses the internet on this computer. Typing references works offline.'; $('olBtn').hidden = true; }
     } catch (e) { $('olTxt').textContent = 'Listening uses the internet on this computer. Typing references works offline.'; }
@@ -714,6 +782,50 @@ function initControl() {
     while (box.children.length > 40) box.lastChild.remove();
     getPassage(r).then(p => { d.insertAdjacentHTML('beforeend', `<div class="t">${esc(p.verses[0].t.slice(0, 120))}${p.verses[0].t.length > 120 ? '…' : ''}</div>`); }).catch(e => d.insertAdjacentHTML('beforeend', `<div class="t" style="color:#c0392b">${esc(e.message)}</div>`));
   }
+  const qwin = { words: [], last: 0, lastRun: 0 };
+  function quoteCheck(text, isFinal) {
+    if (!$('quotes').checked || !QI.ready) return [];
+    const now = Date.now();
+    if (now - qwin.last > 8000) qwin.words = [];           // a pause starts a new sentence
+    qwin.last = now;
+    const all = qwin.words.concat(String(text).split(/\s+/)).slice(-40);
+    if (isFinal) qwin.words = all;
+    else if (now - qwin.lastRun < 900) return [];
+    qwin.lastRun = now;
+    const m = quoteMatch(all.join(' ')); if (!m) return [];
+    if (isFinal) qwin.words = [];
+    m.text = '“…' + all.slice(-8).join(' ') + '…”'; m.quote = true;
+    return [m];
+  }
+  // recognise a song from the church's song lists when the worship leader starts singing it
+  const sw = { words: [], last: 0, lastRun: 0, lastShown: 0 };
+  function songLines() {
+    const out = [], seen = new Set();
+    (lib.setlists || []).forEach((st, si) => (st.songs || []).forEach(sg => { if (!sg.lyrics || seen.has(sg.title)) return; seen.add(sg.title);
+      lyricSlides(sg.title, sg.lyrics).forEach((sl, k) => sl.lines.forEach(line => { const t = qtoks(line); if (t.length >= 2) out.push({ sg, si, k, t }); })); }));
+    return out;
+  }
+  function songCheck(text, isFinal) {
+    if (!$('songsRec').checked) return false;
+    const now = Date.now(); if (now - sw.last > 8000) sw.words = []; sw.last = now;
+    const all = sw.words.concat(String(text).split(/\s+/)).slice(-24); if (isFinal) sw.words = all;
+    else if (now - sw.lastRun < 900) return false;
+    sw.lastRun = now;
+    const heard = qtoks(all.join(' ')); if (heard.length < 3) return false;
+    let best = null;
+    for (const L of songLines()) {
+      const lcs = (() => { const a = heard, b = L.t, prev = new Array(b.length + 1).fill(0); for (let i = 1; i <= a.length; i++) { let dg = 0; for (let j = 1; j <= b.length; j++) { const tmp = prev[j]; prev[j] = a[i - 1] === b[j - 1] ? dg + 1 : Math.max(prev[j], prev[j - 1]); dg = tmp; } } return prev[b.length]; })();
+      const sc = lcs / L.t.length;
+      if (lcs >= 3 && sc >= 0.6 && (!best || lcs + sc > best.lcs + best.sc)) best = { ...L, lcs, sc };
+    }
+    if (!best) return false;
+    const showing = S.kind === 'lyrics' && S.song && S.song.song === best.sg;
+    if (showing) { if (best.k !== S.idx) go(best.k); return true; }
+    if (now - sw.lastShown < 15000) return false;
+    sw.lastShown = now; sw.words = [];
+    showSong(best.sg, best.si); if (best.k) go(best.k); flashStatus('Song recognised: ' + best.sg.title);
+    return true;
+  }
   function handleSpeech(text, isFinal) {
     let refs = parseRefs(text, true);
     let html = esc(text);
@@ -721,6 +833,18 @@ function initControl() {
       const vo = parseVerseOnly(text);
       if (vo && vo.v1 >= 1 && vo.v1 <= S.passage.chapLen) refs = [{ book: S.passage.ref.book, ch: S.passage.ref.ch, v1: vo.v1, v2: vo.v2 && vo.v2 > vo.v1 ? Math.min(vo.v2, S.passage.chapLen) : 0, text: vo.text }];
     }
+    if (!refs.length && songCheck(text, isFinal)) { if (isFinal) { lines.push({ html: esc(text) }); interim = ''; } else interim = text; drawTranscript(); return; }
+    if (!refs.length) {
+      const q = quoteCheck(text, isFinal);
+      if (q.length) {
+        const m = q[0];
+        // the verse is already on screen in the current passage: just move to its slide
+        if (S.kind === 'verse' && S.passage && S.passage.ref.book === m.book && S.passage.ref.ch === m.ch) {
+          const j = S.slides.findIndex(sl => sl.some(x => x.n === m.v1)); if (j >= 0) { if (j !== S.idx) go(j); q.length = 0; }
+        }
+        refs = q;
+      }
+    } else qwin.words = [];
     refs.forEach(r => {
       const key = refKey(r), now = Date.now();
       // a later, more complete form of the same reference replaces the earlier one (e.g. "John 3" then "John 3:16")
@@ -728,6 +852,7 @@ function initControl() {
       if (t && now - t < 25000) return;
       recent.set(key, now);
       if (!isFinal && !r.v1) return; // wait for the verse number before acting on interim speech
+      if (r.quote && t && now - t < 60000) return;
       addDetected(r, r.text);
       if ($('autoShow').checked) showRef(r).then(p => p && flashStatus('On screen: ' + refLabel(r)));
     });
@@ -739,16 +864,51 @@ function initControl() {
     follow.feed(isFinal ? text : '');
     drawTranscript();
   }
+  // microphone level meter: shows whether the laptop is hearing any sound at all
+  const meter = { stream: null, ctx: null, raf: 0, level: 0,
+    async start() {
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)(); const an = this.ctx.createAnalyser(); an.fftSize = 512;
+        this.ctx.createMediaStreamSource(this.stream).connect(an); const buf = new Uint8Array(an.fftSize);
+        const loop = () => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); this.level = m / 128; $('lvl').style.width = Math.min(100, this.level * 250) + '%'; if (this.level > 0.06) mic.heardSound = Date.now(); this.raf = requestAnimationFrame(loop); };
+        loop(); return true;
+      } catch (e) {
+        if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) status('Microphone blocked. Click the 🔒 icon at the left of the address bar, set Microphone to Allow, then refresh the page.', true);
+        else if (e && e.name === 'NotFoundError') status('No microphone found. Plug one in, or choose it in Windows Sound settings → Input.', true);
+        else status('Could not open the microphone: ' + (e && e.message || e), true);
+        return false;
+      }
+    },
+    stop() { cancelAnimationFrame(this.raf); try { this.stream && this.stream.getTracks().forEach(t => t.stop()); } catch (e) { } try { this.ctx && this.ctx.close(); } catch (e) { } this.stream = null; $('lvl').style.width = '0%'; }
+  };
   const mic = {
-    on: false, rec: null, restarts: 0,
-    start() {
+    on: false, rec: null, local: false, heardSound: 0, gotWords: 0, dog: null,
+    async start() {
       if (!SR) { status('This browser cannot listen. Please open this page in Google Chrome or Microsoft Edge.', true); return; }
-      const rec = new SR(); this.rec = rec; this.on = true;
-      rec.lang = $('lang').value; rec.continuous = true;
-      if (ol.ok && 'processLocally' in rec) { rec.processLocally = true; rec.lang = olLang(); }
-      else if (navigator.onLine === false) { status('No internet: listening cannot work right now. Type the references instead (press /).', true); this.on = false; return; } rec.interimResults = true; rec.maxAlternatives = 1;
+      this.on = true; $('micBtn').classList.add('on'); $('micTxt').textContent = 'Listening… tap to stop';
+      if (!(await meter.start())) { this.stop(true); return; }
+      // online listening when there is internet; the on-device model only when offline
+      this.local = navigator.onLine === false && ol.ok;
+      if (navigator.onLine === false && !ol.ok) { status('No internet: listening cannot work right now. Type the references instead (press /).', true); this.stop(true); return; }
+      this.gotWords = Date.now(); this.begin();
+      clearInterval(this.dog);
+      this.dog = setInterval(() => { // sound is coming in but no words for 12 s → try the other way of listening
+        if (!this.on) return;
+        const quiet = Date.now() - this.gotWords > 12000 && Date.now() - this.heardSound < 3000;
+        if (quiet && (ol.ok || this.local)) { this.local = !this.local; this.gotWords = Date.now(); status(this.local ? 'Trying offline listening…' : 'Trying online listening…'); try { this.rec.abort(); } catch (e) { } }
+        else if (quiet) { status('The microphone hears sound but no words are coming back. Check the internet, or speak closer to the microphone.', true); this.gotWords = Date.now(); }
+      }, 3000);
+      status(this.local ? 'Listening (offline)…' : 'Listening…'); drawTranscript();
+    },
+    begin() {
+      const rec = new SR(); this.rec = rec;
+      rec.lang = this.local ? olLang() : $('lang').value; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+      if ('processLocally' in rec) rec.processLocally = this.local;
       let lastInterimParse = '';
       rec.onresult = e => {
+        this.gotWords = Date.now();
+        if ($('micStatus').classList.contains('err')) status(this.local ? 'Listening (offline)…' : 'Listening…');
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const t = e.results[i][0].transcript;
           if (e.results[i].isFinal) handleSpeech(t.trim(), true);
@@ -756,21 +916,25 @@ function initControl() {
         }
       };
       rec.onerror = e => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { status('Microphone blocked. Click the 🔒 or 🎤 icon in the address bar and allow the microphone.', true); this.stop(); }
-        else if (e.error === 'network' || e.error === 'language-not-supported') status('Listening needs internet. Check the connection — typing references still works.', true);
-        else if (e.error === 'audio-capture') { status('No microphone found. Plug one in or choose it in Windows sound settings.', true); this.stop(); }
+        if (e.error === 'no-speech' || e.error === 'aborted') return;
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { status('Microphone blocked. Click the 🔒 icon at the left of the address bar, set Microphone to Allow, then refresh the page.', true); this.stop(true); }
+        else if (e.error === 'audio-capture') { status('No microphone found. Plug one in, or choose it in Windows Sound settings → Input.', true); this.stop(true); }
+        else if (this.local) { this.local = false; status('Offline listening failed here; using online listening.'); }
+        else if (e.error === 'network') status('Listening needs internet. Check the connection — typing references still works.', true);
+        else if (e.error === 'language-not-supported') { $('lang').value = 'en-US'; status('That accent is not supported here; switched to English (US).'); }
+        else status('Listening problem: ' + e.error, true);
       };
-      rec.onend = () => { if (this.on) { setTimeout(() => { try { rec.start(); } catch (e) { } }, 250); } };
+      rec.onend = () => { if (this.on) setTimeout(() => { if (this.on) { try { this.begin(); } catch (e) { } } }, 300); };
       try { rec.start(); } catch (e) { }
-      $('micBtn').classList.add('on'); $('micTxt').textContent = 'Listening… tap to stop'; status('Listening…'); drawTranscript();
     },
-    stop() { this.on = false; try { this.rec && this.rec.stop(); } catch (e) { } $('micBtn').classList.remove('on'); $('micTxt').textContent = 'Start listening'; if (!$('micStatus').classList.contains('err')) status('Stopped listening.'); }
+    stop(keepMsg) { this.on = false; clearInterval(this.dog); try { this.rec && this.rec.abort(); } catch (e) { } meter.stop(); $('micBtn').classList.remove('on'); $('micTxt').textContent = 'Start listening'; if (!keepMsg && !$('micStatus').classList.contains('err')) status('Stopped listening.'); }
   };
   $('micBtn').onclick = () => mic.on ? mic.stop() : mic.start();
   if (!SR) status('Tip: to listen to the pastor, open this page in Google Chrome or Microsoft Edge.', true);
   addEventListener('beforeunload', () => mic.stop());
   S.mode = 'logo'; broadcast();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => setTimeout(() => { fetch('bible.html', { cache: 'no-cache' }).catch(() => {}); fetch('icon-512.png').catch(() => {}); }, 1500)).catch(() => {});
+  window.__quote = { quoteMatch, buildQuoteIndex, QI, qtoks };
   window.__test = { parseRefs, parseVerseOnly, wordsToDigits, refLabel, handleSpeech, S, go, showRef };
 }
 </script>
