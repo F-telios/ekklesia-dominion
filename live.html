@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Live Production · The Ekklesia Dominion</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e9b949;--gold2:#f6d27a;--band:#3a2210;--deep:#2a1a0c;--ink:#1c1108;--line:#e8dcc6;--bg:#f7f1e6;--mute:#8a7a64;--ok:#2e7d4f;--red:#c0392b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.role{display:none}
+html[data-role=studio] #studio,html[data-role=out] #stageWrap,html[data-role=cam] #cam{display:block}
+html[data-role=out] body,html[data-role=cam] body{background:#000;overflow:hidden}
+
+/* ================= STAGE (TV / stream picture) ================= */
+#stageWrap{position:fixed;inset:0;background:#000}
+#stageWrap.flexed{display:flex!important;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,177.7778vh);aspect-ratio:16/9;overflow:hidden;container-type:size;background:#000;color:#fff}
+html.hidecur #stage{cursor:none}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#vid.mirror{transform:scaleX(-1)}
+#noCam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;background:radial-gradient(circle at 50% 40%,var(--deep),#000 75%);text-align:center}
+#noCam img{width:26cqh;height:26cqh;border-radius:50%;background:#fff;box-shadow:0 0 9cqh rgba(233,185,73,.4)}
+#noCam h2{margin:0;font-size:5.4cqh;font-weight:900;letter-spacing:.4cqh;text-transform:uppercase;color:var(--gold2)}
+#noCam p{margin:0;font-family:Lora,serif;font-style:italic;font-size:2.8cqh;opacity:.85;max-width:80cqw}
+#noCam small{font-size:2cqh;opacity:.6;margin-top:1cqh}
+/* logo on top */
+#bug{position:absolute;top:3.6cqh;right:2.6cqw;display:flex;align-items:center;gap:1.2cqw;opacity:0;transform:translateY(-2cqh);transition:opacity .6s,transform .6s;pointer-events:none}
+#bug.on{opacity:1;transform:none}
+#bug img{width:9.5cqh;height:9.5cqh;border-radius:50%;background:#fff;box-shadow:0 .4cqh 2cqh rgba(0,0,0,.5)}
+#bug span{font-size:2.5cqh;font-weight:900;letter-spacing:.25cqh;text-transform:uppercase;text-shadow:0 .2cqh 1cqh rgba(0,0,0,.9);max-width:30cqw;line-height:1.15}
+/* lower thirds */
+.lt{position:absolute;left:2.6cqw;right:2.6cqw;bottom:4cqh;display:flex;align-items:stretch;border-radius:1.2cqh;overflow:hidden;box-shadow:0 1cqh 4cqh rgba(0,0,0,.55);opacity:0;transform:translateY(4cqh);transition:opacity .5s,transform .5s,bottom .5s;pointer-events:none}
+#stage.ann-on .lt{bottom:11.2cqh}
+.lt.on{opacity:1;transform:none}
+.lt .tag{flex:none;display:flex;align-items:center;gap:.8cqw;padding:0 1.8cqw;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--ink);font-weight:900;font-size:3cqh;letter-spacing:.1cqh;white-space:nowrap}
+.lt .body{position:relative;flex:1;overflow:hidden;background:linear-gradient(90deg,rgba(18,10,3,.94),rgba(18,10,3,.86))}
+#scr{height:11.5cqh}
+#scr .track{position:absolute;top:50%;left:0;white-space:nowrap;font-family:Lora,serif;font-size:4.4cqh;font-weight:500;will-change:transform;transform:translate(110cqw,-50%)}
+#scr .track sup{font-family:Montserrat,sans-serif;font-size:2.2cqh;font-weight:800;color:var(--gold2);margin:0 .4cqw 0 .9cqw;vertical-align:1.4cqh}
+#scr .body{-webkit-mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97%,transparent)}
+#scr.box{height:auto;max-height:27cqh}
+#scr.box .tag{align-items:flex-start;padding-top:2.2cqh}
+#scr.box .body{background:rgba(18,10,3,.95);-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);max-height:27cqh}
+#scr.box .track{position:relative;top:0;white-space:normal;padding:2cqh 2cqw;font-size:3.7cqh;line-height:1.4;transform:none}
+#scr.box .track .ln{display:block;text-align:center}
+#nameStrip{width:max-content;max-width:70cqw;right:auto;height:auto}
+#nameStrip .body{padding:1.4cqh 2.2cqw;display:flex;flex-direction:column;justify-content:center}
+#nameStrip b{font-size:3.6cqh;font-weight:900;letter-spacing:.1cqh}
+#nameStrip span{font-size:2.3cqh;color:var(--gold2);font-weight:600;margin-top:.3cqh}
+#nameStrip .tag{padding:0 1cqw;font-size:4cqh}
+#ann{position:absolute;left:0;right:0;bottom:0;height:7cqh;display:flex;background:var(--band);transform:translateY(100%);transition:transform .5s;box-shadow:0 -.5cqh 3cqh rgba(0,0,0,.4)}
+#ann.on{transform:none}
+#ann .tag{flex:none;display:flex;align-items:center;padding:0 1.6cqw;background:var(--gold);color:var(--ink);font-weight:900;font-size:2.3cqh;letter-spacing:.2cqh}
+#ann .body{position:relative;flex:1;overflow:hidden}
+#ann .track{position:absolute;top:50%;left:0;white-space:nowrap;font-size:2.9cqh;font-weight:700;will-change:transform;transform:translate(110cqw,-50%)}
+#ann .track i{font-style:normal;color:var(--gold2);margin:0 2cqw}
+#ann .clock{flex:none;display:flex;align-items:center;padding:0 1.4cqw;font-weight:800;font-size:2.6cqh;background:rgba(0,0,0,.35)}
+#liveDot{position:absolute;top:3.6cqh;left:2.6cqw;display:none;align-items:center;gap:.6cqw;background:var(--red);color:#fff;font-weight:900;font-size:2cqh;letter-spacing:.2cqh;padding:.6cqh 1cqw;border-radius:.6cqh}
+#liveDot.on{display:flex}
+#liveDot::before{content:"";width:1.2cqh;height:1.2cqh;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+#outHelp{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;border-radius:9px;font-size:13px;transition:opacity .6s;z-index:5}
+
+/* ================= STUDIO (laptop) ================= */
+#studio header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(90deg,var(--deep),#1c1108);color:#fff;position:sticky;top:0;z-index:3}
+#studio header img{width:42px;height:42px;border-radius:50%;background:#fff}
+#studio header h1{margin:0;font-size:18px;font-weight:900;line-height:1.1}
+#studio header h1 small{display:block;font-size:11px;letter-spacing:2px;color:var(--gold2);font-weight:700}
+.grow{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#888}
+.chip.ok::before{background:#41d17a}.chip.warn::before{background:#f0b429}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;padding:10px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h3 .grow{flex:1}
+.pv{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:3px solid #000}
+.pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pvbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none}
+.btn:hover{border-color:var(--gold);background:#fffaf0}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:var(--gold)}
+.btn.dark{background:var(--deep);color:#fff;border-color:var(--deep)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.big{padding:13px 18px;font-size:15px}
+.btn.sm{padding:6px 10px;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row+.row{margin-top:8px}
+label.opt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:9px 8px;font-weight:700;font-size:13px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--deep);color:#fff}
+input[type=text],input:not([type]),select,textarea{border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;background:#fff;min-width:0}
+textarea{width:100%;min-height:96px;resize:vertical}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0;line-height:1.45}
+.status{font-size:13px;margin-top:8px;font-weight:600;min-height:1em}
+.status.err{color:var(--red)}
+.now{background:#fff8e6;border:1px dashed var(--gold);border-radius:9px;padding:8px 10px;font-size:13px;margin-top:8px}
+.now b{color:#7a5a2a}
+.qr{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.qr #qrBox{width:132px;height:132px;background:#fff;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;overflow:hidden}
+.qr #qrBox img,.qr #qrBox svg{width:120px;height:120px}
+.code{font-size:26px;font-weight:900;letter-spacing:5px;color:var(--deep)}
+.link{font-size:12px;word-break:break-all;color:var(--mute)}
+input[type=range]{accent-color:var(--deep);flex:1}
+ol.steps{margin:0;padding-left:20px;font-size:13px;line-height:1.55}
+ol.steps li{margin-bottom:4px}
+kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:12px}
+
+/* ================= PHONE CAMERA ================= */
+#cam{position:fixed;inset:0;color:#fff}
+#camVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#camTop{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000c,transparent);display:flex;gap:10px;align-items:center}
+#camTop img{width:34px;height:34px;border-radius:50%;background:#fff}
+#camTop b{font-size:14px;line-height:1.15}#camTop b small{display:block;font-size:11px;color:var(--gold2);font-weight:700;letter-spacing:1px}
+#camState{margin-left:auto;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:#444}
+#camState.live{background:var(--red)}
+#camBar{position:absolute;left:0;right:0;bottom:0;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#000d);display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#camBar button,#camBar select{border:0;border-radius:99px;padding:12px 16px;font-weight:800;font-size:14px;background:rgba(255,255,255,.16);color:#fff}
+#camBar select option{color:#000}
+#camBar .go{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--ink);padding:14px 26px;font-size:16px}
+#camMsg2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,420px);text-align:center;font-size:15px;line-height:1.5;background:rgba(0,0,0,.65);padding:18px;border-radius:14px}
+#camMsg2 h2{margin:0 0 6px;font-size:19px;color:var(--gold2)}
+#rotate{display:none}
+@media (orientation:portrait){#rotate.show{display:block;position:absolute;top:70px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-weight:800;font-size:13px;padding:7px 12px;border-radius:99px;white-space:nowrap}}
+</style>
+</head>
+<body>
+
+<!-- ========== STAGE: the picture for the TV and the live stream ========== -->
+<div id="stageWrap" class="role">
+  <div id="stage">
+    <video id="vid" autoplay playsinline muted></video>
+    <div id="noCam"><img src="icon-512.png" alt=""><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p><small id="camMsg"></small></div>
+    <div id="liveDot">LIVE</div>
+    <div id="bug"><img src="icon-192.png" alt=""><span>The Ekklesia Dominion</span></div>
+    <div id="nameStrip" class="lt"><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
+    <div id="scr" class="lt"><div class="tag"><span>📖</span><span id="scrRef"></span></div><div class="body"><div class="track" id="scrTrack"></div></div></div>
+    <div id="ann"><div class="tag">ANNOUNCEMENTS</div><div class="body"><div class="track" id="annTrack"></div></div><div class="clock" id="clock"></div></div>
+  </div>
+  <div id="outHelp">Double-click (or press <b>F</b>) for full screen · drag this window to the TV first</div>
+</div>
+
+<!-- ========== STUDIO: control on the laptop ========== -->
+<div id="studio" class="role">
+  <header>
+    <img src="icon-192.png" alt="">
+    <h1>Live Production<small>THE EKKLESIA DOMINION</small></h1>
+    <div class="grow"></div>
+    <span class="chip" id="chipCam">Camera</span>
+    <span class="chip" id="chipTv">TV window</span>
+    <span class="chip" id="chipSl">Scripture Live</span>
+  </header>
+  <div class="wrap">
+    <div>
+      <div class="card">
+        <h3>📺 Program (what the TV and the stream show)</h3>
+        <div class="pv"><iframe id="pvFrame" title="Preview" allow="camera;microphone;autoplay;fullscreen"></iframe></div>
+        <div class="pvbar">
+          <button class="btn gold big" id="openTv">📺 Open TV / stream window</button>
+          <button class="btn big" id="liveBtn">● LIVE badge</button>
+          <button class="btn big red" id="clearAll">✕ Clear screen</button>
+          <a class="btn big" href="bible.html" target="scriptureLive">📖 Open Scripture Live</a>
+        </div>
+        <p class="hint">The TV window shows the preacher full screen with the scripture and announcements over the picture. Drag it to the TV (or projector), then double-click it for full screen. For Facebook or YouTube, capture that window in OBS Studio (see “How to go live” below).</p>
+      </div>
+
+      <div class="card">
+        <h3>📖 Scripture under the preacher</h3>
+        <label class="opt"><input type="checkbox" id="follow"> Follow Scripture Live automatically (whatever is projected there appears here)</label>
+        <div class="row" style="margin-top:10px">
+          <input id="refIn" placeholder="Type a scripture, e.g. John 3:16-18" style="flex:1" autocomplete="off">
+          <button class="btn dark" id="refGo">Show</button>
+          <button class="btn" id="refHide">Hide</button>
+        </div>
+        <div class="row">
+          <span style="font-size:13px;font-weight:700">Style</span>
+          <div class="seg" style="flex:1"><button data-style="crawl">Scrolling line</button><button data-style="box">Box (2–4 lines)</button></div>
+        </div>
+        <div class="row"><span style="font-size:13px;font-weight:700;width:90px">Speed</span><input type="range" id="scrSpeed" min="3" max="20" step="1"><span id="scrSpeedV" style="font-size:12px;width:26px"></span></div>
+        <div class="now" id="scrNow">Nothing showing yet.</div>
+        <div class="status" id="scrMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3>📢 Announcements ticker<span class="grow"></span><button class="btn sm" id="annToggle">Show</button></h3>
+        <textarea id="annText" placeholder="One announcement per line, e.g.&#10;Prayer Factory — Friday 7 pm&#10;Choir rehearsal — Saturday 4 pm"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" id="annLoad">⬇ Load services &amp; announcements from the church app</button>
+        </div>
+        <div class="row"><span style="font-size:13px;font-weight:700;width:90px">Speed</span><input type="range" id="annSpeed" min="3" max="20" step="1"><span id="annSpeedV" style="font-size:12px;width:26px"></span></div>
+        <div class="status" id="annMsg"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>🎥 Camera</h3>
+        <div class="seg" id="camSeg"><button data-src="phone">📱 Phone</button><button data-src="local">💻 Laptop / USB</button><button data-src="none">⛪ Logo only</button></div>
+        <div id="phoneBox">
+          <div class="qr">
+            <div id="qrBox"></div>
+            <div style="flex:1;min-width:180px">
+              <div style="font-size:12px;font-weight:700;color:var(--mute)">PHONE CODE</div>
+              <div class="code" id="roomCode"></div>
+              <div class="link" id="camLink"></div>
+              <div class="row" style="margin-top:8px"><button class="btn sm" id="copyLink">Copy link</button><a class="btn sm" id="waLink" target="_blank" rel="noopener">WhatsApp</a><button class="btn sm" id="newCode">New code</button></div>
+            </div>
+          </div>
+          <p class="hint">On the camera phone: scan the code (or open the link), tap <b>Start camera</b> and hold the phone sideways on a tripod. Phone and laptop should be on the same Wi-Fi for the best picture; mobile data also works.</p>
+        </div>
+        <div id="localBox" hidden>
+          <div class="row" style="margin-top:10px"><select id="camDev" style="flex:1"><option value="">Default camera</option></select><button class="btn sm" id="camScan">Find cameras</button></div>
+          <p class="hint">Any webcam or capture card plugged into this laptop. Apps such as DroidCam or Iriun also appear here.</p>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="opt"><input type="checkbox" id="camSound"> Play the camera's sound</label>
+          <label class="opt"><input type="checkbox" id="camMirror"> Mirror</label>
+        </div>
+        <p class="hint">Leave the sound off in the church hall (it echoes through the speakers). For the stream, take sound from the mixer into OBS.</p>
+      </div>
+
+      <div class="card">
+        <h3>⛪ Logo &amp; preacher's name</h3>
+        <div class="row"><span style="font-size:13px;font-weight:700">Logo on top</span></div>
+        <div class="seg" id="logoSeg" style="margin-top:6px"><button data-logo="scripture">When scripture shows</button><button data-logo="always">Always</button><button data-logo="off">Off</button></div>
+        <div class="row" style="margin-top:12px"><input id="nsNameIn" placeholder="Preacher, e.g. Apostle …" style="flex:1"></div>
+        <div class="row"><input id="nsSubIn" placeholder="Line 2, e.g. Sunday Service · Dominion Hour" style="flex:1"><button class="btn sm" id="nsToggle">Show name</button></div>
+        <p class="hint">The name strip shows when no scripture is on screen.</p>
+      </div>
+
+      <div class="card">
+        <h3>📡 How to go live</h3>
+        <ol class="steps">
+          <li><b>TV / projector:</b> connect the laptop with HDMI, press <kbd>⊞ Win</kbd>+<kbd>P</kbd> → <b>Extend</b>. Click <b>Open TV / stream window</b>, drag it to the TV, double-click for full screen.</li>
+          <li><b>Camera:</b> open the phone link on the camera phone and tap <b>Start camera</b>.</li>
+          <li><b>Facebook / YouTube:</b> install the free <b>OBS Studio</b> (obsproject.com). Add a <b>Window Capture</b> of the window titled “TV output · The Ekklesia Dominion”, add the mixer as <b>Audio Input</b>, paste your stream key in Settings → Stream, then <b>Start Streaming</b>.</li>
+          <li>Run <b>Scripture Live</b> alongside it: every verse it projects (typed, clicked or heard from the pastor) also scrolls under the preacher.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE CAMERA ========== -->
+<div id="cam" class="role">
+  <video id="camVid" autoplay playsinline muted></video>
+  <div id="camTop"><img src="icon-192.png" alt=""><b>Live camera<small>THE EKKLESIA DOMINION</small></b><span id="camState">OFF</span></div>
+  <div id="rotate">↻ Turn the phone sideways</div>
+  <div id="camMsg2"><h2>📱 Church camera</h2>Tap <b>Start camera</b>. Keep this screen open and the phone charging. The laptop will pick up the picture by itself.</div>
+  <div id="camBar">
+    <button class="go" id="camStart">▶ Start camera</button>
+    <button id="camFlip" hidden>🔄 Switch camera</button>
+    <button id="camMic" hidden>🎤 Mic on</button>
+    <select id="camQ"><option value="720">720p (smooth)</option><option value="1080">1080p (sharp)</option></select>
+    <button id="camStop" hidden>■ Stop</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec';
+const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
+const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const QS = new URLSearchParams(location.search);
+const ROLE = QS.has('cam') ? 'cam' : QS.has('out') ? 'out' : 'studio';
+const PREVIEW = QS.has('preview');
+document.documentElement.dataset.role = ROLE;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const live = 'BroadcastChannel' in window ? new BroadcastChannel(P + '-live') : null;
+const store = { get(k, d) { try { const v = localStorage.getItem(P + '-live-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(P + '-live-' + k, JSON.stringify(v)); } catch (e) { } } };
+const peerId = room => P + '-live-' + String(room).toLowerCase();
+function loadScript(src) { return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`) && window.Peer) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); document.head.appendChild(s); }); }
+let wake = null;
+async function keepAwake() { try { if (navigator.wakeLock && !wake && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (ROLE !== 'cam' || camStream)) keepAwake(); });
+
+/* ===================================================================== */
+/* =============================== STAGE =============================== */
+/* ===================================================================== */
+let S = null, camKey = '', curVideo = null;
+function stageInit() {
+  document.title = PREVIEW ? 'Preview' : 'TV output · ' + CHURCH;
+  $('stageWrap').classList.add('flexed');
+  if (PREVIEW) $('outHelp').remove(); else { setTimeout(() => $('outHelp').style.opacity = 0, 6000); keepAwake(); }
+  const full = () => { if (PREVIEW) return; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); };
+  $('stage').ondblclick = full;
+  addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') full(); });
+  let idle = 0; addEventListener('mousemove', () => { document.documentElement.classList.remove('hidecur'); clearTimeout(idle); idle = setTimeout(() => document.documentElement.classList.add('hidecur'), 2500); });
+  if (live) live.onmessage = e => { const m = e.data || {}; if (m.t === 'state') applyState(m.s); };
+  live && live.postMessage({ t: 'hello' });
+  // let the studio know this screen is open (the TV window, not the little preview)
+  setInterval(() => live && live.postMessage({ t: 'ping', preview: PREVIEW, cam: camStatus }), 2000);
+  const tick = () => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  tick(); setInterval(tick, 10000);
+  new ResizeObserver(() => { restartCrawls(); }).observe($('stage'));
+  // if the studio has not answered yet, use the last saved settings
+  setTimeout(() => { if (!S) applyState(store.get('state', null) || defaults()); }, 1200);
+}
+function defaults() {
+  return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false }, follow: true, live: false,
+    scr: { on: false, item: null, style: 'crawl', speed: 8 }, ann: { on: false, items: [], speed: 8 }, logo: 'scripture', name: { on: false, name: '', sub: '' } };
+}
+let lastScr = '', lastAnn = '';
+function applyState(s) {
+  if (!s) return; S = s;
+  applyCam(s.cam || {});
+  const stage = $('stage'), scrOn = !!(s.scr && s.scr.on && s.scr.item);
+  // scripture / song lower third
+  const key = JSON.stringify([scrOn && s.scr.item, s.scr.style, s.scr.speed]);
+  if (key !== lastScr) {
+    lastScr = key;
+    const it = s.scr.item;
+    if (scrOn) {
+      const box = s.scr.style === 'box' || it.kind === 'lines';
+      $('scr').classList.toggle('box', box);
+      $('scrRef').textContent = it.ref || '';
+      $('scrTrack').innerHTML = it.kind === 'lines' ? (it.lines || []).map(l => `<span class="ln">${esc(l)}</span>`).join('')
+        : it.verses && it.verses.length ? it.verses.map(v => (it.verses.length > 1 ? `<sup>${v.n}</sup>` : '') + esc(v.t)).join(' ') : esc(it.text || '');
+    }
+    $('scr').classList.toggle('on', scrOn);
+    crawlScr();
+  }
+  // announcements ticker
+  const items = (s.ann && s.ann.items || []).filter(Boolean), annOn = !!(s.ann && s.ann.on && items.length);
+  const akey = JSON.stringify([annOn && items, s.ann && s.ann.speed]);
+  if (akey !== lastAnn) {
+    lastAnn = akey;
+    $('annTrack').innerHTML = items.map(esc).join('<i>◆</i>') + '<i>◆</i>';
+    $('ann').classList.toggle('on', annOn); stage.classList.toggle('ann-on', annOn);
+    crawlAnn();
+  }
+  // logo on top
+  $('bug').classList.toggle('on', s.logo === 'always' || (s.logo === 'scripture' && scrOn));
+  // preacher's name strip (only while no scripture is up)
+  const n = s.name || {};
+  $('nsName').textContent = n.name || ''; $('nsSub').textContent = n.sub || ''; $('nsSub').hidden = !n.sub;
+  $('nameStrip').classList.toggle('on', !!(n.on && n.name && !scrOn));
+  $('liveDot').classList.toggle('on', !!s.live);
+  $('vid').classList.toggle('mirror', !!(s.cam && s.cam.mirror));
+  $('vid').muted = PREVIEW || !(s.cam && s.cam.sound);
+}
+// moving text: right to left at a steady reading speed
+const anims = {};
+function crawl(name, track, body, speed, onLoop) {
+  if (anims[name]) { anims[name].cancel(); anims[name] = null; }
+  const bw = body.clientWidth, tw = track.scrollWidth, W = $('stage').clientWidth;
+  if (!bw || !tw) return;
+  const px = W * speed / 100;                       // speed = % of the screen width per second
+  const a = track.animate([{ transform: `translate(${bw}px,-50%)` }, { transform: `translate(${-tw}px,-50%)` }], { duration: (bw + tw) / px * 1000, iterations: Infinity, easing: 'linear' });
+  anims[name] = a;
+}
+function crawlScr() {
+  const t = $('scrTrack'), b = $('scr').querySelector('.body');
+  if (anims.scr) { anims.scr.cancel(); anims.scr = null; }
+  if (!S || !$('scr').classList.contains('on')) return;
+  if ($('scr').classList.contains('box')) {
+    // box: scroll upwards slowly only if the passage is taller than the box
+    requestAnimationFrame(() => {
+      const over = t.scrollHeight - b.clientHeight; if (over <= 4) return;
+      const H = $('stage').clientHeight, px = H * Math.max(2, S.scr.speed) / 400;
+      const dur = over / px * 1000;
+      anims.scr = t.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(0)', offset: 0.15 }, { transform: `translateY(${-over}px)`, offset: 0.85 }, { transform: `translateY(${-over}px)` }], { duration: dur / 0.7 + 0, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+    });
+    return;
+  }
+  requestAnimationFrame(() => crawl('scr', t, b, S.scr.speed || 8));
+}
+function crawlAnn() {
+  if (anims.ann) { anims.ann.cancel(); anims.ann = null; }
+  if (!S || !$('ann').classList.contains('on')) return;
+  requestAnimationFrame(() => crawl('ann', $('annTrack'), $('ann').querySelector('.body'), S.ann.speed || 8));
+}
+let rsT = 0; function restartCrawls() { clearTimeout(rsT); rsT = setTimeout(() => { crawlScr(); crawlAnn(); }, 150); }
+
+/* ---------- camera feed on the stage ---------- */
+let camStatus = 'none', camPeer = null, camRetry = 0, localStream = null, camCall = null;
+function camMsg(t) { $('camMsg').textContent = t || ''; }
+function showVideo(stream) {
+  const v = $('vid'); v.srcObject = stream; curVideo = stream; v.play().catch(() => { });
+  $('noCam').hidden = true; camStatus = 'live';
+  stream.getVideoTracks().forEach(t => t.onended = () => { if (curVideo === stream) lostVideo('The camera stopped.'); });
+}
+function lostVideo(why) { $('vid').srcObject = null; curVideo = null; $('noCam').hidden = false; camMsg(why || ''); camStatus = 'waiting'; }
+function stopCam() {
+  clearTimeout(camRetry); camRetry = 0;
+  if (camCall) { try { camCall.close(); } catch (e) { } camCall = null; }
+  if (camPeer) { try { camPeer.destroy(); } catch (e) { } camPeer = null; }
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  $('vid').srcObject = null; curVideo = null; $('noCam').hidden = false; camMsg(''); camStatus = 'none';
+}
+function applyCam(c) {
+  const key = JSON.stringify([c.src, c.room, c.device]);
+  if (key === camKey) return; camKey = key; stopCam();
+  if (c.src === 'local') startLocal(c.device);
+  else if (c.src === 'phone' && c.room) startPhone(c.room);
+}
+async function startLocal(device) {
+  camStatus = 'waiting'; camMsg('Opening the camera…');
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ video: Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, device ? { deviceId: { exact: device } } : {}), audio: !PREVIEW });
+    showVideo(localStream);
+  } catch (e) { camStatus = 'error'; camMsg('Could not open the camera: ' + (e.name === 'NotAllowedError' ? 'please allow the camera (🔒 in the address bar).' : e.message)); }
+}
+async function startPhone(room) {
+  camStatus = 'waiting'; camMsg('Waiting for the phone… open the camera link on the phone and tap Start camera.');
+  try { await loadScript(PEERJS); } catch (e) { camStatus = 'error'; camMsg('No internet: the phone camera needs the internet to connect.'); return; }
+  const myKey = camKey;
+  const retry = (ms = 4000) => { if (camKey !== myKey) return; clearTimeout(camRetry); camRetry = setTimeout(() => { if (camKey === myKey && camStatus !== 'live') dial(); }, ms); };
+  const peer = camPeer = new Peer({ debug: 0 });
+  peer.on('call', call => {
+    if (camCall && camCall !== call) { try { camCall.close(); } catch (e) { } }
+    camCall = call; call.answer();
+    call.on('stream', s => { if (camKey === myKey) { showVideo(s); camMsg(''); } });
+    call.on('close', () => { if (camCall === call) { lostVideo('Phone camera disconnected. Reconnecting…'); retry(1500); } });
+    const pc = call.peerConnection;
+    if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (['failed', 'disconnected', 'closed'].includes(pc.iceConnectionState) && camCall === call) { lostVideo('Phone camera connection lost. Reconnecting…'); setTimeout(() => { if (pc.iceConnectionState !== 'connected' && pc.iceConnectionState !== 'completed') { try { call.close(); } catch (e) { } retry(500); } }, 4000); } });
+  });
+  peer.on('open', dial);
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') { camMsg('Waiting for the phone… open the camera link on the phone and tap Start camera.'); retry(); }
+    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { camMsg('Connection problem, retrying…'); retry(6000); }
+  });
+  function dial() {
+    if (camKey !== myKey || !peer.open) return;
+    const conn = peer.connect(peerId(room), { metadata: { preview: PREVIEW } });
+    conn.on('open', () => { camMsg('Phone found. Starting the picture…'); });
+    conn.on('close', () => { if (camStatus !== 'live') retry(); });
+    conn.on('error', () => retry());
+    retry(9000);   // nothing within 9 s → try again
+  }
+}
+
+/* ===================================================================== */
+/* =============================== STUDIO ============================== */
+/* ===================================================================== */
+let ST = null, tvWin = null, tvSeen = 0, slSeen = 0, camLive = 0;
+function studioInit() {
+  ST = Object.assign(defaults(), store.get('state', {}));
+  ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name);
+  ST.live = false;
+  if (!ST.cam.room) ST.cam.room = newRoom();
+  $('pvFrame').src = 'live.html?out=1&preview=1';
+  if (live) live.onmessage = e => {
+    const m = e.data || {};
+    if (m.t === 'hello') send();
+    if (m.t === 'ping') { if (!m.preview) tvSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); }
+  };
+  // scripture from Scripture Live (same laptop)
+  const sl = 'BroadcastChannel' in window ? new BroadcastChannel(P + '-scripture') : null;
+  if (sl) sl.onmessage = e => { const m = e.data || {}; if (m.type === 'state') { slSeen = Date.now(); fromScriptureLive(m.st); } };
+  setInterval(chips, 1500); chips();
+  // camera
+  $('camSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; ST.cam.src = b.dataset.src; changed(); };
+  $('newCode').onclick = () => { ST.cam.room = newRoom(); changed(); };
+  $('copyLink').onclick = () => { navigator.clipboard.writeText(camUrl()).then(() => { $('copyLink').textContent = 'Copied ✓'; setTimeout(() => $('copyLink').textContent = 'Copy link', 1800); }); };
+  $('camScan').onclick = scanCams;
+  $('camDev').onchange = () => { ST.cam.device = $('camDev').value; changed(); };
+  $('camSound').onchange = () => { ST.cam.sound = $('camSound').checked; changed(); };
+  $('camMirror').onchange = () => { ST.cam.mirror = $('camMirror').checked; changed(); };
+  // scripture
+  $('follow').onchange = () => { ST.follow = $('follow').checked; changed(); };
+  $('refGo').onclick = typedRef; $('refIn').onkeydown = e => { if (e.key === 'Enter') typedRef(); };
+  $('refHide').onclick = () => { ST.scr.on = false; changed(); };
+  document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { ST.scr.style = b.dataset.style; changed(); });
+  $('scrSpeed').oninput = () => { ST.scr.speed = +$('scrSpeed').value; changed(); };
+  // announcements
+  $('annText').oninput = () => { ST.ann.items = $('annText').value.split('\n').map(s => s.trim()).filter(Boolean); changed(true); };
+  $('annToggle').onclick = () => { ST.ann.on = !ST.ann.on; if (ST.ann.on && !ST.ann.items.length) $('annMsg').textContent = 'Type at least one announcement first.'; changed(); };
+  $('annSpeed').oninput = () => { ST.ann.speed = +$('annSpeed').value; changed(); };
+  $('annLoad').onclick = loadAnnouncements;
+  // logo & name
+  $('logoSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; ST.logo = b.dataset.logo; changed(); };
+  $('nsNameIn').oninput = () => { ST.name.name = $('nsNameIn').value.trim(); changed(true); };
+  $('nsSubIn').oninput = () => { ST.name.sub = $('nsSubIn').value.trim(); changed(true); };
+  $('nsToggle').onclick = () => { ST.name.on = !ST.name.on; changed(); };
+  // program
+  $('openTv').onclick = () => { tvWin = window.open('live.html?out=1', P + 'tvout', 'popup,width=1280,height=720'); if (!tvWin) alert('The browser blocked the window. Allow pop-ups for this site (icon at the right of the address bar), then try again.'); };
+  $('liveBtn').onclick = () => { ST.live = !ST.live; changed(); };
+  $('clearAll').onclick = () => { ST.scr.on = false; ST.ann.on = false; ST.name.on = false; ST.live = false; changed(); };
+  $('nsNameIn').value = ST.name.name; $('nsSubIn').value = ST.name.sub;
+  $('annText').value = ST.ann.items.join('\n');
+  render(); send();
+}
+function newRoom() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(6)); r.forEach(x => s += a[x % a.length]); return s; }
+const camUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?cam=' + ST.cam.room;
+let saveT = 0;
+function changed(soft) { render(); send(); clearTimeout(saveT); saveT = setTimeout(() => store.set('state', ST), soft ? 400 : 0); }
+function send() { live && live.postMessage({ t: 'state', s: ST }); }
+let qrFor = '';
+function render() {
+  document.querySelectorAll('#camSeg button').forEach(b => b.classList.toggle('on', b.dataset.src === ST.cam.src));
+  $('phoneBox').hidden = ST.cam.src !== 'phone'; $('localBox').hidden = ST.cam.src !== 'local';
+  $('roomCode').textContent = ST.cam.room.toUpperCase(); $('camLink').textContent = camUrl();
+  $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('Church camera link (open on the camera phone): ' + camUrl());
+  if (qrFor !== ST.cam.room && ST.cam.src === 'phone') { qrFor = ST.cam.room; drawQR(camUrl()); }
+  $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
+  $('follow').checked = ST.follow;
+  document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === ST.scr.style));
+  $('scrSpeed').value = ST.scr.speed; $('scrSpeedV').textContent = ST.scr.speed;
+  $('annSpeed').value = ST.ann.speed; $('annSpeedV').textContent = ST.ann.speed;
+  const it = ST.scr.item;
+  $('scrNow').innerHTML = ST.scr.on && it ? `<b>On screen:</b> ${esc(it.ref || '')} — ${esc(itemText(it).slice(0, 140))}${itemText(it).length > 140 ? '…' : ''}` : it ? `<b>Hidden.</b> Last: ${esc(it.ref || '')}` : 'Nothing showing yet.';
+  $('annToggle').textContent = ST.ann.on ? 'Hide' : 'Show'; $('annToggle').className = 'btn sm' + (ST.ann.on ? ' on' : '');
+  document.querySelectorAll('#logoSeg button').forEach(b => b.classList.toggle('on', b.dataset.logo === ST.logo));
+  $('nsToggle').textContent = ST.name.on ? 'Hide name' : 'Show name'; $('nsToggle').className = 'btn sm' + (ST.name.on ? ' on' : '');
+  $('liveBtn').className = 'btn big' + (ST.live ? ' red' : ''); $('liveBtn').textContent = ST.live ? '● LIVE (on)' : '● LIVE badge';
+}
+const itemText = it => it.kind === 'lines' ? (it.lines || []).join(' / ') : it.verses ? it.verses.map(v => v.t).join(' ') : (it.text || '');
+function chips() {
+  const set = (id, ok, txt) => { $(id).className = 'chip ' + (ok ? 'ok' : 'warn'); $(id).textContent = txt; };
+  const tv = Date.now() - tvSeen < 5000, cam = Date.now() - camLive < 5000, sl = Date.now() - slSeen < 60000;
+  set('chipCam', cam, ST.cam.src === 'none' ? 'Logo only' : cam ? 'Camera live' : 'Camera waiting');
+  if (ST.cam.src === 'none') $('chipCam').className = 'chip';
+  set('chipTv', tv, tv ? 'TV window open' : 'TV window closed');
+  $('chipSl').className = 'chip' + (sl ? ' ok' : ''); $('chipSl').textContent = sl ? 'Scripture Live linked' : 'Scripture Live';
+}
+function drawQR(text) {
+  loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').then(() => {
+    const q = qrcode(0, 'M'); q.addData(text); q.make(); $('qrBox').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  }).catch(() => { $('qrBox').textContent = 'QR needs internet'; });
+}
+async function scanCams() {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: true }); s.getTracks().forEach(t => t.stop());
+    const list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    $('camDev').innerHTML = '<option value="">Default camera</option>' + list.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Camera ' + (i + 1))}</option>`).join('');
+    $('camDev').value = ST.cam.device || '';
+  } catch (e) { alert('Please allow the camera so the list can be shown.'); }
+}
+// Scripture Live → lower third
+function fromScriptureLive(st) {
+  if (!ST.follow || !st) return;
+  const sl = st.slide;
+  let item = null;
+  if (st.mode === 'text' && sl) {
+    if (sl.kind === 'verse' && sl.verses) item = { kind: 'verse', ref: sl.ref, verses: sl.verses.map(v => ({ n: v.n, t: v.t })) };
+    else if ((sl.kind === 'lyrics' || sl.kind === 'points') && sl.lines) item = { kind: 'lines', ref: sl.title || (sl.kind === 'lyrics' ? 'Worship' : 'Key point'), lines: sl.lines.slice(0, 4) };
+    else if (sl.kind === 'ann') item = { kind: 'verse', ref: sl.title || 'Announcement', text: String(sl.text || '').replace(/\n+/g, ' · ') };
+  }
+  const was = JSON.stringify([ST.scr.on, ST.scr.item]);
+  if (item) { ST.scr.item = item; ST.scr.on = true; } else ST.scr.on = false;
+  if (JSON.stringify([ST.scr.on, ST.scr.item]) !== was) changed();
+}
+// typed scripture
+async function typedRef() {
+  const v = $('refIn').value.trim(); if (!v) return;
+  $('scrMsg').textContent = 'Looking it up…'; $('scrMsg').className = 'status';
+  try {
+    const r = parseRef(v); if (!r) throw new Error('Type it like John 3:16 or Psalm 23:1-4.');
+    const p = await passage(r);
+    ST.scr.item = { kind: 'verse', ref: p.label + ' (KJV)', verses: p.verses }; ST.scr.on = true; changed();
+    $('scrMsg').textContent = ''; $('refIn').select();
+  } catch (e) { $('scrMsg').textContent = e.message; $('scrMsg').className = 'status err'; }
+}
+const BOOKS = [
+['Genesis',50,'gen ge gn'],['Exodus',40,'exo ex exod'],['Leviticus',27,'lev le lv'],['Numbers',36,'num nu nm nb'],['Deuteronomy',34,'deut deu dt deuteronomi'],
+['Joshua',24,'josh jos'],['Judges',21,'judg jdg jg'],['Ruth',4,'rut ru'],['1 Samuel',31,'1sam 1sa'],['2 Samuel',24,'2sam 2sa'],['1 Kings',22,'1kgs 1ki 1kin'],['2 Kings',25,'2kgs 2ki 2kin'],
+['1 Chronicles',29,'1chr 1ch 1chron'],['2 Chronicles',36,'2chr 2ch 2chron'],['Ezra',10,'ezr'],['Nehemiah',13,'neh ne'],['Esther',10,'esth est es'],['Job',42,'jb'],
+['Psalms',150,'psalm ps psa pss sam psalms'],['Proverbs',31,'prov pro prv proverb'],['Ecclesiastes',12,'eccl ecc ec qoh'],['Song of Solomon',8,'song songs sos song of songs songs of solomon canticles'],
+['Isaiah',66,'isa is'],['Jeremiah',52,'jer je jr'],['Lamentations',5,'lam la'],['Ezekiel',48,'ezek eze ezk'],['Daniel',12,'dan da dn'],['Hosea',14,'hos ho'],['Joel',3,'jl'],['Amos',9,'am'],
+['Obadiah',1,'obad ob'],['Jonah',4,'jon jnh'],['Micah',7,'mic mc'],['Nahum',3,'nah na'],['Habakkuk',3,'hab hb'],['Zephaniah',3,'zeph zep zp'],['Haggai',2,'hag hg'],['Zechariah',14,'zech zec zc'],['Malachi',4,'mal ml'],
+['Matthew',28,'matt mt mat'],['Mark',16,'mrk mk mr'],['Luke',24,'luk lk'],['John',21,'jn jhn joh'],['Acts',28,'act ac acts of the apostles'],['Romans',16,'rom ro rm roman'],
+['1 Corinthians',16,'1cor 1co'],['2 Corinthians',13,'2cor 2co'],['Galatians',6,'gal ga'],['Ephesians',6,'eph ephes'],['Philippians',4,'phil php pp philipians phillipians'],['Colossians',4,'col'],
+['1 Thessalonians',5,'1thess 1th 1thes'],['2 Thessalonians',3,'2thess 2th 2thes'],['1 Timothy',6,'1tim 1ti'],['2 Timothy',4,'2tim 2ti'],['Titus',3,'tit'],['Philemon',1,'philem phm'],['Hebrews',13,'heb hebrew'],
+['James',5,'jas jm'],['1 Peter',5,'1pet 1pe 1pt'],['2 Peter',3,'2pet 2pe 2pt'],['1 John',5,'1jn 1jhn'],['2 John',1,'2jn 2jhn'],['3 John',1,'3jn 3jhn'],['Jude',1,'jud'],['Revelation',22,'rev re revelations rv']
+].map(([name, chapters, ab], i) => ({ name, chapters, ab: ab.split(' '), i, file: name.replace(/ /g, '') }));
+function findBook(s) {
+  const k = s.toLowerCase().replace(/\./g, '').replace(/^(first|1st|i)\s+/, '1 ').replace(/^(second|2nd|ii)\s+/, '2 ').replace(/^(third|3rd|iii)\s+/, '3 ').replace(/\s+/g, ' ').trim(), nk = k.replace(/ /g, '');
+  return BOOKS.find(b => b.name.toLowerCase() === k || b.name.toLowerCase().replace(/ /g, '') === nk) || BOOKS.find(b => b.ab.includes(nk) || b.ab.includes(k))
+    || (nk.length >= 3 ? BOOKS.find(b => b.name.toLowerCase().replace(/ /g, '').startsWith(nk)) : null);
+}
+function parseRef(t) {
+  const m = t.match(/^\s*((?:[123]|i{1,3}|first|second|third|1st|2nd|3rd)?\s*[a-z][a-z .]*?)\s*(\d{1,3})(?:\s*[:.v]\s*(\d{1,3})(?:\s*[-–to]+\s*(\d{1,3}))?)?\s*$/i);
+  if (!m) return null; const b = findBook(m[1]); if (!b) return null;
+  let ch = +m[2], v1 = m[3] ? +m[3] : 0, v2 = m[4] ? +m[4] : 0;
+  if (b.chapters === 1 && !v1) { v1 = ch; ch = 1; }
+  if (ch < 1 || ch > b.chapters) return null;
+  return { book: b, ch, v1, v2 };
+}
+function idbGet(key) {
+  return new Promise(res => { try { const r = indexedDB.open(P + '-bible', 1); r.onupgradeneeded = () => r.result.createObjectStore('kjv'); r.onsuccess = () => { try { const q = r.result.transaction('kjv').objectStore('kjv').get(key); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }; r.onerror = () => res(null); } catch (e) { res(null); } });
+}
+function idbSet(key, val) { try { const r = indexedDB.open(P + '-bible', 1); r.onupgradeneeded = () => r.result.createObjectStore('kjv'); r.onsuccess = () => { try { r.result.transaction('kjv', 'readwrite').objectStore('kjv').put(val, key); } catch (e) { } }; } catch (e) { } }
+async function passage(r) {
+  let data = await idbGet(r.book.file);
+  if (!data) {
+    const res = await fetch(SRC + r.book.file + '.json'); if (!res.ok) throw new Error('Could not load ' + r.book.name + '. Check the internet.');
+    const j = await res.json(); data = j.chapters.map(c => c.verses.map(v => v.text)); idbSet(r.book.file, data);
+  }
+  const chap = data[r.ch - 1]; if (!chap) throw new Error(r.book.name + ' has no chapter ' + r.ch + '.');
+  const a = r.v1 || 1; let z = r.v2 || (r.v1 ? r.v1 : Math.min(chap.length, a + 5));
+  if (a > chap.length) throw new Error(`${r.book.name} ${r.ch} has only ${chap.length} verses.`);
+  z = Math.min(z, chap.length, a + 15);
+  const verses = []; for (let v = a; v <= z; v++) verses.push({ n: v, t: chap[v - 1] });
+  const nm = r.book.name === 'Psalms' ? 'Psalm' : r.book.name;
+  return { label: `${nm} ${r.ch}:${a}${z > a ? '–' + z : ''}`, verses };
+}
+// announcements from the church app
+async function loadAnnouncements() {
+  $('annMsg').textContent = 'Loading…'; $('annMsg').className = 'status';
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'info' }) });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'The church app did not answer.');
+    const d = j.data || {}, out = [];
+    (d.announcements || []).forEach(a => out.push(a.title + (a.date ? ' — ' + fmtDay(a.date) : '') + (a.details ? ': ' + String(a.details).replace(/\s+/g, ' ').slice(0, 120) : '')));
+    const seen = new Set();
+    (d.events || []).filter(e => !e.date).forEach(e => { const k = e.name + e.day; if (seen.has(k)) return; seen.add(k); out.push(`${e.name} — ${e.day || ''}${e.start ? ' ' + fmtTime(e.start) : ''}`.trim()); });
+    if (!out.length) throw new Error('No announcements or services found in the church app.');
+    $('annText').value = out.join('\n'); ST.ann.items = out; changed();
+    $('annMsg').textContent = out.length + ' lines loaded. Edit them if you like, then press Show.';
+  } catch (e) { $('annMsg').textContent = e.message; $('annMsg').className = 'status err'; }
+}
+const fmtDay = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+const fmtTime = t => { const m = String(t).match(/(\d{1,2}):(\d{2})/); if (!m) return t; let h = +m[1]; const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (m[2] !== '00' ? ':' + m[2] : '') + ' ' + ap; };
+
+/* ===================================================================== */
+/* ============================ PHONE CAMERA =========================== */
+/* ===================================================================== */
+let camStream = null, camFacing = 'environment', camPeerP = null, camMicOn = true;
+const calls = new Map();
+function camInit() {
+  const room = (QS.get('cam') || '').trim().toLowerCase();
+  if (!room) { $('camMsg2').innerHTML = '<h2>No code</h2>Open the camera link from the laptop (Live Production page).'; $('camStart').hidden = true; return; }
+  $('camQ').value = store.get('q', '720');
+  $('camStart').onclick = () => camOn(room);
+  $('camFlip').onclick = flip;
+  $('camMic').onclick = () => { camMicOn = !camMicOn; camStream && camStream.getAudioTracks().forEach(t => t.enabled = camMicOn); $('camMic').textContent = camMicOn ? '🎤 Mic on' : '🔇 Mic off'; };
+  $('camQ').onchange = () => { store.set('q', $('camQ').value); if (camStream) restartStream(); };
+  $('camStop').onclick = camOff;
+  const rot = () => $('rotate').classList.toggle('show', !!camStream && innerHeight > innerWidth);
+  addEventListener('resize', rot); setInterval(rot, 2000);
+}
+function camState(t, liveOn) { $('camState').textContent = t; $('camState').className = liveOn ? 'live' : ''; }
+async function getStream() {
+  const h = +$('camQ').value, w = h === 1080 ? 1920 : 1280;
+  return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+}
+async function camOn(room) {
+  $('camStart').disabled = true; camState('STARTING');
+  try { camStream = await getStream(); }
+  catch (e) { $('camStart').disabled = false; camState('OFF'); $('camMsg2').innerHTML = '<h2>Camera blocked</h2>Allow the camera and microphone for this page (tap the 🔒 or ⓘ next to the address), then tap Start camera again.'; return; }
+  camStream.getAudioTracks().forEach(t => t.enabled = camMicOn);
+  $('camVid').srcObject = camStream; $('camMsg2').hidden = true;
+  $('camStart').hidden = true; $('camFlip').hidden = false; $('camMic').hidden = false; $('camStop').hidden = false;
+  keepAwake();
+  try { await loadScript(PEERJS); } catch (e) { camState('NO INTERNET'); return; }
+  openPeer(room);
+}
+function openPeer(room) {
+  camState('CONNECTING');
+  const peer = camPeerP = new Peer(peerId(room), { debug: 0 });
+  peer.on('open', () => updateCount());
+  peer.on('connection', conn => {
+    conn.on('open', () => {
+      if (!camStream) return;
+      const old = calls.get(conn.peer); if (old) { try { old.close(); } catch (e) { } }
+      const call = peer.call(conn.peer, camStream);
+      calls.set(conn.peer, call); updateCount();
+      call.on('close', () => { if (calls.get(conn.peer) === call) calls.delete(conn.peer); updateCount(); });
+      call.on('error', () => { calls.delete(conn.peer); updateCount(); });
+      // a good, steady picture: up to 3 Mbps
+      setTimeout(() => { try { call.peerConnection.getSenders().forEach(s => { if (s.track && s.track.kind === 'video') { const p = s.getParameters(); p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}]; p.encodings[0].maxBitrate = 3000000; p.degradationPreference = 'maintain-framerate'; s.setParameters(p).catch(() => { }); } }); } catch (e) { } }, 1500);
+    });
+    conn.on('close', () => { const c = calls.get(conn.peer); if (c) { try { c.close(); } catch (e) { } calls.delete(conn.peer); } updateCount(); });
+  });
+  peer.on('disconnected', () => { camState('RECONNECTING'); setTimeout(() => { try { !peer.destroyed && peer.reconnect(); } catch (e) { } }, 1500); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { camState('WAITING'); try { peer.destroy(); } catch (x) { } setTimeout(() => camStream && openPeer(room), 4000); }
+    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { camState('RECONNECTING'); }
+  });
+}
+function updateCount() {
+  // count only open connections to the TV window and the laptop preview
+  let n = 0; calls.forEach(c => { if (c.open !== false) n++; });
+  if (!camPeerP || !camPeerP.open) return camState('CONNECTING');
+  camState(n ? 'LIVE · ' + n + (n > 1 ? ' screens' : ' screen') : 'READY · waiting for laptop', n > 0);
+}
+async function swapTracks(ns) {
+  const v = ns.getVideoTracks()[0], a = ns.getAudioTracks()[0];
+  if (a) a.enabled = camMicOn;
+  calls.forEach(c => { try { c.peerConnection.getSenders().forEach(s => { if (s.track && s.track.kind === 'video' && v) s.replaceTrack(v); if (s.track && s.track.kind === 'audio' && a) s.replaceTrack(a); }); } catch (e) { } });
+  const old = camStream; camStream = ns; $('camVid').srcObject = ns;
+  old && old.getTracks().forEach(t => t.stop());
+}
+async function flip() {
+  camFacing = camFacing === 'environment' ? 'user' : 'environment';
+  try { camStream && camStream.getVideoTracks().forEach(t => t.stop()); await swapTracks(await getStream()); }
+  catch (e) { camFacing = camFacing === 'environment' ? 'user' : 'environment'; try { await swapTracks(await getStream()); } catch (x) { } }
+}
+async function restartStream() { try { camStream.getVideoTracks().forEach(t => t.stop()); await swapTracks(await getStream()); } catch (e) { } }
+function camOff() {
+  calls.forEach(c => { try { c.close(); } catch (e) { } }); calls.clear();
+  if (camPeerP) { try { camPeerP.destroy(); } catch (e) { } camPeerP = null; }
+  camStream && camStream.getTracks().forEach(t => t.stop()); camStream = null; $('camVid').srcObject = null;
+  try { wake && wake.release(); } catch (e) { } wake = null;
+  $('camStart').hidden = false; $('camStart').disabled = false; $('camFlip').hidden = true; $('camMic').hidden = true; $('camStop').hidden = true;
+  $('camMsg2').hidden = false; $('camMsg2').innerHTML = '<h2>Camera stopped</h2>Tap Start camera to go live again.'; camState('OFF');
+}
+
+/* ===================================================================== */
+if (ROLE === 'out') stageInit(); else if (ROLE === 'cam') camInit(); else studioInit();
+window.__live = { get S() { return S; }, get ST() { return ST; }, parseRef, passage, applyState };
+</script>
+</body>
+</html>
