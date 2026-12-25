@@ -27,7 +27,7 @@ html[data-role=out] body,html[data-role=cam] body{background:#000;overflow:hidde
 html.fill #stage{width:100vw;height:100vh;aspect-ratio:auto}
 html.hidecur #stage{cursor:none}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#vid.mirror{transform:scaleX(-1)}
+#vid{transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-origin:50% 50%}
 #noCam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;background:radial-gradient(circle at 50% 40%,var(--deep),#000 75%);text-align:center}
 #noCam .orbit{position:relative;width:34cqh;height:34cqh;transform-style:preserve-3d;animation:hbBob 6s ease-in-out infinite;margin-bottom:2cqh}
 #noCam .orbit::before{content:"";position:absolute;inset:-7cqh;border-radius:50%;background:radial-gradient(circle,rgba(246,210,122,.45),transparent 65%);animation:hbGlow 4s ease-in-out infinite;transform:translateZ(-60px)}
@@ -312,6 +312,15 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
           <label class="opt"><input type="checkbox" id="camSound"> Play the camera's sound</label>
           <label class="opt"><input type="checkbox" id="camMirror"> Mirror</label>
         </div>
+        <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+          <div class="row"><b style="font-size:13px">🔍 Zoom</b><span id="zmInfo" class="hint" style="margin:0"></span></div>
+          <div class="row"><button class="btn sm" id="zmOut">➖</button><input type="range" id="zmZ" min="1" max="4" step="0.05" style="flex:1"><button class="btn sm" id="zmIn">➕</button><span id="zmV" style="font-size:12px;font-weight:800;width:38px">1.0×</span></div>
+          <div class="row"><button class="btn sm" data-zp="wide">Wide (whole stage)</button><button class="btn sm" data-zp="chest">Head &amp; chest</button><button class="btn sm" data-zp="face">Face close-up</button></div>
+          <div class="row" style="align-items:flex-start">
+            <div style="display:grid;grid-template-columns:repeat(3,40px);gap:4px"><span></span><button class="btn sm" data-pan="0,1">▲</button><span></span><button class="btn sm" data-pan="1,0">◀</button><button class="btn sm" data-pan="c">●</button><button class="btn sm" data-pan="-1,0">▶</button><span></span><button class="btn sm" data-pan="0,-1">▼</button><span></span></div>
+            <p class="hint" style="flex:1;margin:0">Move the picture when zoomed in. Phones that can zoom their lens (most Android phones) use it for a sharper picture; otherwise the picture is enlarged on the laptop.</p>
+          </div>
+        </div>
         <p class="hint">Leave the sound off in the church hall (it echoes through the speakers). For the stream, take sound from the mixer into OBS.</p>
       </div>
 
@@ -450,7 +459,7 @@ function remoteControl(code) {
 }
 function defaults() {
   return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false }, follow: true, live: false,
-    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' }, soc: { text: '', every: 10, at: 0 } };
+    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' }, soc: { text: '', every: 10, at: 0 }, zoom: { z: 1, x: 0, y: 0, hw: 1 } };
 }
 let lastScr = '', lastAnn = '';
 function applyState(s) {
@@ -491,7 +500,9 @@ function applyState(s) {
   $('nameStrip').classList.toggle('on', !!(n.on && n.name && !scrOn));
   $('liveDot').classList.toggle('on', !!s.live); stage.classList.toggle('live-on', !!s.live);
   $('socTxt').textContent = (s.soc && s.soc.text) || '';
-  $('vid').classList.toggle('mirror', !!(s.cam && s.cam.mirror));
+  { const zm = s.zoom || {}, hw = Math.max(1, +zm.hw || 1), z = Math.max(1, +zm.z || 1), d = Math.max(1, z / hw), lim = (1 - 1 / d) / 2 * 100;
+    const tx = Math.max(-1, Math.min(1, +zm.x || 0)) * lim, ty = Math.max(-1, Math.min(1, +zm.y || 0)) * lim;
+    $('vid').style.transform = `scale(${d}) translate(${tx}%, ${ty}%)` + (s.cam && s.cam.mirror ? ' scaleX(-1)' : ''); }
   $('vid').muted = PREVIEW || !(s.cam && s.cam.sound);
 }
 // moving text: right to left at a steady reading speed
@@ -614,7 +625,7 @@ async function startPhone(room) {
 let ST = null, tvWin = null, tvSeen = 0, slSeen = 0, camLive = 0;
 function studioInit() {
   ST = Object.assign(defaults(), store.get('state', {}));
-  ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name); ST.soc = Object.assign(defaults().soc, ST.soc);
+  ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name); ST.soc = Object.assign(defaults().soc, ST.soc); ST.zoom = Object.assign(defaults().zoom, ST.zoom, { hw: 1 });
   ST.live = false;
   if (ST.v !== 2 && ST.v !== 3) { ST.logo = defaults().logo; }
   if (ST.v !== 4) { ST.scr.size = 'half'; ST.v = 4; }
@@ -671,6 +682,13 @@ function studioInit() {
     const so = (j.data || {}).social || {}, names = [so.youtube && 'YouTube', so.facebook && 'Facebook', so.tiktok && 'TikTok'].filter(Boolean);
     if (!ST.soc.text && names.length) { ST.soc.text = 'Follow us on ' + names.join(', ').replace(/, ([^,]*)$/, ' & $1') + ': ' + CHURCH; $('socIn').value = ST.soc.text; changed(); }
   }).catch(() => { });
+  // zoom & pan
+  const zSet = (z, x, y) => { ST.zoom.z = Math.max(1, Math.min(4, Math.round(z * 100) / 100)); if (x != null) ST.zoom.x = Math.max(-1, Math.min(1, x)); if (y != null) ST.zoom.y = Math.max(-1, Math.min(1, y)); if (ST.zoom.z === 1) { ST.zoom.x = 0; ST.zoom.y = 0; } changed(true); phoneZoom(); };
+  $('zmZ').oninput = () => zSet(+$('zmZ').value);
+  $('zmIn').onclick = () => zSet(ST.zoom.z + 0.25); $('zmOut').onclick = () => zSet(ST.zoom.z - 0.25);
+  document.querySelectorAll('[data-zp]').forEach(b => b.onclick = () => { const p = { wide: [1, 0, 0], chest: [1.8, 0, 0.45], face: [2.8, 0, 0.6] }[b.dataset.zp]; zSet(p[0], p[1], p[2]); });
+  document.querySelectorAll('[data-pan]').forEach(b => b.onclick = () => { if (b.dataset.pan === 'c') return zSet(ST.zoom.z, 0, 0); const [dx, dy] = b.dataset.pan.split(',').map(Number); zSet(ST.zoom.z, ST.zoom.x + dx * 0.2, ST.zoom.y + dy * 0.2); });
+  addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if (e.key === '+' || e.key === '=') zSet(ST.zoom.z + 0.25); else if (e.key === '-') zSet(ST.zoom.z - 0.25); });
   $('nsNameIn').value = ST.name.name; $('nsSubIn').value = ST.name.sub;
   $('annText').value = ST.ann.items.join('\n');
   render(); send();
@@ -682,9 +700,22 @@ function changed(soft) { render(); send(); clearTimeout(saveT); saveT = setTimeo
 const ctlConns = new Set(); let obsSeen = 0;
 function send() { live && live.postMessage({ t: 'state', s: ST }); ctlConns.forEach(c => { try { c.open && c.send({ t: 'state', s: ST }); } catch (e) { } }); }
 const obsUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?out=1&obs=1&room=' + ST.ctl;
+let zoomConn = null, zoomRoom = '', zoomMax = 0, zoomT = 0;
+function phoneZoom() {
+  if (!ST || ST.cam.src !== 'phone') { if (ST && ST.zoom.hw !== 1) { ST.zoom.hw = 1; send(); } return; }
+  if (zoomConn && zoomConn.open && zoomRoom === ST.cam.room) { try { zoomConn.send({ t: 'zoom', z: ST.zoom.z }); } catch (e) { } return; }
+  const peer = window.__studioPeer; if (!peer || !peer.open) return;
+  if (zoomConn) { try { zoomConn.close(); } catch (e) { } }
+  zoomRoom = ST.cam.room;
+  const c = zoomConn = peer.connect(peerId(ST.cam.room), { metadata: { ctl: true } });
+  c.on('open', () => c.send({ t: 'zoom', z: ST.zoom.z }));
+  c.on('data', m => { if (m && m.t === 'zoomcap') { zoomMax = +m.max || 1; const hw = Math.max(1, +m.hw || 1); if (hw !== ST.zoom.hw) { ST.zoom.hw = hw; send(); } render(); } });
+  c.on('close', () => { if (zoomConn === c) { zoomConn = null; clearTimeout(zoomT); zoomT = setTimeout(phoneZoom, 5000); } });
+  c.on('error', () => { clearTimeout(zoomT); zoomT = setTimeout(phoneZoom, 6000); });
+}
 function ctlServer() {
   loadScript(PEERJS).then(() => {
-    const peer = new Peer(P + '-ctl-' + ST.ctl, { debug: 0 });
+    const peer = window.__studioPeer = new Peer(P + '-ctl-' + ST.ctl, { debug: 0 });
     peer.on('connection', c => {
       c.on('open', () => { ctlConns.add(c); c.send({ t: 'state', s: ST }); });
       c.on('data', m => { if (m && m.t === 'hello') c.send({ t: 'state', s: ST }); if (m && m.t === 'ping') { obsSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); } });
@@ -692,7 +723,8 @@ function ctlServer() {
     });
     peer.on('disconnected', () => setTimeout(() => { try { !peer.destroyed && peer.reconnect(); } catch (e) { } }, 1500));
     peer.on('error', e => { if (e.type === 'unavailable-id') { $('obsState').textContent = '⚠ This control page is already open in another tab or window: use that one.'; try { peer.destroy(); } catch (x) { } setTimeout(ctlServer, 8000); } });
-    peer.on('open', () => { $('obsState').textContent = ''; });
+    peer.on('open', () => { $('obsState').textContent = ''; phoneZoom(); });
+    setInterval(() => { if (ST.cam.src === 'phone' && (!zoomConn || !zoomConn.open || zoomRoom !== ST.cam.room)) phoneZoom(); }, 8000);
   }).catch(() => { $('obsState').textContent = '⚠ No internet: OBS cannot follow this page.'; });
 }
 let qrFor = '';
@@ -713,6 +745,8 @@ function render() {
   $('annToggle').textContent = ST.ann.on ? 'Hide' : 'Show'; $('annToggle').className = 'btn sm' + (ST.ann.on ? ' on' : '');
   document.querySelectorAll('#logoSeg button').forEach(b => b.classList.toggle('on', b.dataset.logo === ST.logo));
   $('nsToggle').textContent = ST.name.on ? 'Hide name' : 'Show name'; $('nsToggle').className = 'btn sm' + (ST.name.on ? ' on' : '');
+  $('zmZ').value = ST.zoom.z; $('zmV').textContent = (+ST.zoom.z).toFixed(1) + '×';
+  $('zmInfo').textContent = ST.cam.src === 'phone' ? (zoomMax > 1 ? '· phone lens zoom up to ' + zoomMax.toFixed(1) + '×' : zoomMax === 1 ? '· enlarged on the laptop' : '') : ST.cam.src === 'local' ? '· enlarged on the laptop' : '';
   $('liveBtn').className = 'btn big' + (ST.live ? ' red' : ''); $('liveBtn').textContent = ST.live ? '● LIVE (on)' : '● LIVE badge';
 }
 const itemText = it => it.kind === 'lines' ? (it.lines || []).join(' / ') : it.verses ? it.verses.map(v => v.t).join(' ') : (it.text || '');
@@ -865,6 +899,11 @@ function openPeer(room) {
   const peer = camPeerP = new Peer(peerId(room), { debug: 0 });
   peer.on('open', () => updateCount());
   peer.on('connection', conn => {
+    if (conn.metadata && conn.metadata.ctl) {   // the laptop's control page: zoom only, no picture
+      conn.on('data', m => { if (m && m.t === 'zoom') { wantZoom = +m.z || 1; applyZoom().then(r => { try { conn.send(Object.assign({ t: 'zoomcap' }, r)); } catch (e) { } }); } });
+      conn.on('open', () => applyZoom().then(r => { try { conn.send(Object.assign({ t: 'zoomcap' }, r)); } catch (e) { } }));
+      return;
+    }
     conn.on('open', () => {
       if (!camStream) return;
       const old = calls.get(conn.peer); if (old) { try { old.close(); } catch (e) { } }
@@ -883,6 +922,14 @@ function openPeer(room) {
     else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { camState('RECONNECTING'); }
   });
 }
+let wantZoom = 1;
+async function applyZoom() {
+  const t = camStream && camStream.getVideoTracks()[0], caps = t && t.getCapabilities ? t.getCapabilities() : {};
+  if (!t || !caps.zoom) return { hw: 1, max: 1 };
+  const z = Math.max(caps.zoom.min || 1, Math.min(caps.zoom.max, wantZoom));
+  try { await t.applyConstraints({ advanced: [{ zoom: z }] }); } catch (e) { return { hw: 1, max: 1 }; }
+  return { hw: z, max: caps.zoom.max };
+}
 function updateCount() {
   // count only open connections to the TV window and the laptop preview
   let n = 0; calls.forEach(c => { if (c.open !== false) n++; });
@@ -893,7 +940,7 @@ async function swapTracks(ns) {
   const v = ns.getVideoTracks()[0], a = ns.getAudioTracks()[0];
   if (a) a.enabled = camMicOn;
   calls.forEach(c => { try { c.peerConnection.getSenders().forEach(s => { if (s.track && s.track.kind === 'video' && v) s.replaceTrack(v); if (s.track && s.track.kind === 'audio' && a) s.replaceTrack(a); }); } catch (e) { } });
-  const old = camStream; camStream = ns; $('camVid').srcObject = ns;
+  const old = camStream; camStream = ns; $('camVid').srcObject = ns; setTimeout(applyZoom, 300);
   old && old.getTracks().forEach(t => t.stop());
 }
 async function flip() {
