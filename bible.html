@@ -292,6 +292,11 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .loopbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .loopbar select{font:inherit;font-size:12px;padding:5px;border-radius:7px;border:1px solid var(--line)}
 #lyricsBox{width:100%;min-height:90px;border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:13px;margin-top:6px}
+/* Bible versions (parallel), sermon outline */
+.scr .txt .par{display:block;font-size:.72em;opacity:.82;font-style:italic;margin:.15em 0 .45em;color:inherit}
+#olLines .ol{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border:1px solid var(--line);border-radius:9px;margin-top:5px;cursor:pointer;font-size:13px}
+#olLines .ol:hover{background:#fff6df;border-color:var(--gold)}#olLines .ol.used{opacity:.55}#olLines .ol.on{background:#fff2c9;border-color:var(--gold);opacity:1}
+#olLines .ol i{font-style:normal;font-weight:800;color:#7a5a2a;min-width:18px}#olLines .ol .rf{margin-left:auto;font-size:11px;color:#2f5d8a;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -313,7 +318,7 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 <main>
   <div class="col">
     <div class="card lib">
-      <div class="tabs" id="libTabs"><button data-lib="sc" class="on">📖 Scripture</button><button data-lib="so">🎵 Songs</button><button data-lib="an">📢 Notices</button><button data-lib="mn">🎤 Minister</button><button data-lib="sv">⏱ Service</button><button data-lib="mo">🎉 More</button></div>
+      <div class="tabs" id="libTabs"><button data-lib="sc" class="on">📖 Scripture</button><button data-lib="so">🎵 Songs</button><button data-lib="ol">🗒 Outline</button><button data-lib="an">📢 Notices</button><button data-lib="mn">🎤 Minister</button><button data-lib="sv">⏱ Service</button><button data-lib="mo">🎉 More</button></div>
       <div id="lib-sc">
         <input id="search" placeholder="e.g. John 3:16 · 1 Cor 13:4-7 · Ps 23 · grace" autocomplete="off">
         <div class="hint">Type a reference and press <kbd>Enter</kbd> to show it, or type words to search.</div>
@@ -324,9 +329,14 @@ body.screen{background:#000;overflow:hidden;cursor:none}
           <input id="lyTitle" placeholder="Song title" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
           <textarea id="lyricsBox" placeholder="Paste the lyrics. Leave an empty line between verses."></textarea>
           <button class="btn gold" id="lyShow" style="margin-top:6px">Show these words</button>
+          <div class="row" style="margin-top:6px;gap:6px"><input id="lyPin" type="password" autocomplete="off" placeholder="Choir leader PIN" style="flex:1;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"><button class="btn" id="lySave">💾 Save to our song library</button></div>
+          <div id="lyMsg" class="hint"></div>
         </details>
         <div class="hint" style="margin:0">Songs the choir leader chose for each service (Admin → Choir &amp; worship). Click a song to put its words on the screen.</div>
         <div id="songList" class="scroll" style="max-height:220px"></div>
+        <div class="grp"><h4>📚 Our song library <span class="hint" style="font-weight:500">(saved by the choir leader)</span></h4>
+          <input id="libQ" placeholder="Search our songs: title or words" autocomplete="off" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+          <div id="libSongs" class="scroll" style="max-height:200px"></div></div>
         <div class="grp"><h4>📗 Hymn book · MHB numbers · free to use</h4>
           <input id="hymnQ" placeholder="Search: MHB number (e.g. 431), title or words" autocomplete="off" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
           <div id="hymnList" class="scroll" style="max-height:220px"></div></div>
@@ -347,6 +357,16 @@ body.screen{background:#000;overflow:hidden;cursor:none}
           <div id="qzCtl" hidden><div class="hint" id="qzState" style="margin:6px 0 0"></div><div class="loopbar"><button class="btn gold" id="qzNext">Next ▶</button><button class="btn" id="qzBoard">🏆 Scores</button><button class="btn" id="qzEnd">End quiz</button></div></div></div>
         <div class="pastebox" style="border-style:solid"><b style="font-size:13px">📝 Live sermon notes for members</b><div class="hint" style="margin:2px 0 0">Key points picked up by the sermon recorder appear live on members' phones (church app → Live sermon notes).</div>
           <div class="loopbar"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="lnOn"> Share live</label><span class="hint" id="lnState" style="margin:0"></span></div></div>
+      </div>
+      <div id="lib-ol" hidden>
+        <div class="hint" style="margin:0">Sermon outlines typed in the leaders' page (Announcements → Sermon outlines). Click a line to put it on the screen; scripture lines show the verse.</div>
+        <select id="olPick" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></select>
+        <div id="olLines" class="scroll" style="max-height:260px"></div>
+        <div class="row" style="margin-top:6px"><button class="btn gold" id="olNext">▶ Next point</button><div class="grow"></div></div>
+        <details style="margin-top:8px"><summary class="hint" style="cursor:pointer;margin:0">Type an outline here instead</summary>
+          <textarea id="olLocal" style="width:100%;min-height:90px;border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:13px;margin-top:6px" placeholder="One point or scripture per line"></textarea>
+          <button class="btn" id="olUse" style="margin-top:6px">Use this outline</button>
+        </details>
       </div>
       <div id="lib-sv" hidden>
         <div class="pastebox" style="border-style:solid"><b style="font-size:13px">⏱ Countdown before service</b>
@@ -444,6 +464,8 @@ body.screen{background:#000;overflow:hidden;cursor:none}
       <div class="row" style="gap:18px">
         <label>Look <select id="theme"><option value="gold">Church gold</option><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Royal blue</option><option value="red">Deep red</option><option value="purple">Royal purple</option><option value="green">Forest green</option><option value="sunrise">Sunrise</option><option value="rays">✨ Moving: light rays</option><option value="clouds">✨ Moving: clouds</option><option value="waves">✨ Moving: waves</option><option value="glory">✨ Moving: glory light</option><option value="lower">Live stream (green, bottom)</option></select></label>
         <label>Words per slide <input type="number" id="maxWords" min="8" max="120" value="50"></label>
+        <label>Bible <select id="ver"><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option></select></label>
+        <label>Also show <select id="ver2"><option value="">nothing</option><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option></select></label>
         <label>Text size <select id="size"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option><option value="1.6">Huge</option><option value="1.9">Very huge</option><option value="2.3">Maximum</option><option value="2.8">Giant</option><option value="3.4">Super giant</option><option value="0.85">Small</option></select></label>
         <label>Flyers <select id="flyer"><option value="fill">Fill the screen (big)</option><option value="fit">Show the whole flyer</option></select></label>
       </div>
@@ -2526,6 +2548,20 @@ async function loadBook(b) {
   }
   return (mem[b.i] = data);
 }
+const OSIS = ['Gen','Exod','Lev','Num','Deut','Josh','Judg','Ruth','1Sam','2Sam','1Kgs','2Kgs','1Chr','2Chr','Ezra','Neh','Esth','Job','Ps','Prov','Eccl','Song','Isa','Jer','Lam','Ezek','Dan','Hos','Joel','Amos','Obad','Jonah','Mic','Nah','Hab','Zeph','Hag','Zech','Mal','Matt','Mark','Luke','John','Acts','Rom','1Cor','2Cor','Gal','Eph','Phil','Col','1Thess','2Thess','1Tim','2Tim','Titus','Phlm','Heb','Jas','1Pet','2Pet','1John','2John','3John','Jude','Rev'];
+const VSRC = 'https://cdn.jsdelivr.net/gh/midvash/bible-data@main/versions/en/';
+const memV = {};
+async function loadBookV(b, ver) {
+  if (!ver || ver === 'KJV') return loadBook(b);
+  const k = ver + ':' + b.i; if (memV[k]) return memV[k];
+  let data = await idb.get(ver + '-' + b.file);
+  if (!data) {
+    const r = await fetch(VSRC + ver.toLowerCase() + '/books/' + OSIS[b.i] + '.json'); if (!r.ok) throw new Error('Could not load ' + b.name + ' (' + ver + ').');
+    const j = await r.json(); data = j.chapters.map(c => { const a = []; (c.verses || []).forEach((v, i) => { a[(+v.number || i + 1) - 1] = v.text; }); for (let i = 0; i < a.length; i++) if (a[i] == null) a[i] = ''; return a; });
+    await idb.set(ver + '-' + b.file, data);
+  }
+  return (memV[k] = data);
+}
 async function getPassage(r) {
   const data = await loadBook(r.book), chap = data[r.ch - 1];
   if (!chap) throw new Error(`${r.book.name} has no chapter ${r.ch}.`);
@@ -2533,7 +2569,10 @@ async function getPassage(r) {
   if (a > chap.length) throw new Error(`${r.book.name} ${r.ch} has only ${chap.length} verses.`);
   z = Math.min(z, chap.length);
   const verses = []; for (let v = a; v <= z; v++) verses.push({ n: v, t: chap[v - 1] });
-  return { ref: r, verses, chapLen: chap.length };
+  const ver = S.ver || 'KJV', ver2 = S.ver2 && S.ver2 !== ver ? S.ver2 : '';
+  if (ver !== 'KJV') { try { const d = await loadBookV(r.book, ver), c = d[r.ch - 1] || []; verses.forEach(v => { if (c[v.n - 1]) v.t = c[v.n - 1]; }); } catch (e) { } }
+  if (ver2) { try { const d = await loadBookV(r.book, ver2), c = d[r.ch - 1] || []; verses.forEach(v => { if (c[v.n - 1]) v.t2 = c[v.n - 1]; }); } catch (e) { } }
+  return { ref: r, verses, chapLen: chap.length, ver, ver2 };
 }
 
 /* ================= QUOTE DETECTION (verse spoken without its reference) ================= */
@@ -2598,8 +2637,8 @@ const wc = s => s.split(/\s+/).length;
 function makeSlides(p) {
   const out = []; let cur = [];
   p.verses.forEach(v => {
-    const w = cur.reduce((n, x) => n + wc(x.t), 0);
-    if (cur.length && w + wc(v.t) > S.maxWords) { out.push(cur); cur = []; }
+    const w = cur.reduce((n, x) => n + wc(x.t) + (x.t2 ? wc(x.t2) : 0), 0);
+    if (cur.length && w + wc(v.t) + (v.t2 ? wc(v.t2) : 0) > S.maxWords) { out.push(cur); cur = []; }
     cur.push(v);
   });
   if (cur.length) out.push(cur);
@@ -2710,7 +2749,7 @@ function paint(el, st) {
   if (kind === 'lyrics') { ref.innerHTML = esc(sl.title) + (sl.part ? `<small>${esc(sl.part)}</small>` : ''); txt.innerHTML = sl.lines.map(esc).join('<br>'); }
   else if (kind === 'ann') { ref.innerHTML = esc(sl.title); txt.textContent = sl.text || ''; }
   else if (kind === 'points') { ref.innerHTML = esc(sl.title) + (sl.part ? `<small>${esc(sl.part)}</small>` : ''); txt.innerHTML = sl.lines.map(l => `<div class="pt">${esc(l)}</div>`).join(''); }
-  else { if (!sl.verses) { el.classList.add('mode-logo'); return; } ref.innerHTML = esc(sl.ref || '') + '<small>KJV</small>'; txt.innerHTML = sl.verses.map(v => `<sup>${v.n}</sup>${esc(v.t)}`).join(' '); }
+  else { if (!sl.verses) { el.classList.add('mode-logo'); return; } const par = sl.verses.some(v => v.t2); ref.innerHTML = esc(sl.ref || '') + '<small>' + esc(sl.ver || 'KJV') + (par ? ' · ' + esc(sl.ver2 || '') : '') + '</small>'; txt.innerHTML = sl.verses.map(v => `<sup>${v.n}</sup>${esc(v.t)}${v.t2 ? `<span class="par">${esc(v.t2)}</span>` : ''}`).join(par ? '' : ' '); }
   // fit text: largest size that fits
   const lower = st.theme === 'lower';
   const W0 = el.offsetWidth || 1920, big = st.size >= 1.6, giant = st.size >= 2.8, maxH = lower ? 330 : 1080 - (giant ? 50 : big ? 90 : 160) - ref.offsetHeight - (giant ? 16 : 34) - (big ? 60 : 60), maxW = (lower ? 1640 : giant ? 1860 : big ? 1800 : 1660) - (1920 - W0);
@@ -2722,14 +2761,14 @@ function paint(el, st) {
   txt.style.fontSize = Math.floor(best) + 'px';
   content.style.textAlign = (st.opts && st.opts.align && st.opts.align !== 'auto') ? st.opts.align : kind === 'points' ? 'left' : kind !== 'verse' ? (lower ? 'left' : 'center') : sl.verses.length === 1 && wc(sl.verses[0].t) < 30 && !lower ? 'center' : 'left';
 }
-function slideAt(i) { const sl = S.slides[i]; return !sl ? null : S.kind === 'verse' ? (S.passage ? { kind: 'verse', ref: slideRef(S.passage, sl), verses: sl } : null) : sl; }
+function slideAt(i) { const sl = S.slides[i]; return !sl ? null : S.kind === 'verse' ? (S.passage ? { kind: 'verse', ref: slideRef(S.passage, sl), verses: sl, ver: S.passage.ver, ver2: S.passage.ver2 } : null) : sl; }
 function state() {
   const slide = slideAt(S.idx);
   return { theme: S.theme, size: S.size, mode: S.mode, slide, flyer: S.flyer || 'fill', next: slideAt(S.idx + 1), timer: S.timer || null, opts: S.opts || {}, head: S.head || null };
 }
 
 /* ================= PROJECTOR MODE ================= */
-const BUILD = '2026.12.25-5';
+const BUILD = '2026.12.26-v1';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
 const RQ = new URLSearchParams(location.search).get('remote'), QQ = new URLSearchParams(location.search).get('quiz');
 if (location.hash === '#stage') initStage();
@@ -2881,8 +2920,9 @@ function initControl() {
   const $ = id => document.getElementById(id);
   $('control').hidden = false;
   const prefs = (() => { try { return JSON.parse(localStorage.getItem('ekd-scr') || '{}'); } catch (e) { return {}; } })();
-  const save = () => { try { localStorage.setItem('ekd-scr', JSON.stringify({ theme: S.theme, size: S.size, maxWords: S.maxWords, lang: $('lang').value, autoShow: $('autoShow').checked, follow: $('follow').checked })); } catch (e) {} };
-  Object.assign(S, { theme: prefs.theme || 'gold', size: +prefs.size || 1, maxWords: +prefs.maxWords || 50 });
+  const save = () => { try { localStorage.setItem('ekd-scr', JSON.stringify({ ver: S.ver, ver2: S.ver2, theme: S.theme, size: S.size, maxWords: S.maxWords, lang: $('lang').value, autoShow: $('autoShow').checked, follow: $('follow').checked })); } catch (e) {} };
+  Object.assign(S, { theme: prefs.theme || 'gold', size: +prefs.size || 1, maxWords: +prefs.maxWords || 50, ver: prefs.ver || 'KJV', ver2: prefs.ver2 || '' });
+  $('ver').value = S.ver; $('ver2').value = S.ver2;
   $('theme').value = S.theme; $('size').value = String(S.size); $('maxWords').value = S.maxWords;
   if (prefs.lang) $('lang').value = prefs.lang;
   if (prefs.autoShow === false) $('autoShow').checked = false;
@@ -2905,7 +2945,7 @@ function initControl() {
     const nxt = nextSongOf();
     $('prevBtn').disabled = S.idx <= 0; $('nextBtn').disabled = S.idx >= S.slides.length - 1 && !nxt && !loop.on;
     $('nextBtn').textContent = S.idx >= S.slides.length - 1 && nxt ? 'Next song ▶' : 'Next ▶';
-    document.querySelectorAll('#songList .song, #hymnList .song').forEach(d => d.classList.toggle('on', S.kind === 'lyrics' && S.song && d.dataset.k === S.song.key));
+    document.querySelectorAll('#songList .song, #hymnList .song, #libSongs .song').forEach(d => d.classList.toggle('on', S.kind === 'lyrics' && S.song && d.dataset.k === S.song.key));
     document.querySelectorAll('#slides .s').forEach((d, i) => d.classList.toggle('on', i === S.idx));
     const on = document.querySelector('#slides .s.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   }
@@ -2945,6 +2985,9 @@ function initControl() {
   $('blackBtn').onclick = () => { S.mode = S.mode === 'black' ? 'text' : 'black'; broadcast(); };
   $('clearBtn').onclick = () => { loop.stop(); S.kind = 'verse'; S.song = null; S.passage = null; S.slides = []; S.idx = 0; S.mode = 'logo'; $('slides').innerHTML = ''; broadcast(); };
   $('theme').onchange = () => { S.theme = $('theme').value; save(); broadcast(); };
+  const reshow = async () => { if (S.kind === 'verse' && S.passage) { const v = S.slides[S.idx] && S.slides[S.idx][0].n; await showRef(S.passage.ref); const j = S.slides.findIndex(sl => sl.some(x => x.n === v)); if (j > 0) go(j); } };
+  $('ver').onchange = () => { S.ver = $('ver').value; save(); if (S.ver !== 'KJV') status((S.ver === 'WEB' ? 'World English Bible' : 'American Standard Version') + ': each book loads from the internet the first time, then works offline.'); reshow(); };
+  $('ver2').onchange = () => { S.ver2 = $('ver2').value; save(); reshow(); };
   $('size').onchange = () => { S.size = +$('size').value; save(); broadcast(); };
   S.flyer = (() => { try { return localStorage.getItem(location.pathname + ':flyer') || 'fill'; } catch (e) { return 'fill'; } })(); $('flyer').value = S.flyer;
   $('setBtn').onclick = () => { const d = document.querySelector('.moreset'); d.open = !d.open; };
@@ -2981,13 +3024,15 @@ function initControl() {
   const API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec';
   const pic = (id, w) => /^https?:/.test(id) ? id : `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w || 1920}`;
   let lib = (() => { try { return JSON.parse(localStorage.getItem('ekd-lib') || 'null'); } catch (e) { return null; } })() || { setlists: [], announcements: [], at: 0 };
-  document.querySelectorAll('#libTabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#libTabs button').forEach(x => x.classList.toggle('on', x === b)); ['sc', 'so', 'an', 'mn', 'sv', 'mo'].forEach(k => $('lib-' + k).hidden = k !== b.dataset.lib); if (b.dataset.lib === 'mo') drawMore(); });
+  document.querySelectorAll('#libTabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#libTabs button').forEach(x => x.classList.toggle('on', x === b)); ['sc', 'so', 'ol', 'an', 'mn', 'sv', 'mo'].forEach(k => $('lib-' + k).hidden = k !== b.dataset.lib); if (b.dataset.lib === 'mo') drawMore(); });
   async function loadLib() {
     $('libStatus').textContent = 'Getting songs and announcements…';
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'info' }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error');
-      lib = { setlists: j.data.setlists || [], announcements: j.data.announcements || [], giving: j.data.giving || {}, social: j.data.social || {}, testimonies: j.data.testimonies || [], at: Date.now() };
+      const more = async a => { try { const r2 = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: a }) }); const j2 = await r2.json(); return j2.ok ? j2.data : null; } catch (e) { return null; } };
+      const [outl, songs] = await Promise.all([more('outlines'), more('songs')]);
+      lib = { setlists: j.data.setlists || [], announcements: j.data.announcements || [], giving: j.data.giving || {}, social: j.data.social || {}, testimonies: j.data.testimonies || [], outlines: outl || lib.outlines || [], songs: songs || lib.songs || [], at: Date.now() };
       try { localStorage.setItem('ekd-lib', JSON.stringify(lib)); } catch (e) { }
       $('libStatus').textContent = 'Up to date.';
     } catch (e) { $('libStatus').textContent = lib.at ? 'Offline: showing the copy saved ' + new Date(lib.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '.' : 'Could not reach the church app. Check the internet.'; }
@@ -3198,6 +3243,7 @@ function initControl() {
     LN.conns.forEach(c => { try { c.open && c.send(msg); } catch (e) { } });
   }, 2500);
   function drawLib() {
+    drawLibSongs(); drawOutlines();
     const sets = lib.setlists || [];
     $('songList').innerHTML = sets.length ? sets.map((st, si) => `<div class="grp"><h4>${esc(fmtDay(st.date))} · ${esc(st.service || '')}</h4>${st.notes ? `<div class="hint" style="margin:0 0 4px">${esc(st.notes)}</div>` : ''}
       ${(st.songs || []).map((sg, i) => `<div class="song" data-s="${si}" data-i="${i}" data-k="${si}.${i}"><i>${i + 1}</i>${esc(sg.title)}<small>${sg.lyrics ? (sg.key ? 'Key ' + esc(sg.key) : '') : 'no words yet'}</small></div>`).join('')}</div>`).join('')
@@ -3244,6 +3290,51 @@ function initControl() {
   $('hymnList').onclick = e => { const d = e.target.closest('[data-hy]'); if (!d) return; showSong(hymnSong(+d.dataset.hy), null, 'h' + d.dataset.hy); };
   $('songList').onclick = e => { const d = e.target.closest('.song'); if (!d) return; const st = lib.setlists[+d.dataset.s]; showSong(st.songs[+d.dataset.i], +d.dataset.s); };
   $('lyShow').onclick = () => { const t = $('lyTitle').value.trim() || 'Worship'; showSong({ title: t, lyrics: $('lyricsBox').value }, null); };
+  /* our song library (choir leader) */
+  function drawLibSongs() {
+    const q = ($('libQ').value || '').toLowerCase().trim(), all = lib.songs || [];
+    const list = all.map((sg, i) => ({ sg, i })).filter(x => !q || x.sg.title.toLowerCase().includes(q) || String(x.sg.lyrics).toLowerCase().includes(q));
+    $('libSongs').innerHTML = list.length ? list.map(x => `<div class="song" data-lb="${x.i}" data-k="L${x.i}"><i>♪</i>${esc(x.sg.title)}<small>${x.sg.key ? 'Key ' + esc(x.sg.key) : ''}</small></div>`).join('') : `<p class="hint">${all.length ? 'No song found.' : 'No songs saved yet. Paste a song above and save it with the choir leader’s PIN, or add songs in the leaders\' page → Choir & worship.'}</p>`;
+  }
+  $('libQ').addEventListener('input', drawLibSongs);
+  $('libSongs').onclick = e => { const d = e.target.closest('[data-lb]'); if (!d) return; showSong(lib.songs[+d.dataset.lb], null, 'L' + d.dataset.lb); };
+  $('lySave').onclick = async () => {
+    const title = $('lyTitle').value.trim(), lyrics = $('lyricsBox').value.trim(), pin = $('lyPin').value.trim();
+    if (!title || !lyrics) { $('lyMsg').textContent = 'Type the song title and paste its words first.'; return; }
+    if (!pin) { $('lyMsg').textContent = 'Type the choir leader’s PIN (or another leader PIN that can open Choir & worship).'; return; }
+    $('lySave').disabled = true; $('lyMsg').textContent = 'Saving…';
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'songSave', pin, s: { title, lyrics } }) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Could not save.');
+      $('lyMsg').textContent = '✅ Saved. It is now in our song library for every service.'; $('lyPin').value = ''; loadLib();
+    } catch (e) { $('lyMsg').textContent = e.message; } finally { $('lySave').disabled = false; }
+  };
+  /* sermon outline */
+  let olCur = null, olIdx = -1;
+  const olLines = o => String(o.outline || '').split('\n').map(x => x.trim()).filter(Boolean);
+  function drawOutlines() {
+    const list = lib.outlines || [], keep = $('olPick').value;
+    $('olPick').innerHTML = (list.length ? list.map((o, i) => `<option value="${i}">${esc(fmtDay(o.date))} · ${esc(o.title || o.service || 'Outline')}${o.preacher ? ' · ' + esc(o.preacher) : ''}</option>`).join('') : '<option value="">No outlines yet</option>') + (olCur && olCur.local ? '<option value="local" selected>Typed here</option>' : '');
+    if (keep && [...$('olPick').options].some(o => o.value === keep)) $('olPick').value = keep;
+    if (!olCur || (!olCur.local && $('olPick').value !== '')) olCur = list[+$('olPick').value] || null;
+    drawOlLines();
+  }
+  function drawOlLines() {
+    if (!olCur) { $('olLines').innerHTML = '<p class="hint">Type the preacher\'s points in the leaders\' page → Announcements & devotions → Sermon outlines, or type them below.</p>'; return; }
+    $('olLines').innerHTML = olLines(olCur).map((l, i) => { const r = parseRefs(l, false)[0]; return `<div class="ol${i === olIdx ? ' on' : ''}${olCur.used && olCur.used[i] ? ' used' : ''}" data-ol="${i}"><i>${i + 1}</i><span>${esc(l)}</span>${r ? `<span class="rf">📖 ${esc(refLabel(r))}</span>` : ''}</div>`; }).join('');
+  }
+  async function showOl(i) {
+    const lines = olLines(olCur); if (i < 0 || i >= lines.length) return;
+    olIdx = i; (olCur.used = olCur.used || {})[i] = 1;
+    const r = parseRefs(lines[i], false)[0];
+    if (r) await showRef(r);
+    else { loop.stop(); S.kind = 'points'; S.passage = null; S.song = null; S.slides = [{ kind: 'points', title: olCur.title || 'Sermon', lines: [lines[i]], text: lines[i] }]; S.idx = 0; S.mode = 'text'; drawSlides(); broadcast(); }
+    drawOlLines();
+  }
+  $('olPick').onchange = () => { olCur = $('olPick').value === 'local' ? olCur : (lib.outlines || [])[+$('olPick').value] || null; olIdx = -1; drawOlLines(); };
+  $('olLines').onclick = e => { const d = e.target.closest('[data-ol]'); if (d) showOl(+d.dataset.ol); };
+  $('olNext').onclick = () => { if (olCur) showOl(olIdx + 1); };
+  $('olUse').onclick = () => { const t = $('olLocal').value.trim(); if (!t) return; olCur = { title: 'Sermon', outline: t, local: true }; olIdx = -1; drawOutlines(); };
   function annSlides() {
     const out = allAnn().map(a => a.image ? { kind: 'img', title: a.title, img: pic(a.image, 1920) } : { kind: 'ann', title: a.title, text: [a.date ? '📅 ' + fmtDay(a.date) : '', a.details || ''].filter(Boolean).join('\n') });
     if ($('loopLogo').checked) out.unshift({ kind: 'logo', title: 'Church logo' });
@@ -3399,12 +3490,13 @@ function initControl() {
   const hymnSongs = {}; const hymnSong = i => hymnSongs[i] || (hymnSongs[i] = { title: (HYMNS[i].n ? 'MHB ' + HYMNS[i].n + ' · ' : '') + HYMNS[i].t, lyrics: HYMNS[i].l });
   let songLinesCache = null, songLinesKey = '';
   function songLines() {
-    const key = (lib.at || 0) + ':' + (lib.setlists || []).length; if (songLinesCache && songLinesKey === key) return songLinesCache; songLinesKey = key; return (songLinesCache = songLinesRaw());
+    const key = (lib.at || 0) + ':' + (lib.setlists || []).length + ':' + (lib.songs || []).length; if (songLinesCache && songLinesKey === key) return songLinesCache; songLinesKey = key; return (songLinesCache = songLinesRaw());
   }
   function songLinesRaw() {
     const out = [], seen = new Set();
     (lib.setlists || []).forEach((st, si) => (st.songs || []).forEach(sg => { if (!sg.lyrics || seen.has(sg.title)) return; seen.add(sg.title);
       lyricSlides(sg.title, sg.lyrics).forEach((sl, k) => sl.lines.forEach(line => { const t = qtoks(line); if (t.length >= 2) out.push({ sg, si, k, t }); })); }));
+    (lib.songs || []).forEach((sg, li) => { if (!sg.lyrics || seen.has(sg.title)) return; seen.add(sg.title); lyricSlides(sg.title, sg.lyrics).forEach((sl, k) => sl.lines.forEach(line => { const t = qtoks(line); if (t.length >= 2) out.push({ sg, si: null, hk: 'L' + li, k, t }); })); });
     HYMNS.forEach((h, hi) => { if (seen.has(h.t)) return; const sg = hymnSong(hi); lyricSlides(h.t, h.l).forEach((sl, k) => sl.lines.forEach(line => { const t = qtoks(line); if (t.length >= 2) out.push({ sg, si: null, hk: 'h' + hi, k, t }); })); });
     return out;
   }

@@ -341,6 +341,37 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
 .side nav a.navlink:hover{background:rgba(240,199,94,.16)}
 .qa a.qalink{display:inline-block;border:1px solid var(--gold2);background:var(--gold2);color:var(--brown);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none}
 @media (max-width:860px){.side nav a.navlink{white-space:nowrap;padding:8px 10px;font-size:14px;margin-top:0}}
+/* ===== Dec 2026 additions ===== */
+.bell{margin-left:auto;position:relative;background:rgba(255,255,255,.12);border:0;border-radius:50%;width:40px;height:40px;font-size:18px;color:#fff;flex:none}
+.bell span{position:absolute;top:-2px;right:-2px;background:#d93025;color:#fff;border-radius:10px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+.bdaycard{background:linear-gradient(135deg,#fff4d6,#ffe2b8);border:1px solid #f0c75e}
+.bdin{display:flex;gap:14px;align-items:flex-start}.bdin>span{font-size:34px}.bdin p{margin:6px 0 0}
+.bdaytoday{background:#fff8e8;border-left:4px solid var(--gold)}
+.prog-strip{display:grid;gap:10px}
+.card.prog{display:flex;gap:14px;align-items:flex-start}
+.pdate{flex:none;width:54px;text-align:center;background:var(--brown);color:#fff;border-radius:12px;padding:6px 0}
+.pdate b{display:block;font-size:22px;line-height:1.1}.pdate small{color:var(--gold2);text-transform:uppercase;font-size:11px;letter-spacing:1px}
+.card.prog .grow{flex:1}.card.prog p{margin:6px 0}
+.tkrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font:inherit;color:inherit}
+.tkrow>span{font-size:22px}.tkrow div{flex:1}.tkrow small{display:block;color:#7a6a55}.tkrow code{font-weight:700;letter-spacing:2px}
+.ticket{text-align:center}.ticket h2{margin:4px 0}.tqr{display:inline-block;padding:10px;background:#fff;border-radius:14px;border:1px solid var(--line);margin:10px 0}
+.tqr svg{display:block}.tcode{font-size:28px;font-weight:800;letter-spacing:6px;margin:4px 0}
+.av{border-radius:50%;object-fit:cover;flex:none;background:#eee}
+.av.ini{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--brown);font-weight:800}
+.pwho{display:flex;gap:10px;align-items:center}
+td .pwho{gap:8px}
+.photoedit{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.myphoto{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.myphoto .pwho>div{flex:1}
+.stmt table{width:100%;font-size:14px}.stmt .tot td{border-top:2px solid var(--brown)}
+.tkres{padding:14px;border-radius:12px;margin-top:10px;font-size:17px}
+.tkres.ok{background:#e6f6ea;border:1px solid #8bd19c}.tkres.warn{background:#fff6e0;border:1px solid #f0c75e}.tkres.bad{background:#fde8e6;border:1px solid #f1a79e}
+.scvid{width:100%;max-height:52vh;border-radius:12px;background:#000;object-fit:cover}
+.checklist{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.mcrow{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
+.mcrow input{width:22px;height:22px;margin:0;flex:none}.mcrow span{display:flex;flex-direction:column}.mcrow small{font-size:12px}
+#careOut .sec-head{margin-top:18px;gap:10px;flex-wrap:wrap}#careOut .sec-head h2{font-size:17px}
+#careWk{width:auto;display:inline-block;margin:0 4px;padding:4px 8px}
+@media print{body *{visibility:hidden}#stmt,#stmt *{visibility:visible}#stmt{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}}
 .qrpix{width:260px;height:260px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}</style>
 </head>
 <body>
@@ -348,7 +379,8 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
 <div id="member" hidden>
   <header class="top" id="mTop">
     <img data-logo alt="" class="logo">
-    <div><b>THE EKKLESIA DOMINION</b><small>Airport Ridge, Takoradi</small></div>
+    <div><b id="chName">THE EKKLESIA DOMINION</b><small id="chTown">Airport Ridge, Takoradi</small></div>
+    <button class="bell" id="bell" aria-label="Notifications">🔔<span id="bellN" hidden></span></button>
   </header>
 
   <main class="wrap">
@@ -370,6 +402,12 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <div><b>Install the church app</b><span id="installTxt">Open it from your home screen like any other app.</span></div>
         <button class="btn sm gold" id="installBtn">Install</button>
         <button class="x" id="installX" aria-label="Close">✕</button>
+      </div>
+      <div class="card bdaycard" id="myBday" hidden></div>
+      <div class="card bdaytoday" id="bdToday" hidden></div>
+      <div id="progWrap" hidden>
+        <div class="sec-head"><h2>🎟️ Upcoming programmes</h2><button class="link" data-go="mProg">Register →</button></div>
+        <div class="prog-strip" id="progHome"></div>
       </div>
       <div id="annWrap" hidden>
         <div class="sec-head"><h2>📢 Announcements</h2><span class="mute">What's coming up</span></div>
@@ -393,6 +431,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button data-go="mDuty"><span>🗓️</span>My duty</button>
         <button data-go="mChoir"><span>🎵</span>Choir</button>
         <button data-go="mBuild"><span>🏗️</span>Building</button>
+        <button data-go="mProg"><span>🎟️</span>Programmes</button>
       </div>
       <div class="sec-head"><h2>Latest messages</h2><button class="link" data-go="mMedia">See all →</button></div>
       <div class="media-grid" id="homeMedia"></div>
@@ -441,6 +480,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
           <h2>Who is marking?</h2>
           <div id="people"></div>
           <button class="link" id="addPerson">+ Add a family member on this phone</button>
+          <div class="myphoto" id="myPhotoBox"></div>
         </div>
         <button class="tile main" id="markChurch"><span>⛪</span><b>I'm at church</b><small id="markSub">Sunday · Thursday · Friday · Choir rehearsal</small></button>
         <div class="tiles">
@@ -496,6 +536,9 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button data-go="mDuty"><span>🗓️</span><div><b>Workers' duty roster</b><small>See when you are on duty, confirm or ask to swap</small></div></button>
         <button data-go="mChoir"><span>🎵</span><div><b>Choir &amp; worship</b><small>This week's songs, lyrics and rehearsals</small></div></button>
         <button data-go="mBuild"><span>🏗️</span><div><b>Building project &amp; pledges</b><small>Make a pledge and record what you have paid</small></div></button>
+        <button data-go="mProg"><span>🎟️</span><div><b>Programmes &amp; tickets</b><small>Register for programmes and show your QR ticket at the door</small></div></button>
+        <button id="myGivingBtn"><span>🧾</span><div><b>My giving statement</b><small>Your tithes, offerings and pledge payments this year</small></div></button>
+        <button id="notifBtn"><span>🔔</span><div><b>Notifications</b><small id="notifSub">Get told about new sermons, announcements and devotions</small></div></button>
         <a href="tel:0240525520"><span>📞</span><div><b>Call the church</b><small>024 052 5520 · 055 009 7973</small></div></a>
         <button data-go="mNotes"><span>📝</span><div><b>Live sermon notes</b><small>Key points of today&#39;s sermon, live on your phone</small></div></button>
         <a href="kids.html"><span>👶</span><div><b>Children&#39;s check-in</b><small>Sunday school drop-off and pick-up codes (teachers)</small></div></a>
@@ -680,6 +723,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button class="btn gold" id="gnSend">Send</button>
         <p class="ok-msg" id="gnMsg"></p>
       </div>
+      <div class="card"><h3>🧾 My giving statement</h3><p class="mute">See what you have given this year: MoMo gifts you reported, cash tithes recorded by the finance team, and pledge payments.</p><button class="btn" id="myGivingBtn2">Show my statement</button></div>
     </section>
 
     <!-- Live sermon notes -->
@@ -751,10 +795,15 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button class="btn gold" id="resBack">Done</button>
       </div>
     </section>
+    <section id="mProg" class="page" hidden>
+      <h2 class="h">🎟️ Programmes</h2>
+      <p class="mute">Register for a programme and you get a QR ticket on this phone. Show it at the entrance.</p>
+      <div id="myTickets"></div>
+      <div id="progList"></div>
+    </section>
     <p class="mute center" id="queueNote" hidden></p>
     <p class="center foot"><a class="link" href="#admin">Admin</a> · <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=4.908352,-1.778365">Directions to church</a></p>
   </main>
-
   <nav class="bottom">
     <button data-p="mHome" class="on"><span>🏠</span>Home</button>
     <button data-p="mAttend"><span>✅</span>Attend</button>
@@ -782,10 +831,12 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
 
   <div id="shell" class="shell" hidden>
     <aside class="side">
-      <div class="brand"><img data-logo class="logo" alt=""><div><b>EKKLESIA DOMINION</b><small id="whoAmI">Church admin</small></div></div>
+      <div class="brand"><img data-logo class="logo" alt=""><div><b id="sideName">EKKLESIA DOMINION</b><small id="whoAmI">Church admin</small></div></div>
       <nav id="sideNav">
         <button data-a="aDash" class="on"><span>📊</span>Dashboard</button>
+        <button data-a="aMyCell"><span>🏠</span>My cell</button>
         <button data-a="aAtt"><span>✅</span>Attendance</button>
+        <button data-a="aProg"><span>🎟️</span>Programmes &amp; tickets</button>
         <button data-a="aOff"><span>💰</span>Offerings</button>
         <button data-a="aCare"><span>🤝</span>Care &amp; follow-up</button>
         <button data-a="aPray"><span>🙏</span>Prayer &amp; testimonies</button>
@@ -898,6 +949,17 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <div class="grid2 wide-left">
           <div class="card"><h3>“I have sent it” notices</h3><p class="mute">Check each one against the church MoMo statement, then mark it Confirmed or Not received. Confirmed gifts are not added to the service offerings automatically; record them in Offerings if you want them in those totals.</p><div id="gvList" class="scroll"></div></div>
           <div class="card">
+            <h3>💵 Record a member's cash tithe or offering</h3>
+            <p class="mute">So it appears on their giving statement. Use the phone number they registered with.</p>
+            <div class="form2"><label>Name<input id="gaName"></label><label>Phone<input id="gaPhone" inputmode="tel"></label>
+            <label>For<select id="gaFor"><option>Tithe</option><option>Offering</option><option>Thanksgiving</option><option>Seed / special</option><option>Building project</option><option>Welfare</option><option>Other</option></select></label>
+            <label>Amount (GH₵)<input id="gaAmt" inputmode="decimal"></label><label>Date<input type="date" id="gaDate"></label><label>Paid by<select id="gaMethod"><option>Cash</option><option>Cheque</option><option>Bank transfer</option><option>MoMo</option></select></label></div>
+            <button class="btn gold" id="gaSave">Record</button><p class="err" id="gaErr"></p>
+            <h3 style="margin-top:18px">🧾 Giving statement for a member</h3>
+            <div class="row"><input id="gstPhone" inputmode="tel" placeholder="Member's phone number"><select id="gstYear"></select><button class="btn" id="gstGo">Show</button></div>
+            <p class="err" id="gstErr"></p>
+          </div>
+          <div class="card">
             <h3>Church MoMo details</h3>
             <p class="mute">Shown on the Give page of the app.</p>
             <label>MoMo number<input id="gsNum" inputmode="tel" placeholder="0240525520"></label>
@@ -912,7 +974,15 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
       <!-- Cell reports -->
       <section id="aCell" class="apage" hidden>
         <div class="ahead"><h1>Cell reports</h1></div>
-        <p class="mute">Cell leaders send these from the app (More → Cell report).</p>
+        <p class="mute">Cell leaders send these from the app (More → Cell report), or from their own “My cell” page if you give them a Cell leader login.</p>
+        <div class="card">
+          <h3>🏠 Cells and their leaders</h3>
+          <p class="mute">Add each cell with its leader's phone. Then “We missed you” in Care can send each leader the list of their members who have stopped coming, and you can give the leader a <b>Cell leader</b> login (Reports &amp; settings → Leader logins) so they see only their own members.</p>
+          <div id="cellsList" class="scroll"></div>
+          <div class="form2 three"><input type="hidden" id="ceId"><label>Cell name<input id="ceName" placeholder="e.g. Effiakuma Cell"></label><label>Leader<input id="ceLeader"></label><label>Leader's phone<input id="cePhone" inputmode="tel"></label><label>Meets (day, place)<input id="ceMeets" placeholder="e.g. Wednesdays 6 pm, Bro. Kwame's house"></label></div>
+          <button class="btn gold" id="ceSave">Save cell</button> <button class="link" id="ceNew">New cell</button>
+          <p class="err" id="ceErr"></p>
+        </div>
         <div class="card"><h3>Last 30 days by cell</h3><div id="clSum" class="scroll"></div></div>
         <div class="card"><h3>All reports</h3><div id="clList"></div></div>
       </section>
@@ -920,6 +990,17 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
       <!-- Announcements & devotions -->
       <section id="aAnn" class="apage" hidden>
         <div class="ahead"><h1>Announcements &amp; devotions</h1></div>
+        <div class="card">
+          <h3>📖 Sermon outlines for Scripture Live</h3>
+          <p class="mute">Type the preacher's points before the service: one point or scripture per line (e.g. <i>Prayer opens doors</i>, <i>Acts 12:5</i>). In Scripture Live, open the <b>Outline</b> tab and each line comes up on the screen with one tap; scripture lines show the verse.</p>
+          <input type="hidden" id="olId">
+          <div class="form2"><label>Date<input type="date" id="olDate"></label><label>Service<input id="olSvc" list="olSvcs"></label><label>Title<input id="olTitle" placeholder="e.g. The Praying Church"></label><label>Preacher<input id="olBy" list="preachers"></label></div>
+          <datalist id="olSvcs"></datalist>
+          <label>Outline (one line each)<textarea id="olText" rows="6" placeholder="Prayer opens doors&#10;Acts 12:5&#10;A praying church is an unstoppable church&#10;James 5:16"></textarea></label>
+          <button class="btn gold" id="olSave">Save outline</button> <button class="link" id="olNew">New outline</button>
+          <p class="err" id="olErr"></p>
+          <div id="olList" class="scroll"></div>
+        </div>
         <div class="grid2">
           <div class="card">
             <h3>📢 Post an announcement</h3>
@@ -1122,6 +1203,53 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <div class="list" id="aList"></div>
       </section>
 
+      <!-- Programmes & tickets -->
+      <section id="aProg" class="apage" hidden>
+        <div class="ahead"><h1>Programmes &amp; tickets</h1><button class="btn sm gold" id="tkScanBtn">📷 Scan tickets at the door</button></div>
+        <div id="pgCards"></div>
+        <div class="grid2">
+          <div class="card">
+            <h3>➕ Add or edit a programme</h3>
+            <input type="hidden" id="pgId">
+            <label>Programme<input id="pgTitle" placeholder="e.g. Leaders' Retreat, Youth Conference"></label>
+            <div class="form2"><label>Date<input type="date" id="pgDate"></label><label>Time<input type="time" id="pgTime"></label>
+            <label>Venue<input id="pgVenue" placeholder="e.g. Church auditorium"></label><label>Seats (0 = no limit)<input id="pgSeats" inputmode="numeric" value="0"></label></div>
+            <label>Details<textarea id="pgDetails" rows="3" placeholder="What to bring, dress code, fee…"></textarea></label>
+            <label class="check"><input type="checkbox" id="pgOpen" checked> Registration open</label>
+            <button class="btn gold" id="pgSave">Save programme</button> <button class="link" id="pgNew">New programme</button>
+            <p class="err" id="pgErr"></p>
+          </div>
+          <div class="card">
+            <h3>🎟️ Check a ticket by code</h3>
+            <p class="mute">If the camera cannot read a ticket, type the 6-letter code printed under the QR.</p>
+            <div class="row"><input id="tkCode" placeholder="e.g. 6J2EYP" maxlength="12" style="text-transform:uppercase"><button class="btn gold" id="tkCheck">Check in</button></div>
+            <div id="tkResult"></div>
+          </div>
+        </div>
+        <div class="card"><h3>Registered people</h3><div class="row"><select id="tkFilter"></select><input id="tkQ" placeholder="Search name or phone"></div><div id="tkList" class="scroll"></div></div>
+      </section>
+
+      <!-- Cell leader's own page -->
+      <section id="aMyCell" class="apage" hidden>
+        <div class="ahead"><h1 id="mcTitle">My cell</h1></div>
+        <div class="stats" id="mcStats"></div>
+        <div class="grid2 wide-left">
+          <div class="card">
+            <h3>✅ Take attendance for today's meeting</h3>
+            <div class="form2"><label>Date<input type="date" id="mcDate"></label><label>Visitors (not in the list)<input id="mcVis" inputmode="numeric" value="0"></label><label>Offering (GH₵)<input id="mcOff" inputmode="decimal" placeholder="0.00"></label></div>
+            <div id="mcList" class="checklist"></div>
+            <label>Short report<textarea id="mcRep" rows="2" placeholder="Topic, testimonies, needs…"></textarea></label>
+            <button class="btn gold" id="mcSave">Save attendance &amp; report</button>
+            <p class="err" id="mcErr"></p>
+          </div>
+          <div>
+            <div class="card"><h3>💛 Not seen for 2 weeks</h3><div id="mcMissed"></div></div>
+            <div class="card"><h3>🎂 Birthdays this month</h3><div id="mcBdays"></div></div>
+          </div>
+        </div>
+        <div class="card"><h3>Past meetings</h3><div id="mcReports" class="scroll"></div></div>
+      </section>
+
       <!-- Reports -->
       <section id="aRep" class="apage" hidden>
         <div class="ahead"><h1>Reports &amp; settings</h1></div>
@@ -1164,13 +1292,22 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
           <button class="btn gold" id="clSave">Save location and range</button>
           <p class="err" id="clErr"></p>
         </div>
+        <div class="card pinbox" id="pfCard" hidden>
+          <h3>⛪ Church name, logo &amp; colour</h3>
+          <p class="mute">Shown at the top of the members' app, on this dashboard and in WhatsApp messages. Change these when setting the app up for a new church.</p>
+          <div class="form2"><label>Church name<input id="pfName"></label><label>Town / address<input id="pfTown"></label></div>
+          <label>Tagline<input id="pfTag"></label>
+          <div class="form2"><label>Main colour<input type="color" id="pfCol" value="#c9962b"></label><label>Logo (square picture)<input type="file" id="pfLogo" accept="image/*"></label></div>
+          <button class="btn gold" id="pfSave">Save</button><p class="err" id="pfErr"></p>
+        </div>
         <div class="card" id="lgCard" hidden>
           <h3>🔐 Leader logins</h3>
-          <p class="mute">Give each leader their own PIN. They see only their pages: <b>Pastor</b> (care, prayer, members, attendance, announcements, sermons), <b>Finance</b> (offerings and MoMo giving), <b>Media</b> (sermons, photos, announcements, devotions), <b>Secretary</b> (attendance, members, care, cell reports), <b>Choir leader</b> (attendance), <b>Evangelism leader</b> (evangelism and follow-up). Only the main admin PIN can open this card.</p>
+          <p class="mute">Give each leader their own PIN. They see only their pages: <b>Pastor</b> (care, prayer, members, attendance, announcements, sermons), <b>Finance</b> (offerings and MoMo giving), <b>Media</b> (sermons, photos, announcements, devotions), <b>Secretary</b> (attendance, members, care, cell reports), <b>Choir leader</b> (attendance), <b>Evangelism leader</b> (evangelism and follow-up), <b>Cell leader</b> (only their own cell: members, attendance, birthdays). Only the main admin PIN can open this card.</p>
           <div id="lgList" class="scroll"></div>
           <div class="form2 three">
             <label>Leader's name<input id="lgName"></label>
-            <label>Role<select id="lgRole"><option>Pastor</option><option>Finance</option><option>Media</option><option>Secretary</option><option>Choir leader</option><option>Evangelism leader</option></select></label>
+            <label>Role<select id="lgRole"><option>Pastor</option><option>Finance</option><option>Media</option><option>Secretary</option><option>Choir leader</option><option>Evangelism leader</option><option>Cell leader</option></select></label>
+            <label id="lgCellWrap" hidden>Cell<select id="lgCell"></select></label>
             <label>Their PIN (4–10 digits)<input id="lgPin" inputmode="numeric" autocomplete="off"></label>
           </div>
           <button class="btn gold" id="lgSave">Add login</button>
@@ -1198,6 +1335,1254 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
 <div id="modal" class="modal" hidden><div class="mbox"><button class="x" id="mClose">✕</button><div id="mBody"></div></div></div>
 <datalist id="ministries"><option>Choir</option><option>Ushering</option><option>Media</option><option>Protocol</option><option>Evangelism</option><option>Prayer</option><option>Children</option><option>Welfare</option></datalist>
 <datalist id="preachers"><option>Apostle Frederick Narlobie</option></datalist>
+<script>/*! QR code generator: Copyright (c) 2009 Kazuhiko Arase, MIT licence (http://www.opensource.org/licenses/mit-license.php). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. Bundled from the qrcode-terminal vendor copy. */
+(function(){var M={};function require(n){return M[n.replace("./","")];}
+(function(){var module={exports:{}};module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+M["QRMode"]=module.exports;})();
+(function(){var module={exports:{}};var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+M["QRMath"]=module.exports;})();
+(function(){var module={exports:{}};module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+M["QRErrorCorrectLevel"]=module.exports;})();
+(function(){var module={exports:{}};module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+M["QRMaskPattern"]=module.exports;})();
+(function(){var module={exports:{}};var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+M["QR8bitByte"]=module.exports;})();
+(function(){var module={exports:{}};var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+M["QRPolynomial"]=module.exports;})();
+(function(){var module={exports:{}};var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+M["QRUtil"]=module.exports;})();
+(function(){var module={exports:{}};var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+M["QRRSBlock"]=module.exports;})();
+(function(){var module={exports:{}};function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+M["QRBitBuffer"]=module.exports;})();
+(function(){var module={exports:{}};//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+M["index"]=module.exports;})();
+var QRCode=M["index"];var L=M["QRErrorCorrectLevel"];window.makeQR=function(text,level){var q=new QRCode(-1,L[level||"M"]);q.addData(text);q.make();return q;};window.qrSvg=function(text,size){var q=window.makeQR(text,"M"),n=q.getModuleCount(),b=4,t=n+2*b,p="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))p+="M"+(c+b)+" "+(r+b)+"h1v1h-1z";return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+t+" "+t+'" width="'+(size||220)+'" height="'+(size||220)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';};})();</script>
 <script>/* ===== SETTINGS: paste your Google Apps Script web app URL here ===== */
 const API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec';
 const CHURCH = { lat: 4.908352, lng: -1.778365, radius: 100 };
@@ -1220,7 +2605,7 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 
 async function api(action, body = {}) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, body)) });
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, dev: device }, body)) });
   const j = await r.json();
   if (!j.ok) { const e = new Error(j.error || 'Something went wrong.'); e.server = true; throw e; }
   return j.data;
@@ -1274,6 +2659,8 @@ const DEFAULT_PHOTOS = [
   { file: '1M24WFeUXusYUwAiMF4gU1e7oqqvmwQOm', caption: 'Our people' }
 ];
 const pic = (id, w) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w || 1600}`;
+const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+const avatar = (m, size) => { const z = size || 40; return m && m.photo ? `<img class="av" src="${pic(m.photo, z * 2)}" alt="" style="width:${z}px;height:${z}px" loading="lazy">` : `<span class="av ini" style="width:${z}px;height:${z}px;font-size:${Math.round(z * .4)}px">${esc(initials(m && m.name))}</span>`; };
 const photoList = () => (info && info.photos && info.photos.length ? info.photos : DEFAULT_PHOTOS);
 const shows = {};
 function slideshow(boxId, dotsId, w) {
@@ -1327,7 +2714,7 @@ $('mClose').onclick = closeModal; $('modal').onclick = e => { if (e.target.id ==
    MEMBER APP
    ====================================================================== */
 let info = store.get('info', null);
-const mPages = ['mNotes', 'mHome', 'mAttend', 'mMedia', 'mSouls', 'mRes', 'mMore', 'mDev', 'mPray', 'mGive', 'mNew', 'mCell', 'mBible', 'mDuty', 'mChoir', 'mBuild'];
+const mPages = ['mNotes', 'mHome', 'mAttend', 'mMedia', 'mSouls', 'mRes', 'mMore', 'mDev', 'mPray', 'mGive', 'mNew', 'mCell', 'mBible', 'mDuty', 'mChoir', 'mBuild', 'mProg'];
 function mShow(p) {
   mPages.forEach(x => $(x).hidden = x !== p); mCur = p; topSolid();
   document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
@@ -1337,6 +2724,7 @@ function mShow(p) {
   if (p === 'mMedia') { loadMedia(); loadRecordings(); }
   if (p === 'mDev') renderDev(); if (p === 'mPray') renderPray(); if (p === 'mGive') renderGive(); if (p === 'mCell') renderCell();
   if (p === 'mBible') renderBible(); if (p === 'mDuty') renderDuty(); if (p === 'mChoir') renderChoir(); if (p === 'mBuild') renderBuild();
+  if (window.onMemberPage) window.onMemberPage(p);
   scrollTo(0, 0);
 }
 document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => mShow(b.dataset.p));
@@ -1397,7 +2785,7 @@ function renderHome() {
   const media = info.media || [];
   $('homeMedia').innerHTML = media.slice(0, 4).map(m => videoCard(m)).join('');
   $('homeEmpty').hidden = media.length > 0;
-  renderFollow(info.social); renderExtras();
+  renderFollow(info.social); renderExtras(); if (window.onHome) window.onHome();
   slideshow('slides', 'sdots', 1600); renderGallery();
 }
 async function loadInfo() {
@@ -1429,7 +2817,7 @@ $('rSave').onclick = async () => {
   try {
     const p = await api('register', { p: { name, phone, role, choir: $('rChoir').checked, ministry: $('rMinistry').value, cell: $('rCell').value, birthday: readBday('rBD', 'rBM'), device } });
     const list = store.get('people', []).filter(x => x.id !== p.id);
-    list.push({ id: p.id, name: p.name, phone, role: p.role, choir: p.choir, cell: p.cell });
+    list.push({ id: p.id, name: p.name, phone, role: p.role, choir: p.choir, cell: p.cell, birthday: readBday('rBD', 'rBM') });
     store.set('people', list); renderAttend(); renderHome(); toast('Registered — welcome!');
   } catch (e) { $('rErr').textContent = netMsg(e); }
   finally { $('rSave').disabled = false; $('rSave').textContent = 'Register'; }
@@ -1563,6 +2951,7 @@ $('sSave').onclick = async () => {
    ====================================================================== */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const paras = s => esc(s).replace(/\n/g, '<br>');
+const churchName = () => (info && info.profile && info.profile.name) || 'The Ekklesia Dominion';
 const intl = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 && d[0] === '0' ? '233' + d.slice(1) : d.length === 9 ? '233' + d : d; };
 const waLink = (phone, text) => `https://wa.me/${intl(phone)}?text=${encodeURIComponent(text)}`;
 const firstName = n => String(n || '').trim().split(/\s+/)[0] || '';
@@ -1910,17 +3299,18 @@ document.addEventListener('click', async e => {
    ADMIN
    ====================================================================== */
 let PIN = store.get('pin', ''), SHEET = store.get('sheet', '');
-const aPages = ['aDash', 'aAtt', 'aOff', 'aCare', 'aPray', 'aGive', 'aEv', 'aMem', 'aCell', 'aAnn', 'aMedia', 'aBible', 'aRoster', 'aChoir', 'aProj', 'aRep'];
+const aPages = ['aDash', 'aAtt', 'aOff', 'aCare', 'aPray', 'aGive', 'aEv', 'aMem', 'aCell', 'aAnn', 'aMedia', 'aBible', 'aRoster', 'aChoir', 'aProj', 'aRep', 'aProg', 'aMyCell'];
 const loaders = { aDash: loadDash, aAtt: loadAtt, aOff: loadOff, aCare: loadCare, aPray: loadPr, aGive: loadGive, aEv: loadEv, aMem: loadMem, aCell: loadCells, aAnn: loadAnn, aMedia: loadAdminMedia, aRep: loadRep, aBible: loadBibleAdmin, aRoster: loadRoster, aChoir: loadChoirAdmin, aProj: loadProj };
-const PAGE_AREA = { aDash: 'dash', aAtt: 'att', aOff: 'off', aCare: 'care', aPray: 'pray', aGive: 'give', aEv: 'ev', aMem: 'mem', aCell: 'cell', aAnn: 'ann', aMedia: 'media', aRep: 'rep', aBible: 'bible', aRoster: 'roster', aChoir: 'choir', aProj: 'proj' };
+const PAGE_AREA = { aDash: 'dash', aAtt: 'att', aOff: 'off', aCare: 'care', aPray: 'pray', aGive: 'give', aEv: 'ev', aMem: 'mem', aCell: 'cell', aAnn: 'ann', aMedia: 'media', aRep: 'rep', aBible: 'bible', aRoster: 'roster', aChoir: 'choir', aProj: 'proj', aProg: 'att', aMyCell: 'cellme' };
 let ME = store.get('me', null);
 const can = a => !ME || !ME.areas || ME.areas.includes(a);
+const firstPage = () => aPages.find(p => can(PAGE_AREA[p])) || 'aDash';
 function applyAreas() {
   document.querySelectorAll('#sideNav button, [data-qa]').forEach(b => { const p = b.dataset.a || b.dataset.qa; b.hidden = !can(PAGE_AREA[p]); });
   $('whoAmI').textContent = ME ? (ME.role === 'Admin' ? 'Church admin' : ME.name + ' · ' + ME.role) : 'Church admin';
 }
 function aShow(p) {
-  if (!can(PAGE_AREA[p])) p = 'aDash';
+  if (!can(PAGE_AREA[p])) p = firstPage();
   aPages.forEach(x => $(x).hidden = x !== p);
   document.querySelectorAll('#sideNav button').forEach(b => b.classList.toggle('on', b.dataset.a === p));
   loaders[p](); scrollTo(0, 0);
@@ -1930,15 +3320,15 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-qa]'
 const aapi = (action, body = {}) => api(action, Object.assign({ pin: PIN }, body)).catch(e => { if (/PIN/.test(e.message)) logout(); throw e; });
 $('loginBtn').onclick = async () => {
   PIN = $('pin').value.trim(); $('loginErr').textContent = '';
-  try { const r = await api('login', { pin: PIN }); store.set('pin', PIN); SHEET = r.sheet; store.set('sheet', SHEET); ME = { role: r.role, name: r.name, areas: r.areas }; store.set('me', ME); enterAdmin(); }
+  try { const r = await api('login', { pin: PIN }); store.set('pin', PIN); SHEET = r.sheet; store.set('sheet', SHEET); ME = { role: r.role, name: r.name, areas: r.areas, cell: r.cell || '' }; store.set('me', ME); enterAdmin(); }
   catch (e) { $('loginErr').textContent = netMsg(e); }
 };
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
 function logout() { PIN = ''; ME = null; store.del('pin'); store.del('me'); $('shell').hidden = true; $('login').hidden = false; }
 $('logout').onclick = logout;
 function enterAdmin() {
-  $('login').hidden = true; $('shell').hidden = false; applyAreas(); aShow('aDash');
-  api('login', { pin: PIN }).then(r => { ME = { role: r.role, name: r.name, areas: r.areas }; store.set('me', ME); SHEET = r.sheet; store.set('sheet', SHEET); applyAreas(); })
+  $('login').hidden = true; $('shell').hidden = false; applyAreas(); aShow(firstPage());
+  api('login', { pin: PIN }).then(r => { ME = { role: r.role, name: r.name, areas: r.areas, cell: r.cell || '' }; store.set('me', ME); SHEET = r.sheet; store.set('sheet', SHEET); applyAreas(); })
     .catch(e => { if (e.server && /PIN/.test(e.message)) logout(); });
 }
 const loading = id => $(id).innerHTML = '<p class="empty">Loading…</p>';
@@ -2099,12 +3489,13 @@ function renderMem() {
   const list = members.filter(m => (!q || [m.name, m.phone, m.ministry, m.cell, m.role].join(' ').toLowerCase().includes(q)) &&
     (!f || (f === 'choir' ? m.choir === 'Yes' : f === 'inactive' ? m.status === 'Inactive' : f === 'away' ? m.visits30 === 0 && m.status !== 'Inactive' : m.role === f)));
   $('memList').innerHTML = `<p class="mute">${list.length} of ${members.length} people</p>` + (list.length ? `<table><tr><th>Name</th><th>Phone</th><th>Role</th><th>Ministry</th><th>Cell</th><th>Birthday</th><th class="num">Visits (30 days)</th><th>Last seen</th></tr>
-    ${list.map(m => `<tr class="click" data-m="${esc(m.id)}"><td><b>${esc(m.name)}</b>${m.status === 'Inactive' ? ' <span class="pill late">Inactive</span>' : ''}</td><td>${esc(m.phone)}</td><td>${esc(m.role)}${m.choir === 'Yes' ? ' · Choir' : ''}</td><td>${esc(m.ministry)}</td><td>${esc(m.cell)}</td><td>${esc(m.birthday || '')}</td><td class="num">${m.visits30}</td><td>${esc(prettyDate(m.last))}</td></tr>`).join('')}</table>` : '');
+    ${list.map(m => `<tr class="click" data-m="${esc(m.id)}"><td><span class="pwho">${avatar(m, 32)}<b>${esc(m.name)}</b></span>${m.status === 'Inactive' ? ' <span class="pill late">Inactive</span>' : ''}</td><td>${esc(m.phone)}</td><td>${esc(m.role)}${m.choir === 'Yes' ? ' · Choir' : ''}</td><td>${esc(m.ministry)}</td><td>${esc(m.cell)}</td><td>${esc(m.birthday || '')}</td><td class="num">${m.visits30}</td><td>${esc(prettyDate(m.last))}</td></tr>`).join('')}</table>` : '');
 }
 $('memList').onclick = e => { const r = e.target.closest('[data-m]'); if (r) editMember(members.find(m => m.id === r.dataset.m)); };
 $('memAdd').onclick = () => editMember({ name: '', phone: '', role: 'Member', choir: 'No', ministry: '', cell: '', status: 'Active' });
 function editMember(m) {
   openModal(`<h3>${m.id ? 'Edit member' : 'Add member'}</h3>
+    ${m.id ? `<div class="photoedit">${avatar(m, 84)}<label class="btn sm">📷 ${m.photo ? 'Change photo' : 'Add photo'}<input type="file" id="ePhoto" accept="image/*" hidden></label></div>` : ''}
     <label>Full name<input id="eName" value="${esc(m.name)}"></label><label>Phone<input id="ePhone" value="${esc(m.phone)}"></label>
     <div class="form2"><label>Role<select id="eRole"><option ${m.role === 'Member' ? 'selected' : ''}>Member</option><option ${m.role === 'Church worker' ? 'selected' : ''}>Church worker</option></select></label>
     <label>Choir<select id="eChoir"><option ${m.choir !== 'Yes' ? 'selected' : ''}>No</option><option ${m.choir === 'Yes' ? 'selected' : ''}>Yes</option></select></label>
@@ -2113,6 +3504,7 @@ function editMember(m) {
     <label>Birthday<span class="row bday"><select id="eBD"></select><select id="eBM"></select></span></label></div>
     <button class="btn gold" id="eSave">Save</button><p class="err" id="eErr"></p>`);
   fillBday('eBD', 'eBM', m.birthday);
+  if ($('ePhoto')) $('ePhoto').onchange = async () => { const f = $('ePhoto').files[0]; if (!f) return; $('eErr').textContent = 'Uploading photo…'; try { const data = await shrink(f, 480); const r = await aapi('memberPhoto', { p: { id: m.id, data } }); m.photo = r.photo; const mm = members.find(x => x.id === m.id); if (mm) mm.photo = r.photo; $('eErr').textContent = ''; document.querySelector('.photoedit .av').outerHTML = avatar(m, 84); renderMem(); toast('Photo saved'); } catch (e) { $('eErr').textContent = netMsg(e); } };
   $('eSave').onclick = async () => {
     try {
       await aapi('memberSave', { m: { id: m.id, name: $('eName').value, phone: $('ePhone').value, role: $('eRole').value, choir: $('eChoir').value, ministry: $('eMin').value, cell: $('eCell').value, status: $('eStatus').value, birthday: readBday('eBD', 'eBM') } });
@@ -2290,7 +3682,7 @@ function loadRep() {
   const isAdmin = !ME || ME.role === 'Admin';
   $('pinCard').hidden = !isAdmin; $('sTik').closest('.card').hidden = !can('media');
   $('lgCard').hidden = true; if (isAdmin) loadLogins();
-  $('clCard').hidden = !isAdmin; showChurchLoc(); api('info').then(d => { if (d.church) { info = Object.assign(info || {}, { church: d.church }); showChurchLoc(d.church); } }).catch(() => {});
+  $('clCard').hidden = !isAdmin; $('pfCard').hidden = !isAdmin; if (isAdmin && window.loadProfileForm) loadProfileForm(); showChurchLoc(); api('info').then(d => { if (d.church) { info = Object.assign(info || {}, { church: d.church }); showChurchLoc(d.church); } }).catch(() => {});
   api('info').then(d => { const s = d.social || {}; $('sTik').value = s.tiktok || ''; $('sFb').value = s.facebook || ''; $('sYt').value = s.youtube || ''; }).catch(() => {});
 }
 $('sSoc').onclick = async () => {
@@ -2337,12 +3729,13 @@ const logBtn = (id, name, def) => `<select class="cbtn" data-log="${esc(id)}" da
 let careData = null, careTab = 'visitors';
 const CARE_TABS = { visitors: '👋 First-timers', missed: '💛 We missed you', birthdays: '🎂 Birthdays' };
 $('careChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; careTab = b.dataset.c; renderCare(); };
-async function loadCare() { loading('careOut'); try { careData = await aapi('care'); renderCare(); } catch (e) { failed('careOut', e); } }
+let careWeeks = 2;
+async function loadCare() { loading('careOut'); try { careData = await aapi('care', { weeks: careWeeks }); renderCare(); } catch (e) { failed('careOut', e); } }
 const V_FOLLOW = ['New', 'Called', 'Visited', 'Now in church', 'Not reachable'];
 function renderCare() {
   const d = careData;
   $('careChips').innerHTML = Object.entries(CARE_TABS).map(([k, v]) => `<button data-c="${k}" class="${k === careTab ? 'on' : ''}">${v} <span class="pill">${d[k].length}</span></button>`).join('');
-  const church = 'The Ekklesia Dominion';
+  const church = churchName();
   if (careTab === 'visitors') {
     $('careNote').textContent = 'People who filled the welcome card in the app (More → I’m new here). Call or WhatsApp them within the week.';
     $('careOut').innerHTML = d.visitors.length ? d.visitors.map(v => `<div class="pcard">
@@ -2352,21 +3745,28 @@ function renderCare() {
       <div class="pact">${lastCare(v.care)}${contactBtns(v.phone, `Hello ${firstName(v.name)}, thank you for worshipping with us at ${church}! We were glad to have you. God bless you, and we look forward to seeing you again on Sunday at 8:30 AM.`)}${logBtn(v.id, v.name)}</div></div>`).join('')
       : '<p class="empty card">No welcome cards yet. Invite first-timers to tap “I’m new” in the app, or show them the QR code.</p>';
   } else if (careTab === 'missed') {
-    $('careNote').textContent = 'Active members not seen at any service, rehearsal or meeting for 14 days or more (people registered at least two weeks ago). Mark someone Inactive in Members to remove them from this list.';
-    $('careOut').innerHTML = d.missed.length ? d.missed.map(m => `<div class="pcard">
-      <div class="ptop"><div><b>${esc(m.name)}</b> <span class="mute">${esc(m.phone)}</span><br><small class="mute">${esc(m.role)}${m.ministry ? ' · ' + esc(m.ministry) : ''}${m.cell ? ' · ' + esc(m.cell) : ''}</small></div>
+    $('careNote').innerHTML = `Active members not seen at any service, rehearsal or meeting for <select id="careWk">${[2, 3, 4].map(w => `<option value="${w}" ${w === d.weeks ? 'selected' : ''}>${w} weeks</option>`).join('')}</select> or more (people registered at least that long ago), grouped by cell so each cell leader can follow up. Mark someone Inactive in Members to remove them from this list.`;
+    const groups = {}; d.missed.forEach(m => (groups[m.cell || ''] = groups[m.cell || ''] || []).push(m));
+    const cellOf = c => (d.cells || []).find(x => String(x.cell).toLowerCase() === String(c).toLowerCase());
+    $('careOut').innerHTML = d.missed.length ? Object.keys(groups).sort((a, b) => !a ? 1 : !b ? -1 : a.localeCompare(b)).map(c => {
+      const ms = groups[c], cl = c && cellOf(c);
+      const list = ms.map(m => '• ' + m.name + ' (' + m.phone + ')' + (m.last ? ', last seen ' + prettyDate(m.last) : '')).join('\n');
+      const toLeader = cl && cl.phone ? `<a class="cbtn wa" target="_blank" rel="noopener" href="${esc(waLink(cl.phone, `Hello ${firstName(cl.leader)}, these members of ${c} have not been in church for ${d.weeks} weeks or more. Please call or visit them this week:\n\n${list}\n\nThank you. God bless you. (${church})`))}">💬 Send this list to ${esc(cl.leader || 'the cell leader')}</a>` : c ? '<span class="mute small">Add this cell and its leader in Cell reports → Cells to send the list by WhatsApp.</span>' : '';
+      return `<div class="sec-head"><h2>🏠 ${esc(c || 'No cell recorded')} <span class="pill">${ms.length}</span></h2>${toLeader}</div>` + ms.map(m => `<div class="pcard">
+      <div class="ptop"><div class="pwho">${avatar(m)}<div><b>${esc(m.name)}</b> <span class="mute">${esc(m.phone)}</span><br><small class="mute">${esc(m.role)}${m.ministry ? ' · ' + esc(m.ministry) : ''}${m.cell ? ' · ' + esc(m.cell) : ''}</small></div></div>
       <span class="pill late">${m.last ? 'Last seen ' + esc(prettyDate(m.last)) + ' · ' + m.days + ' days' : 'Never checked in with the app'}</span></div>
-      <div class="pact">${lastCare(m.care)}${contactBtns(m.phone, `Hello ${firstName(m.name)}, we have missed you at ${church}! We hope you and your family are well. We're praying for you, and we'd love to see you on Sunday at 8:30 AM. God bless you.`)}${logBtn(m.id, m.name)}</div></div>`).join('')
-      : '<p class="empty card">Everyone has been in church in the last two weeks. Praise God!</p>';
+      <div class="pact">${lastCare(m.care)}${contactBtns(m.phone, `Hello ${firstName(m.name)}, we have missed you at ${church}! We hope you and your family are well. We're praying for you, and we'd love to see you on Sunday. God bless you.`)}${logBtn(m.id, m.name)}</div></div>`).join('');
+    }).join('') : `<p class="empty card">Everyone has been in church in the last ${d.weeks} weeks. Praise God!</p>`;
   } else {
     $('careNote').textContent = 'Birthdays in the next 31 days. Members add their birthday when they register, or you can add it in Members.';
-    $('careOut').innerHTML = d.birthdays.length ? d.birthdays.map(b => `<div class="pcard"><div class="ptop"><div><b>${esc(b.name)}</b> <span class="mute">${esc(b.phone)}</span></div>
+    $('careOut').innerHTML = d.birthdays.length ? d.birthdays.map(b => `<div class="pcard"><div class="ptop"><div class="pwho">${avatar(b)}<div><b>${esc(b.name)}</b> <span class="mute">${esc(b.phone)}</span></div></div>
       <span class="pill ${b.inDays ? '' : 'on'}">🎂 ${esc(b.birthday)} · ${b.inDays === 0 ? 'today!' : b.inDays === 1 ? 'tomorrow' : 'in ' + b.inDays + ' days'}</span></div>
       <div class="pact">${contactBtns(b.phone, `Happy birthday, ${firstName(b.name)}! 🎉 The whole family of ${church} celebrates you today. May the Lord bless you, keep you and make His face shine upon you. You are going from glory to glory!`)}${logBtn(b.id, b.name, 'Birthday wish')}</div></div>`).join('')
       : '<p class="empty card">No birthdays in the next month, or no one has added a birthday yet.</p>';
   }
 }
 $('careOut').onchange = async e => {
+  if (e.target.id === 'careWk') return;
   const f = e.target.closest('[data-vf]');
   if (f) { try { await aapi('visitorUpdate', { id: f.dataset.vf, follow: f.value }); careData.visitors.find(v => v.id === f.dataset.vf).follow = f.value; toast('Updated'); } catch (err) { toast(netMsg(err)); } return; }
   const l = e.target.closest('[data-log]'); if (!l || !l.value) return;
@@ -2391,7 +3791,7 @@ function renderPr() {
     <select data-ps="${esc(p.id)}">${PR_STATUS.map(x => `<option ${x === p.status ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
     ${p.text && p.text !== '(voice note)' ? `<p>${paras(p.text)}</p>` : ''}${p.voice ? `<div class="vplay" data-vp="${esc(p.id)}"><button class="btn sm gold">▶ Play voice note</button></div>` : ''}
     <div class="pact">${p.type === 'Testimony' ? (p.share === 'Yes' ? `<label class="check inline"><input type="checkbox" data-show="${esc(p.id)}" ${p.show === 'Yes' ? 'checked' : ''}> Show in app</label>` : '<span class="pill">Private: did not agree to share</span>') : ''}
-    ${contactBtns(p.phone, `Hello ${firstName(p.name)}, this is ${'The Ekklesia Dominion'}. We received your ${p.type === 'Testimony' ? 'testimony. Glory to God!' : 'prayer request and we are standing with you in prayer.'} God bless you.`)}</div></div>`).join('')
+    ${contactBtns(p.phone, `Hello ${firstName(p.name)}, this is ${churchName()}. We received your ${p.type === 'Testimony' ? 'testimony. Glory to God!' : 'prayer request and we are standing with you in prayer.'} God bless you.`)}</div></div>`).join('')
     : '<p class="empty card">Nothing here.</p>';
 }
 $('prOut').addEventListener('click', async e => {
@@ -2505,12 +3905,14 @@ document.addEventListener('click', e => {
 async function loadLogins() {
   try {
     const d = await aapi('logins'); $('lgCard').hidden = false;
-    $('lgList').innerHTML = d.list.length ? `<table><tr><th>Name</th><th>Role</th><th>PIN</th><th>Added</th><th></th></tr>${d.list.map(l => `<tr><td><b>${esc(l.name)}</b></td><td>${esc(l.role)}</td><td><code>${esc(l.pin)}</code></td><td>${esc(prettyDate(l.added))}</td><td><button class="del" data-lgdel="${esc(l.id)}">Remove</button></td></tr>`).join('')}</table>` : '<p class="empty">No leader logins yet. Only the main admin PIN works.</p>';
+    $('lgCell').innerHTML = (d.cells || []).map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">Add cells first (Cell reports page)</option>';
+    $('lgList').innerHTML = d.list.length ? `<table><tr><th>Name</th><th>Role</th><th>PIN</th><th>Added</th><th></th></tr>${d.list.map(l => `<tr><td><b>${esc(l.name)}</b></td><td>${esc(l.role)}${l.cell ? ' · ' + esc(l.cell) : ''}</td><td><code>${esc(l.pin)}</code></td><td>${esc(prettyDate(l.added))}</td><td><button class="del" data-lgdel="${esc(l.id)}">Remove</button></td></tr>`).join('')}</table>` : '<p class="empty">No leader logins yet. Only the main admin PIN works.</p>';
   } catch (e) { $('lgCard').hidden = true; }
 }
+$('lgRole').onchange = () => $('lgCellWrap').hidden = $('lgRole').value !== 'Cell leader';
 $('lgSave').onclick = async () => {
   $('lgErr').textContent = ''; $('lgSave').disabled = true;
-  try { await aapi('loginSave', { l: { name: $('lgName').value, role: $('lgRole').value, pin: $('lgPin').value } }); $('lgName').value = ''; $('lgPin').value = ''; toast('Login added'); loadLogins(); }
+  try { await aapi('loginSave', { l: { name: $('lgName').value, role: $('lgRole').value, pin: $('lgPin').value, cell: $('lgCell').value } }); $('lgName').value = ''; $('lgPin').value = ''; toast('Login added'); loadLogins(); }
   catch (e) { $('lgErr').textContent = netMsg(e); } finally { $('lgSave').disabled = false; }
 };
 $('lgList').onclick = async e => { const b = e.target.closest('[data-lgdel]'); if (!b || !confirm('Remove this login? That PIN will stop working.')) return; try { await aapi('loginDel', { id: b.dataset.lgdel }); toast('Removed'); loadLogins(); } catch (err) { toast(netMsg(err)); } };
@@ -2666,7 +4068,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.26-mc1';
+const APP_VERSION = '2026.12.26-mc2';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
@@ -2680,6 +4082,366 @@ async function checkVersion() {
 }
 checkVersion(); setInterval(checkVersion, 10 * 60e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+
+/* ===================================================================
+   More features (Dec 2026): programmes & QR tickets, member photos,
+   giving statements, cells & cell leaders, sermon outlines,
+   notifications, birthdays and the church profile (name, logo, colour).
+   =================================================================== */
+
+/* ---------- church profile: name, logo and colour ---------- */
+function applyProfile() {
+  const p = info && info.profile; if (!p) return;
+  const name = p.name || 'The Ekklesia Dominion';
+  if ($('chName')) $('chName').textContent = name.toUpperCase();
+  if ($('chTown') && p.town) $('chTown').textContent = p.town;
+  if ($('sideName')) $('sideName').textContent = name.replace(/^the\s+/i, '').toUpperCase();
+  if (p.tagline && $('heroTitle')) $('heroTitle').textContent = p.tagline;
+  document.querySelectorAll('.dhero-in h1').forEach(h => h.textContent = name);
+  document.querySelectorAll('.dmandate').forEach(h => { if (p.tagline) h.textContent = p.tagline; });
+  document.title = name;
+  if (p.logo) document.querySelectorAll('img.logo, img[data-logo]').forEach(i => i.src = pic(p.logo, 240));
+  if (p.colour && /^#[0-9a-f]{6}$/i.test(p.colour) && p.colour.toLowerCase() !== '#c9962b') document.documentElement.style.setProperty('--gold', p.colour);
+}
+
+/* ---------- birthdays on the home screen ---------- */
+function renderBirthdays() {
+  const people = store.get('people', []), t = new Date(), today = t.getDate() + ' ' + MONTHS[t.getMonth()];
+  const mine = people.filter(p => p.birthday === today);
+  $('myBday').hidden = !mine.length;
+  if (mine.length) $('myBday').innerHTML = `<div class="bdin"><span>🎉</span><div><b>Happy birthday, ${esc(mine.map(p => firstName(p.name)).join(' & '))}!</b><p>The whole family of ${esc(churchName())} celebrates you today. “The Lord bless you and keep you; the Lord make His face shine upon you.” Numbers 6:24–25</p></div></div>`;
+  const others = (info && info.birthdaysToday || []).filter(n => !mine.some(p => p.name === n));
+  $('bdToday').hidden = !others.length;
+  if (others.length) $('bdToday').innerHTML = `🎂 <b>Celebrating today:</b> ${esc(others.join(', '))}. Wish them a happy birthday!`;
+}
+
+/* ---------- programmes & QR tickets (members) ---------- */
+const myTickets = () => store.get('tickets', []);
+function progCard(p, full) {
+  const t = myTickets().find(x => x.programme === p.id);
+  const seats = p.seats ? (p.left > 0 ? `${p.left} of ${p.seats} seats left` : 'Fully booked') : '';
+  return `<div class="card prog">
+    <div class="pdate"><b>${esc(new Date(p.date + 'T12:00:00').getDate())}</b><small>${esc(MONTHS[+p.date.slice(5, 7) - 1])}</small></div>
+    <div class="grow"><b>${esc(p.title)}</b><br><small class="mute">${esc(prettyDate(p.date))}${p.time ? ' · ' + esc(ampm(p.time)) : ''}${p.venue ? ' · ' + esc(p.venue) : ''}</small>
+    ${full && p.details ? `<p>${paras(p.details)}</p>` : ''}${seats ? `<p class="small mute">${esc(seats)}</p>` : ''}
+    ${t ? `<button class="btn sm gold" data-tk="${esc(t.code)}">🎟️ Show my ticket</button>` : p.open && !(p.seats && p.left <= 0) ? `<button class="btn sm gold" data-reg="${esc(p.id)}">Register</button>` : `<span class="pill">${p.open ? 'Fully booked' : 'Registration closed'}</span>`}</div></div>`;
+}
+function renderProgHome() {
+  const list = (info && info.programmes) || [];
+  $('progWrap').hidden = !list.length;
+  $('progHome').innerHTML = list.slice(0, 4).map(p => progCard(p)).join('');
+}
+function renderProg() {
+  const list = (info && info.programmes) || [], tix = myTickets().filter(t => t.date >= ymd());
+  $('myTickets').innerHTML = tix.length ? `<div class="sec-head"><h2>My tickets</h2></div>` + tix.map(t => `<button class="tkrow" data-tk="${esc(t.code)}"><span>🎟️</span><div><b>${esc(t.title)}</b><small>${esc(t.name)} · ${esc(prettyDate(t.date))}</small></div><code>${esc(t.code)}</code></button>`).join('') : '';
+  $('progList').innerHTML = list.length ? list.map(p => progCard(p, true)).join('') : '<p class="empty card">No programmes open for registration right now.</p>';
+}
+function showTicket(code) {
+  const t = myTickets().find(x => x.code === code); if (!t) return;
+  openModal(`<div class="ticket"><p class="eyebrow">${esc(churchName())}</p><h2>${esc(t.title)}</h2>
+    <p class="mute">${esc(prettyDate(t.date))}${t.time ? ' · ' + esc(ampm(t.time)) : ''}${t.venue ? ' · ' + esc(t.venue) : ''}</p>
+    <div class="tqr">${window.qrSvg ? qrSvg('EKDT:' + t.code, 230) : ''}</div>
+    <p class="tcode">${esc(t.code)}</p><p><b>${esc(t.name)}</b></p>
+    <p class="mute small">Show this at the entrance. It works without internet. You can also take a screenshot.</p></div>`);
+}
+function regForm(pid) {
+  const p = (info.programmes || []).find(x => x.id === pid); if (!p) return;
+  const me = store.get('people', [])[0] || {};
+  openModal(`<h3>Register: ${esc(p.title)}</h3><p class="mute">${esc(prettyDate(p.date))}${p.time ? ' · ' + esc(ampm(p.time)) : ''}${p.venue ? ' · ' + esc(p.venue) : ''}</p>
+    <label>Full name<input id="tkName" value="${esc(me.name || '')}" autocomplete="name"></label>
+    <label>Phone<input id="tkPhone" type="tel" inputmode="tel" value="${esc(me.phone || '')}"></label>
+    <button class="btn gold" id="tkGo">Get my ticket</button><p class="err" id="tkErr"></p>
+    <p class="mute small">Registering someone else? Change the name and phone: each person gets their own ticket.</p>`);
+  $('tkGo').onclick = async () => {
+    $('tkGo').disabled = true; $('tkErr').textContent = '';
+    try {
+      const name = $('tkName').value.trim(), phone = $('tkPhone').value.trim();
+      const r = await api('ticket', { programme: pid, name, phone, person: me.name === name ? me.id || '' : '' });
+      const list = myTickets().filter(x => x.code !== r.code);
+      list.push({ code: r.code, name: r.name, programme: p.id, title: p.title, date: p.date, time: p.time, venue: p.venue }); store.set('tickets', list);
+      showTicket(r.code); renderProg(); renderProgHome(); toast(r.again ? 'You were already registered: here is your ticket' : 'Registered! Here is your ticket');
+      loadInfo();
+    } catch (e) { $('tkErr').textContent = netMsg(e); $('tkGo').disabled = false; }
+  };
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tk]'); if (t) return showTicket(t.dataset.tk);
+  const r = e.target.closest('[data-reg]'); if (r) return regForm(r.dataset.reg);
+});
+
+/* ---------- my photo (attend page) ---------- */
+function renderMyPhoto() {
+  const p0 = store.get('people', [])[0]; const box = $('myPhotoBox'); if (!box) return;
+  if (!p0) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="pwho">${avatar(p0, 48)}<div><b>Your photo</b><br><small class="mute">Helps the pastors and leaders know you by face.</small></div><label class="btn sm">📷 ${p0.photo ? 'Change' : 'Add photo'}<input type="file" id="myPhotoIn" accept="image/*" hidden></label></div>`;
+  $('myPhotoIn').onchange = async () => {
+    const f = $('myPhotoIn').files[0]; if (!f) return; toast('Uploading your photo…');
+    try { const data = await shrink(f, 480); const r = await api('myPhoto', { person: p0.id, device, data }); const list = store.get('people', []); list[0].photo = r.photo; store.set('people', list); renderMyPhoto(); toast('Photo saved'); }
+    catch (e) { toast(netMsg(e)); }
+  };
+}
+
+/* ---------- my giving statement ---------- */
+function statementHtml(d, title) {
+  const rows = d.list.map(x => `<tr><td>${esc(prettyDate(x.date))}</td><td>${esc(x.what)}</td><td>${esc(x.ref || '')}</td><td>${x.status === 'Confirmed' ? '✅' : x.status === 'Pending' ? '⏳ Being checked' : esc(x.status)}</td><td class="num">${money(x.amount)}</td></tr>`).join('');
+  const tot = Object.entries(d.totals).map(([k, v]) => `<tr><td colspan="4">${esc(k)}</td><td class="num">${money(v)}</td></tr>`).join('');
+  return `<div class="stmt" id="stmt"><p class="eyebrow">${esc(d.church || churchName())}</p><h2>${esc(title)}</h2><p><b>${esc(d.name || '')}</b> · Year ${esc(d.year)}</p>
+    ${d.list.length ? `<table><tr><th>Date</th><th>For</th><th>Ref</th><th>Status</th><th class="num">Amount</th></tr>${rows}
+    <tr class="tot"><td colspan="4"><b>Total confirmed</b></td><td class="num"><b>${money(d.confirmed)}</b></td></tr>${tot}${d.pending ? `<tr><td colspan="4" class="mute">Still being checked by the finance team</td><td class="num mute">${money(d.pending)}</td></tr>` : ''}</table>` : '<p class="empty">Nothing recorded for this year yet.</p>'}
+    <p class="mute small">This covers MoMo gifts you reported in the app, tithes and offerings the finance team recorded in your name, and building pledge payments. Plate offerings given without a name are not included.</p>
+    <p class="noprint"><button class="btn sm" onclick="window.print()">🖨️ Print or save as PDF</button></p></div>`;
+}
+async function myGiving(year) {
+  const people = store.get('people', []);
+  if (!people.length) return openModal(needReg('see your giving'));
+  openModal('<p class="empty">Loading your statement…</p>');
+  try {
+    const d = await api('myGiving', { ids: people.map(p => p.id), device, year: year || new Date().getFullYear() });
+    const y = +d.year;
+    $('mBody').innerHTML = statementHtml(d, 'My giving statement') + `<p class="noprint"><button class="link" data-gy="${y - 1}">← ${y - 1}</button>${y < new Date().getFullYear() ? ` · <button class="link" data-gy="${y + 1}">${y + 1} →</button>` : ''}</p>`;
+    $('mBody').querySelectorAll('[data-gy]').forEach(b => b.onclick = () => myGiving(+b.dataset.gy));
+  } catch (e) { $('mBody').innerHTML = `<p class="err">${esc(netMsg(e))}</p>`; }
+}
+['myGivingBtn', 'myGivingBtn2'].forEach(id => { if ($(id)) $(id).onclick = () => myGiving(); });
+
+/* ---------- notifications: new sermons, announcements, devotions, programmes ---------- */
+function newsItems(d) {
+  if (!d) return [];
+  const out = [];
+  (d.announcements || []).forEach(a => out.push({ key: 'a' + a.id, title: '📢 ' + a.title, go: 'mHome' }));
+  (d.recordings || []).slice(0, 10).forEach(r => out.push({ key: 'r' + r.id, title: '🎙️ New recording: ' + r.title, go: 'mMedia' }));
+  (d.media || []).slice(0, 10).forEach(m => out.push({ key: 'm' + m.id, title: '▶️ New video: ' + m.title, go: 'mMedia' }));
+  (d.devotions || []).slice(0, 3).forEach(v => out.push({ key: 'd' + v.id, title: '📖 Devotion: ' + v.title, go: 'mDev' }));
+  (d.programmes || []).forEach(p => out.push({ key: 'p' + p.id, title: '🎟️ Register now: ' + p.title, go: 'mProg' }));
+  return out;
+}
+function checkNews(firstRun) {
+  const items = newsItems(info); if (!items.length) return;
+  let seen = store.get('seen', null);
+  if (!seen) { store.set('seen', items.map(i => i.key)); seen = items.map(i => i.key); }   // first time: nothing is "new"
+  const fresh = items.filter(i => !seen.includes(i.key));
+  $('bellN').hidden = !fresh.length; $('bellN').textContent = fresh.length > 9 ? '9+' : fresh.length;
+  const told = store.get('told', []);
+  const tell = fresh.filter(i => !told.includes(i.key));
+  if (tell.length && store.get('notify', false) && 'Notification' in window && Notification.permission === 'granted' && (document.hidden || !firstRun)) {
+    navigator.serviceWorker && navigator.serviceWorker.ready.then(reg => tell.slice(0, 3).forEach(i => reg.showNotification(churchName(), { body: i.title, icon: 'icon-192.png', badge: 'icon-192.png', tag: i.key, data: { go: i.go } }))).catch(() => {});
+  }
+  store.set('told', told.concat(tell.map(i => i.key)).slice(-300));
+}
+$('bell').onclick = () => {
+  const items = newsItems(info), seen = store.get('seen', []);
+  const fresh = items.filter(i => !seen.includes(i.key));
+  openModal(`<h3>🔔 What's new</h3>${fresh.length ? fresh.map(i => `<button class="tkrow" data-news="${esc(i.go)}"><span></span><div><b>${esc(i.title)}</b></div></button>`).join('') : '<p class="mute">You are up to date.</p>'}
+    ${store.get('notify', false) ? '' : '<p class="mute small">Turn on notifications (More → Notifications) to be told even when the app is closed.</p>'}`);
+  store.set('seen', items.map(i => i.key)); $('bellN').hidden = true;
+  $('mBody').querySelectorAll('[data-news]').forEach(b => b.onclick = () => { closeModal(); mShow(b.dataset.news); });
+};
+function renderNotifSub() { if ($('notifSub')) $('notifSub').textContent = store.get('notify', false) && 'Notification' in window && Notification.permission === 'granted' ? 'On: you will be told about new sermons, announcements and programmes' : 'Off: tap to be told about new sermons, announcements and programmes'; }
+$('notifBtn').onclick = async () => {
+  if (!('Notification' in window)) return toast('This phone’s browser cannot show notifications. Install the app first (Home → Install).');
+  if (store.get('notify', false) && Notification.permission === 'granted') { store.set('notify', false); renderNotifSub(); return toast('Notifications turned off'); }
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') return toast('Notifications are blocked. Allow them in the phone settings for this app.');
+  store.set('notify', true); renderNotifSub();
+  try { const reg = await navigator.serviceWorker.ready; if (reg.periodicSync) await reg.periodicSync.register('ekd-news', { minInterval: 6 * 3600e3 }); } catch (e) { }
+  toast('Notifications on');
+};
+// tell the service worker where the API is, so it can check for news in the background (Android, installed app)
+if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(reg => reg.active && reg.active.postMessage({ api: API, name: churchName() })).catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.go) mShow(e.data.go); });
+setInterval(() => { if (!document.hidden && location.hash !== '#admin') loadInfo(); }, 15 * 60e3);
+
+/* ---------- hooks into the member app ---------- */
+window.onHome = () => { applyProfile(); renderBirthdays(); renderProgHome(); checkNews(true); renderNotifSub(); };
+window.onMemberPage = p => { if (p === 'mProg') renderProg(); if (p === 'mAttend') renderMyPhoto(); };
+
+/* =================== LEADERS' PAGES =================== */
+
+/* ---------- care: change weeks ---------- */
+document.addEventListener('change', e => { if (e.target.id === 'careWk') { careWeeks = +e.target.value; loadCare(); } });
+
+/* ---------- programmes & tickets ---------- */
+let pgD = null;
+async function loadProgAdmin() {
+  loading('pgCards');
+  try { pgD = await aapi('progData'); drawProgAdmin(); } catch (e) { failed('pgCards', e); }
+}
+function drawProgAdmin() {
+  const t = ymd(), up = pgD.programmes.filter(p => p.date >= t), past = pgD.programmes.filter(p => p.date < t);
+  const card = p => `<div class="pcard"><div class="ptop"><div><b>${esc(p.title)}</b> <small class="mute">${esc(prettyDate(p.date))}${p.time ? ' · ' + esc(ampm(p.time)) : ''}${p.venue ? ' · ' + esc(p.venue) : ''}</small></div>
+    <span><button class="link" data-pged="${esc(p.id)}">Edit</button> · <button class="del" data-pgdel="${esc(p.id)}">Remove</button></span></div>
+    <p><span class="pill">🎟️ ${p.registered} registered${p.seats ? ' of ' + p.seats : ''}</span> <span class="pill on">✅ ${p.checkedIn} checked in</span> ${p.open ? '<span class="pill new">Open</span>' : '<span class="pill">Closed</span>'}</p></div>`;
+  $('pgCards').innerHTML = (up.length ? up.map(card).join('') : '<p class="empty card">No upcoming programmes. Add one below and it appears in the members’ app with a Register button.</p>') + (past.length ? `<details><summary class="mute">Past programmes (${past.length})</summary>${past.map(card).join('')}</details>` : '');
+  $('tkFilter').innerHTML = pgD.programmes.map(p => `<option value="${esc(p.id)}">${esc(p.title)} · ${esc(prettyDate(p.date))}</option>`).join('');
+  drawTickets();
+}
+function drawTickets() {
+  const pid = $('tkFilter').value, q = $('tkQ').value.toLowerCase();
+  const list = pgD.tickets.filter(t => t.programme === pid && (!q || (t.name + ' ' + t.phone).toLowerCase().includes(q)));
+  $('tkList').innerHTML = list.length ? `<p class="mute">${list.length} registered · ${list.filter(t => t.checked).length} checked in</p><table><tr><th>Name</th><th>Phone</th><th>Ticket</th><th>Checked in</th></tr>${list.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.phone)}</td><td><code>${esc(t.code)}</code></td><td>${t.checked ? '✅ ' + esc(t.checked.slice(11, 16)) + (t.by ? ' · ' + esc(t.by) : '') : `<button class="link" data-tkin="${esc(t.code)}">Check in</button>`}</td></tr>`).join('')}</table>` : '<p class="empty">No one registered yet.</p>';
+}
+$('tkFilter').onchange = drawTickets; $('tkQ').oninput = drawTickets;
+function pgFill(p) { $('pgId').value = p.id || ''; $('pgTitle').value = p.title || ''; $('pgDate').value = p.date || ''; $('pgTime').value = p.time || ''; $('pgVenue').value = p.venue || ''; $('pgSeats').value = p.seats || 0; $('pgDetails').value = p.details || ''; $('pgOpen').checked = p.open !== false; }
+$('pgNew').onclick = () => pgFill({});
+$('pgSave').onclick = async () => {
+  $('pgErr').textContent = ''; $('pgSave').disabled = true;
+  try { pgD = await aapi('progSave', { p: { id: $('pgId').value, title: $('pgTitle').value, date: $('pgDate').value, time: $('pgTime').value, venue: $('pgVenue').value, seats: $('pgSeats').value, details: $('pgDetails').value, open: $('pgOpen').checked } }); pgFill({}); drawProgAdmin(); toast('Programme saved'); }
+  catch (e) { $('pgErr').textContent = netMsg(e); } finally { $('pgSave').disabled = false; }
+};
+$('pgCards').onclick = async e => {
+  const ed = e.target.closest('[data-pged]'), del = e.target.closest('[data-pgdel]');
+  if (ed) { pgFill(pgD.programmes.find(p => p.id === ed.dataset.pged)); $('pgTitle').focus(); }
+  if (del && confirm('Remove this programme? Its tickets stay in the sheet.')) { try { pgD = await aapi('progDel', { id: del.dataset.pgdel }); drawProgAdmin(); } catch (x) { toast(netMsg(x)); } }
+};
+async function checkTicket(code, box) {
+  box = box || $('tkResult');
+  box.innerHTML = '<p class="mute">Checking…</p>';
+  try {
+    const r = await aapi('ticketCheck', { code });
+    box.innerHTML = r.already ? `<div class="tkres warn">⚠️ <b>${esc(r.name)}</b> already checked in at ${esc(String(r.at).slice(11, 16))}${r.by ? ' by ' + esc(r.by) : ''}<br><small>${esc(r.programme)}</small></div>`
+      : `<div class="tkres ok">✅ Welcome, <b>${esc(r.name)}</b>!<br><small>${esc(r.programme)}</small></div>`;
+    if (navigator.vibrate) navigator.vibrate(r.already ? [80, 60, 80] : 60);
+    if (pgD) { const t = pgD.tickets.find(x => x.code === String(code).toUpperCase().replace(/^EKDT:/, '')); if (t && !t.checked) { t.checked = new Date().toISOString().replace('T', ' '); t.by = 'you'; } drawTickets(); }
+  } catch (e) { box.innerHTML = `<div class="tkres bad">❌ ${esc(netMsg(e))}</div>`; }
+}
+$('tkCheck').onclick = () => checkTicket($('tkCode').value);
+$('tkCode').onkeydown = e => { if (e.key === 'Enter') checkTicket($('tkCode').value); };
+$('tkList').onclick = e => { const b = e.target.closest('[data-tkin]'); if (b) checkTicket(b.dataset.tkin); };
+// door scanner: phone camera reads the QR ticket
+let scanStream = null, scanLast = '', scanLastT = 0;
+async function loadJsQR() { if (window.jsQR) return true; return new Promise(ok => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.appendChild(s); }); }
+$('tkScanBtn').onclick = async () => {
+  openModal(`<h3>📷 Scan tickets</h3><p class="mute">Point the camera at the QR code on the member's phone. Keep this open for the next person.</p><video id="scVid" playsinline muted class="scvid"></video><div id="scRes"></div><p class="mute small">Camera not working? Close this and type the code instead.</p>`);
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = $('scVid'); v.srcObject = scanStream; await v.play();
+    const det = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+    if (!det && !(await loadJsQR())) { $('scRes').innerHTML = '<p class="err">This browser cannot read QR codes. Type the code instead.</p>'; return; }
+    const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+    const tick = async () => {
+      if (!scanStream || $('modal').hidden) return stopScan();
+      let txt = '';
+      try {
+        if (det) { const r = await det.detect(v); txt = r[0] && r[0].rawValue || ''; }
+        else if (v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; x.drawImage(v, 0, 0); const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); txt = r && r.data || ''; }
+      } catch (e) { }
+      if (txt && /^EKDT:/i.test(txt) && (txt !== scanLast || Date.now() - scanLastT > 4000)) { scanLast = txt; scanLastT = Date.now(); checkTicket(txt, $('scRes')); }
+      setTimeout(tick, 250);
+    };
+    tick();
+  } catch (e) { $('scRes').innerHTML = '<p class="err">Could not open the camera. Allow camera access, or type the code instead.</p>'; }
+};
+function stopScan() { if (scanStream) scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+$('mClose').addEventListener('click', stopScan);
+
+/* ---------- cells and the cell leader's page ---------- */
+let cellsD = [];
+async function loadCellsAdmin() {
+  try { cellsD = await aapi('cells'); drawCellsAdmin(); } catch (e) { $('cellsList').innerHTML = `<p class="err">${esc(netMsg(e))}</p>`; }
+}
+function drawCellsAdmin() {
+  $('cellsList').innerHTML = cellsD.length ? `<table><tr><th>Cell</th><th>Leader</th><th>Phone</th><th>Meets</th><th></th></tr>${cellsD.map(c => `<tr><td><b>${esc(c.cell)}</b></td><td>${esc(c.leader)}</td><td>${esc(c.phone)}</td><td>${esc(c.meets)}</td><td><button class="link" data-ceed="${esc(c.id)}">Edit</button> · <button class="del" data-cedel="${esc(c.id)}">Remove</button></td></tr>`).join('')}</table>` : '<p class="empty">No cells added yet.</p>';
+}
+function ceFill(c) { $('ceId').value = c.id || ''; $('ceName').value = c.cell || ''; $('ceLeader').value = c.leader || ''; $('cePhone').value = c.phone || ''; $('ceMeets').value = c.meets || ''; }
+$('ceNew').onclick = () => ceFill({});
+$('ceSave').onclick = async () => {
+  $('ceErr').textContent = '';
+  try { cellsD = await aapi('cellSave', { c: { id: $('ceId').value, cell: $('ceName').value, leader: $('ceLeader').value, phone: $('cePhone').value, meets: $('ceMeets').value } }); ceFill({}); drawCellsAdmin(); toast('Cell saved'); }
+  catch (e) { $('ceErr').textContent = netMsg(e); }
+};
+$('cellsList').onclick = async e => {
+  const ed = e.target.closest('[data-ceed]'), del = e.target.closest('[data-cedel]');
+  if (ed) ceFill(cellsD.find(c => c.id === ed.dataset.ceed));
+  if (del && confirm('Remove this cell from the list? Members keep their cell name.')) { try { cellsD = await aapi('cellsDel', { id: del.dataset.cedel }); drawCellsAdmin(); } catch (x) { toast(netMsg(x)); } }
+};
+let mcD = null;
+async function loadMyCell() {
+  loading('mcList');
+  try { mcD = await aapi('cellMine'); drawMyCell(); } catch (e) { failed('mcList', e); }
+}
+function drawMyCell() {
+  const d = mcD, t = ymd();
+  $('mcTitle').textContent = '🏠 ' + d.cell;
+  if (!$('mcDate').value) $('mcDate').value = t;
+  const seenToday = d.members.filter(m => m.lastCell === $('mcDate').value).length;
+  $('mcStats').innerHTML = [['c1', '👥', 'Members', d.members.length, 'in ' + d.cell], ['c5', '💛', 'Not seen for 2 weeks', d.missed.length, 'call or visit them'], ['c3', '🎂', 'Birthdays this month', d.birthdays.length, 'send a wish'], ['c2', '📝', 'Last meeting', d.reports[0] ? prettyDate(d.reports[0].date) : '—', d.reports[0] ? d.reports[0].present + ' present' : 'no report yet']]
+    .map(([c, ic, l, v, sub]) => `<div class="stat ${c}"><span class="ic">${ic}</span><small>${esc(l)}</small><b>${esc(v)}</b><i>${esc(sub)}</i></div>`).join('');
+  $('mcList').innerHTML = d.members.length ? d.members.map(m => `<label class="mcrow"><input type="checkbox" value="${esc(m.id)}" ${m.lastCell === $('mcDate').value ? 'checked' : ''}>${avatar(m, 36)}<span><b>${esc(m.name)}</b><small class="mute">${m.last ? 'last in church ' + esc(prettyDate(m.last)) : 'not checked in yet'}</small></span></label>`).join('') + (seenToday ? `<p class="mute small">${seenToday} already marked for this date.</p>` : '')
+    : '<p class="empty">No members have this cell yet. Members choose their cell when they register; the secretary can also set it in Members.</p>';
+  const ch = churchName();
+  $('mcMissed').innerHTML = d.missed.length ? d.missed.map(m => `<div class="pcard"><div class="ptop"><div class="pwho">${avatar(m, 36)}<div><b>${esc(m.name)}</b><br><small class="mute">${m.last ? 'Last seen ' + esc(prettyDate(m.last)) : 'Never checked in'}</small></div></div></div><div class="pact">${contactBtns(m.phone, `Hello ${firstName(m.name)}, we have missed you at ${ch} and in our cell. We hope you are well. We are praying for you. God bless you.`)}</div></div>`).join('') : '<p class="empty">Everyone has been in church. Praise God!</p>';
+  $('mcBdays').innerHTML = d.birthdays.length ? d.birthdays.map(b => `<div class="pcard"><div class="ptop"><div class="pwho">${avatar(b, 36)}<b>${esc(b.name)}</b></div><span class="pill ${b.inDays ? '' : 'on'}">🎂 ${esc(b.birthday)}${b.inDays === 0 ? ' · today!' : ''}</span></div><div class="pact">${contactBtns(b.phone, `Happy birthday, ${firstName(b.name)}! 🎉 Your cell family and ${ch} celebrate you. God bless you!`)}</div></div>`).join('') : '<p class="empty">No birthdays in the next month.</p>';
+  $('mcReports').innerHTML = d.reports.length ? `<table><tr><th>Date</th><th class="num">Present</th><th class="num">Visitors</th><th class="num">Offering</th><th>Report</th></tr>${d.reports.map(r => `<tr><td>${esc(prettyDate(r.date))}</td><td class="num">${r.present}</td><td class="num">${r.newPeople}</td><td class="num">${money(r.offering)}</td><td>${esc(r.report || '')}</td></tr>`).join('')}</table>` : '<p class="empty">No meetings recorded yet.</p>';
+}
+$('mcDate').onchange = () => mcD && drawMyCell();
+$('mcSave').onclick = async () => {
+  const ids = [...$('mcList').querySelectorAll('input:checked')].map(i => i.value);
+  $('mcErr').textContent = ''; $('mcSave').disabled = true;
+  try { const r = await aapi('cellAttend', { a: { date: $('mcDate').value, present: ids, visitors: $('mcVis').value, offering: $('mcOff').value, report: $('mcRep').value } }); toast(`Saved: ${r.present} present`); $('mcRep').value = ''; $('mcOff').value = ''; $('mcVis').value = 0; loadMyCell(); }
+  catch (e) { $('mcErr').textContent = netMsg(e); } finally { $('mcSave').disabled = false; }
+};
+
+/* ---------- giving: record cash tithe, statement for a member ---------- */
+$('gaDate').value = ymd();
+$('gstYear').innerHTML = [0, 1, 2].map(i => new Date().getFullYear() - i).map(y => `<option>${y}</option>`).join('');
+$('gaSave').onclick = async () => {
+  $('gaErr').textContent = ''; $('gaSave').disabled = true;
+  try { await aapi('givingAdd', { g: { name: $('gaName').value, phone: $('gaPhone').value, purpose: $('gaFor').value, amount: $('gaAmt').value, date: $('gaDate').value, method: $('gaMethod').value } }); toast('Recorded'); $('gaAmt').value = ''; loadGive(); }
+  catch (e) { $('gaErr').textContent = netMsg(e); } finally { $('gaSave').disabled = false; }
+};
+$('gstGo').onclick = async () => {
+  $('gstErr').textContent = '';
+  try { const d = await aapi('statement', { phone: $('gstPhone').value, year: $('gstYear').value }); openModal(statementHtml(d, 'Giving statement')); }
+  catch (e) { $('gstErr').textContent = netMsg(e); }
+};
+
+/* ---------- sermon outlines (for Scripture Live) ---------- */
+let olD = null;
+async function loadOutlines() {
+  try { olD = await aapi('outlineData'); drawOutlines(); } catch (e) { $('olList').innerHTML = `<p class="err">${esc(netMsg(e))}</p>`; }
+}
+function drawOutlines() {
+  $('olSvcs').innerHTML = (olD.services || []).map(s => `<option>${esc(s)}</option>`).join('');
+  if (!$('olDate').value) $('olDate').value = ymd();
+  $('olList').innerHTML = olD.list.length ? olD.list.map(o => `<div class="item"><div class="when">📖</div><div class="grow"><b>${esc(o.title || 'Outline')}</b><br><small class="mute">${esc(prettyDate(o.date))}${o.service ? ' · ' + esc(o.service) : ''}${o.preacher ? ' · ' + esc(o.preacher) : ''} · ${o.outline.split('\n').filter(Boolean).length} lines</small></div><button class="link" data-oled="${esc(o.id)}">Edit</button> <button class="del" data-oldel="${esc(o.id)}">Remove</button></div>`).join('') : '<p class="empty">No outlines yet.</p>';
+}
+function olFill(o) { $('olId').value = o.id || ''; $('olDate').value = o.date || ymd(); $('olSvc').value = o.service || ''; $('olTitle').value = o.title || ''; $('olBy').value = o.preacher || ''; $('olText').value = o.outline || ''; }
+$('olNew').onclick = () => olFill({});
+$('olSave').onclick = async () => {
+  $('olErr').textContent = '';
+  try { olD = await aapi('outlineSave', { o: { id: $('olId').value, date: $('olDate').value, service: $('olSvc').value, title: $('olTitle').value, preacher: $('olBy').value, outline: $('olText').value } }); olFill({}); drawOutlines(); toast('Outline saved: it is ready in Scripture Live'); }
+  catch (e) { $('olErr').textContent = netMsg(e); }
+};
+$('olList').onclick = async e => {
+  const ed = e.target.closest('[data-oled]'), del = e.target.closest('[data-oldel]');
+  if (ed) olFill(olD.list.find(o => o.id === ed.dataset.oled));
+  if (del && confirm('Remove this outline?')) { try { olD = await aapi('outlineDel', { id: del.dataset.oldel }); drawOutlines(); } catch (x) { toast(netMsg(x)); } }
+};
+
+/* ---------- church profile form ---------- */
+window.loadProfileForm = () => {
+  const p = (info && info.profile) || {};
+  $('pfName').value = p.name || ''; $('pfTown').value = p.town || ''; $('pfTag').value = p.tagline || ''; $('pfCol').value = p.colour || '#c9962b';
+  api('info').then(d => { info = d; store.set('info', d); const q = d.profile || {}; $('pfName').value = q.name || ''; $('pfTown').value = q.town || ''; $('pfTag').value = q.tagline || ''; $('pfCol').value = q.colour || '#c9962b'; applyProfile(); }).catch(() => {});
+};
+$('pfSave').onclick = async () => {
+  $('pfErr').textContent = ''; $('pfSave').disabled = true;
+  try {
+    const f = $('pfLogo').files[0], logo = f ? await shrink(f, 512) : '';
+    const r = await aapi('profileSave', { p: { name: $('pfName').value, town: $('pfTown').value, tagline: $('pfTag').value, colour: $('pfCol').value, logo } });
+    info = Object.assign(info || {}, { profile: r }); store.set('info', info); applyProfile(); $('pfLogo').value = ''; toast('Saved');
+  } catch (e) { $('pfErr').textContent = netMsg(e); } finally { $('pfSave').disabled = false; }
+};
+
+/* ---------- register the new leaders' pages ---------- */
+loaders.aProg = loadProgAdmin;
+loaders.aMyCell = loadMyCell;
+const _loadCells = loaders.aCell; loaders.aCell = () => { _loadCells(); loadCellsAdmin(); };
+const _loadAnn = loaders.aAnn; loaders.aAnn = () => { _loadAnn(); loadOutlines(); };
+const _applyAreas = applyAreas;
+applyProfile();
+
+/* ---------- start ---------- */
 route(); loadInfo(); flush();
 </script>
 <script>/* Holy Bible reader */
