@@ -164,7 +164,10 @@ body.screen{background:#000;overflow:hidden;cursor:none}
       </div>
       <div id="lib-so" hidden>
         <div class="hint" style="margin:0">Songs the choir leader chose for each service (Admin → Choir &amp; worship). Click a song to put its words on the screen.</div>
-        <div id="songList" class="scroll" style="max-height:300px"></div>
+        <div id="songList" class="scroll" style="max-height:220px"></div>
+        <div class="grp"><h4>📗 Hymn book · free to use</h4>
+          <input id="hymnQ" placeholder="Search a hymn: title or words" autocomplete="off" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+          <div id="hymnList" class="scroll" style="max-height:220px"></div></div>
         <details style="margin-top:8px"><summary class="hint" style="cursor:pointer;margin:0">Song not listed? Paste the words</summary>
           <input id="lyTitle" placeholder="Song title" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
           <textarea id="lyricsBox" placeholder="Paste the lyrics. Leave an empty line between verses."></textarea>
@@ -253,6 +256,726 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 
 <script>
 'use strict';
+/* ================= HYMN BOOK (words free to use: writers died long ago) ================= */
+const HYMNS = [
+{t:"Amazing Grace",a:"John Newton",l:`Amazing grace! how sweet the sound
+That saved a wretch like me!
+I once was lost, but now am found,
+Was blind, but now I see.
+
+'Twas grace that taught my heart to fear,
+And grace my fears relieved;
+How precious did that grace appear
+The hour I first believed!
+
+Through many dangers, toils and snares,
+I have already come;
+'Tis grace hath brought me safe thus far,
+And grace will lead me home.
+
+The Lord has promised good to me,
+His word my hope secures;
+He will my shield and portion be
+As long as life endures.
+
+When we've been there ten thousand years,
+Bright shining as the sun,
+We've no less days to sing God's praise
+Than when we'd first begun.`},
+{t:"Blessed Assurance",a:"Fanny Crosby",l:`Blessed assurance, Jesus is mine!
+O what a foretaste of glory divine!
+Heir of salvation, purchase of God,
+Born of His Spirit, washed in His blood.
+
+[Chorus]
+This is my story, this is my song,
+Praising my Saviour all the day long;
+This is my story, this is my song,
+Praising my Saviour all the day long.
+
+Perfect submission, perfect delight,
+Visions of rapture now burst on my sight;
+Angels descending bring from above
+Echoes of mercy, whispers of love.
+
+Perfect submission, all is at rest,
+I in my Saviour am happy and blest,
+Watching and waiting, looking above,
+Filled with His goodness, lost in His love.`},
+{t:"It Is Well with My Soul",a:"Horatio Spafford",l:`When peace like a river attendeth my way,
+When sorrows like sea billows roll;
+Whatever my lot, Thou hast taught me to say,
+It is well, it is well with my soul.
+
+[Chorus]
+It is well (it is well)
+With my soul (with my soul),
+It is well, it is well with my soul.
+
+Though Satan should buffet, though trials should come,
+Let this blest assurance control,
+That Christ has regarded my helpless estate,
+And hath shed His own blood for my soul.
+
+My sin, oh, the bliss of this glorious thought!
+My sin, not in part but the whole,
+Is nailed to the cross, and I bear it no more,
+Praise the Lord, praise the Lord, O my soul!
+
+And Lord, haste the day when my faith shall be sight,
+The clouds be rolled back as a scroll;
+The trump shall resound, and the Lord shall descend,
+Even so, it is well with my soul.`},
+{t:"What a Friend We Have in Jesus",a:"Joseph Scriven",l:`What a friend we have in Jesus,
+All our sins and griefs to bear!
+What a privilege to carry
+Everything to God in prayer!
+O what peace we often forfeit,
+O what needless pain we bear,
+All because we do not carry
+Everything to God in prayer.
+
+Have we trials and temptations?
+Is there trouble anywhere?
+We should never be discouraged;
+Take it to the Lord in prayer.
+Can we find a friend so faithful
+Who will all our sorrows share?
+Jesus knows our every weakness;
+Take it to the Lord in prayer.
+
+Are we weak and heavy laden,
+Cumbered with a load of care?
+Precious Saviour, still our refuge;
+Take it to the Lord in prayer.
+Do thy friends despise, forsake thee?
+Take it to the Lord in prayer!
+In His arms He'll take and shield thee;
+Thou wilt find a solace there.`},
+{t:"Holy, Holy, Holy",a:"Reginald Heber",l:`Holy, holy, holy! Lord God Almighty!
+Early in the morning our song shall rise to Thee;
+Holy, holy, holy! merciful and mighty!
+God in three Persons, blessed Trinity!
+
+Holy, holy, holy! All the saints adore Thee,
+Casting down their golden crowns around the glassy sea;
+Cherubim and seraphim falling down before Thee,
+Who wert, and art, and evermore shalt be.
+
+Holy, holy, holy! though the darkness hide Thee,
+Though the eye of sinful man Thy glory may not see;
+Only Thou art holy; there is none beside Thee,
+Perfect in power, in love, and purity.
+
+Holy, holy, holy! Lord God Almighty!
+All Thy works shall praise Thy name, in earth, and sky, and sea;
+Holy, holy, holy! merciful and mighty!
+God in three Persons, blessed Trinity!`},
+{t:"To God Be the Glory",a:"Fanny Crosby",l:`To God be the glory, great things He hath done;
+So loved He the world that He gave us His Son,
+Who yielded His life an atonement for sin,
+And opened the life-gate that all may go in.
+
+[Chorus]
+Praise the Lord, praise the Lord,
+Let the earth hear His voice!
+Praise the Lord, praise the Lord,
+Let the people rejoice!
+O come to the Father, through Jesus the Son,
+And give Him the glory, great things He hath done.
+
+O perfect redemption, the purchase of blood,
+To every believer the promise of God;
+The vilest offender who truly believes,
+That moment from Jesus a pardon receives.
+
+Great things He hath taught us, great things He hath done,
+And great our rejoicing through Jesus the Son;
+But purer, and higher, and greater will be
+Our wonder, our transport, when Jesus we see.`},
+{t:"Rock of Ages",a:"Augustus Toplady",l:`Rock of Ages, cleft for me,
+Let me hide myself in Thee;
+Let the water and the blood,
+From Thy wounded side which flowed,
+Be of sin the double cure;
+Save from wrath and make me pure.
+
+Not the labours of my hands
+Can fulfil Thy law's demands;
+Could my zeal no respite know,
+Could my tears forever flow,
+All for sin could not atone;
+Thou must save, and Thou alone.
+
+Nothing in my hand I bring,
+Simply to Thy cross I cling;
+Naked, come to Thee for dress;
+Helpless, look to Thee for grace;
+Foul, I to the fountain fly;
+Wash me, Saviour, or I die.
+
+While I draw this fleeting breath,
+When mine eyes shall close in death,
+When I soar to worlds unknown,
+See Thee on Thy judgment throne,
+Rock of Ages, cleft for me,
+Let me hide myself in Thee.`},
+{t:"Abide with Me",a:"Henry F. Lyte",l:`Abide with me; fast falls the eventide;
+The darkness deepens; Lord, with me abide.
+When other helpers fail and comforts flee,
+Help of the helpless, O abide with me.
+
+Swift to its close ebbs out life's little day;
+Earth's joys grow dim; its glories pass away;
+Change and decay in all around I see;
+O Thou who changest not, abide with me.
+
+I need Thy presence every passing hour;
+What but Thy grace can foil the tempter's power?
+Who, like Thyself, my guide and stay can be?
+Through cloud and sunshine, Lord, abide with me.
+
+I fear no foe, with Thee at hand to bless;
+Ills have no weight, and tears no bitterness.
+Where is death's sting? Where, grave, thy victory?
+I triumph still, if Thou abide with me.
+
+Hold Thou Thy cross before my closing eyes;
+Shine through the gloom and point me to the skies.
+Heaven's morning breaks, and earth's vain shadows flee;
+In life, in death, O Lord, abide with me.`},
+{t:"Count Your Blessings",a:"Johnson Oatman Jr.",l:`When upon life's billows you are tempest tossed,
+When you are discouraged, thinking all is lost,
+Count your many blessings, name them one by one,
+And it will surprise you what the Lord hath done.
+
+[Chorus]
+Count your blessings, name them one by one;
+Count your blessings, see what God hath done!
+Count your blessings, name them one by one,
+And it will surprise you what the Lord hath done.
+
+Are you ever burdened with a load of care?
+Does the cross seem heavy you are called to bear?
+Count your many blessings, every doubt will fly,
+And you will be singing as the days go by.
+
+When you look at others with their lands and gold,
+Think that Christ has promised you His wealth untold;
+Count your many blessings, money cannot buy
+Your reward in heaven, nor your home on high.
+
+So, amid the conflict whether great or small,
+Do not be discouraged, God is over all;
+Count your many blessings, angels will attend,
+Help and comfort give you to your journey's end.`},
+{t:"I Surrender All",a:"Judson W. Van DeVenter",l:`All to Jesus I surrender,
+All to Him I freely give;
+I will ever love and trust Him,
+In His presence daily live.
+
+[Chorus]
+I surrender all, I surrender all;
+All to Thee, my blessed Saviour,
+I surrender all.
+
+All to Jesus I surrender,
+Humbly at His feet I bow,
+Worldly pleasures all forsaken;
+Take me, Jesus, take me now.
+
+All to Jesus I surrender;
+Make me, Saviour, wholly Thine;
+Let me feel the Holy Spirit,
+Truly know that Thou art mine.
+
+All to Jesus I surrender,
+Lord, I give myself to Thee;
+Fill me with Thy love and power;
+Let Thy blessing fall on me.
+
+All to Jesus I surrender;
+Now I feel the sacred flame.
+O the joy of full salvation!
+Glory, glory, to His name!`},
+{t:"Jesus Paid It All",a:"Elvina M. Hall",l:`I hear the Saviour say,
+"Thy strength indeed is small;
+Child of weakness, watch and pray,
+Find in Me thine all in all."
+
+[Chorus]
+Jesus paid it all,
+All to Him I owe;
+Sin had left a crimson stain,
+He washed it white as snow.
+
+Lord, now indeed I find
+Thy power, and Thine alone,
+Can change the leper's spots
+And melt the heart of stone.
+
+And when before the throne
+I stand in Him complete,
+"Jesus died my soul to save,"
+My lips shall still repeat.`},
+{t:"Leaning on the Everlasting Arms",a:"Elisha A. Hoffman",l:`What a fellowship, what a joy divine,
+Leaning on the everlasting arms;
+What a blessedness, what a peace is mine,
+Leaning on the everlasting arms.
+
+[Chorus]
+Leaning, leaning,
+Safe and secure from all alarms;
+Leaning, leaning,
+Leaning on the everlasting arms.
+
+Oh, how sweet to walk in this pilgrim way,
+Leaning on the everlasting arms;
+Oh, how bright the path grows from day to day,
+Leaning on the everlasting arms.
+
+What have I to dread, what have I to fear,
+Leaning on the everlasting arms?
+I have blessed peace with my Lord so near,
+Leaning on the everlasting arms.`},
+{t:"There Is Power in the Blood",a:"Lewis E. Jones",l:`Would you be free from the burden of sin?
+There's power in the blood, power in the blood;
+Would you o'er evil a victory win?
+There's wonderful power in the blood.
+
+[Chorus]
+There is power, power, wonder-working power
+In the blood of the Lamb;
+There is power, power, wonder-working power
+In the precious blood of the Lamb.
+
+Would you be free from your passion and pride?
+There's power in the blood, power in the blood;
+Come for a cleansing to Calvary's tide;
+There's wonderful power in the blood.
+
+Would you be whiter, much whiter than snow?
+There's power in the blood, power in the blood;
+Sin stains are lost in its life-giving flow;
+There's wonderful power in the blood.
+
+Would you do service for Jesus your King?
+There's power in the blood, power in the blood;
+Would you live daily His praises to sing?
+There's wonderful power in the blood.`},
+{t:"Nothing but the Blood",a:"Robert Lowry",l:`What can wash away my sin?
+Nothing but the blood of Jesus;
+What can make me whole again?
+Nothing but the blood of Jesus.
+
+[Chorus]
+Oh! precious is the flow
+That makes me white as snow;
+No other fount I know,
+Nothing but the blood of Jesus.
+
+For my pardon, this I see,
+Nothing but the blood of Jesus;
+For my cleansing this my plea,
+Nothing but the blood of Jesus.
+
+Nothing can for sin atone,
+Nothing but the blood of Jesus;
+Naught of good that I have done,
+Nothing but the blood of Jesus.
+
+This is all my hope and peace,
+Nothing but the blood of Jesus;
+This is all my righteousness,
+Nothing but the blood of Jesus.`},
+{t:"Trust and Obey",a:"John H. Sammis",l:`When we walk with the Lord in the light of His Word,
+What a glory He sheds on our way!
+While we do His good will, He abides with us still,
+And with all who will trust and obey.
+
+[Chorus]
+Trust and obey, for there's no other way
+To be happy in Jesus, but to trust and obey.
+
+Not a shadow can rise, not a cloud in the skies,
+But His smile quickly drives it away;
+Not a doubt or a fear, not a sigh or a tear,
+Can abide while we trust and obey.
+
+Then in fellowship sweet we will sit at His feet,
+Or we'll walk by His side in the way;
+What He says we will do, where He sends we will go;
+Never fear, only trust and obey.`},
+{t:"When We All Get to Heaven",a:"Eliza E. Hewitt",l:`Sing the wondrous love of Jesus,
+Sing His mercy and His grace;
+In the mansions bright and blessed
+He'll prepare for us a place.
+
+[Chorus]
+When we all get to heaven,
+What a day of rejoicing that will be!
+When we all see Jesus,
+We'll sing and shout the victory!
+
+While we walk the pilgrim pathway,
+Clouds will overspread the sky;
+But when traveling days are over,
+Not a shadow, not a sigh.
+
+Let us then be true and faithful,
+Trusting, serving every day;
+Just one glimpse of Him in glory
+Will the toils of life repay.
+
+Onward to the prize before us!
+Soon His beauty we'll behold;
+Soon the pearly gates will open;
+We shall tread the streets of gold.`},
+{t:"Standing on the Promises",a:"R. Kelso Carter",l:`Standing on the promises of Christ my King,
+Through eternal ages let His praises ring;
+Glory in the highest, I will shout and sing,
+Standing on the promises of God.
+
+[Chorus]
+Standing, standing,
+Standing on the promises of God my Saviour;
+Standing, standing,
+I'm standing on the promises of God.
+
+Standing on the promises that cannot fail,
+When the howling storms of doubt and fear assail,
+By the living Word of God I shall prevail,
+Standing on the promises of God.
+
+Standing on the promises I now can see
+Perfect, present cleansing in the blood for me;
+Standing in the liberty where Christ makes free,
+Standing on the promises of God.`},
+{t:"All Hail the Power of Jesus' Name",a:"Edward Perronet",l:`All hail the power of Jesus' name!
+Let angels prostrate fall;
+Bring forth the royal diadem,
+And crown Him Lord of all.
+
+Ye chosen seed of Israel's race,
+Ye ransomed from the fall,
+Hail Him who saves you by His grace,
+And crown Him Lord of all.
+
+Let every kindred, every tribe,
+On this terrestrial ball,
+To Him all majesty ascribe,
+And crown Him Lord of all.
+
+O that with yonder sacred throng
+We at His feet may fall!
+We'll join the everlasting song,
+And crown Him Lord of all.`},
+{t:"O for a Thousand Tongues to Sing",a:"Charles Wesley",l:`O for a thousand tongues to sing
+My great Redeemer's praise,
+The glories of my God and King,
+The triumphs of His grace!
+
+My gracious Master and my God,
+Assist me to proclaim,
+To spread through all the earth abroad
+The honours of Thy name.
+
+Jesus! the name that charms our fears,
+That bids our sorrows cease;
+'Tis music in the sinner's ears,
+'Tis life, and health, and peace.
+
+He breaks the power of cancelled sin,
+He sets the prisoner free;
+His blood can make the foulest clean;
+His blood availed for me.`},
+{t:"When I Survey the Wondrous Cross",a:"Isaac Watts",l:`When I survey the wondrous cross
+On which the Prince of glory died,
+My richest gain I count but loss,
+And pour contempt on all my pride.
+
+Forbid it, Lord, that I should boast,
+Save in the death of Christ my God!
+All the vain things that charm me most,
+I sacrifice them to His blood.
+
+See, from His head, His hands, His feet,
+Sorrow and love flow mingled down!
+Did e'er such love and sorrow meet,
+Or thorns compose so rich a crown?
+
+Were the whole realm of nature mine,
+That were a present far too small;
+Love so amazing, so divine,
+Demands my soul, my life, my all.`},
+{t:"Pass Me Not, O Gentle Saviour",a:"Fanny Crosby",l:`Pass me not, O gentle Saviour,
+Hear my humble cry;
+While on others Thou art calling,
+Do not pass me by.
+
+[Chorus]
+Saviour, Saviour,
+Hear my humble cry;
+While on others Thou art calling,
+Do not pass me by.
+
+Let me at a throne of mercy
+Find a sweet relief;
+Kneeling there in deep contrition,
+Help my unbelief.
+
+Trusting only in Thy merit,
+Would I seek Thy face;
+Heal my wounded, broken spirit,
+Save me by Thy grace.
+
+Thou the spring of all my comfort,
+More than life to me,
+Whom have I on earth beside Thee?
+Whom in heaven but Thee?`},
+{t:"I Need Thee Every Hour",a:"Annie S. Hawks",l:`I need Thee every hour, most gracious Lord;
+No tender voice like Thine can peace afford.
+
+[Chorus]
+I need Thee, O I need Thee;
+Every hour I need Thee;
+O bless me now, my Saviour,
+I come to Thee.
+
+I need Thee every hour, stay Thou nearby;
+Temptations lose their power when Thou art nigh.
+
+I need Thee every hour, in joy or pain;
+Come quickly and abide, or life is vain.
+
+I need Thee every hour; teach me Thy will;
+And Thy rich promises in me fulfil.`},
+{t:"Showers of Blessing",a:"Daniel W. Whittle",l:`"There shall be showers of blessing":
+This is the promise of love;
+There shall be seasons refreshing,
+Sent from the Saviour above.
+
+[Chorus]
+Showers of blessing,
+Showers of blessing we need:
+Mercy drops round us are falling,
+But for the showers we plead.
+
+"There shall be showers of blessing,"
+Precious reviving again;
+Over the hills and the valleys,
+Sound of abundance of rain.
+
+"There shall be showers of blessing";
+Send them upon us, O Lord;
+Grant to us now a refreshing,
+Come, and now honour Thy word.`},
+{t:"Nearer, My God, to Thee",a:"Sarah F. Adams",l:`Nearer, my God, to Thee, nearer to Thee!
+E'en though it be a cross that raiseth me,
+Still all my song shall be,
+Nearer, my God, to Thee,
+Nearer, my God, to Thee, nearer to Thee!
+
+Though like the wanderer, the sun gone down,
+Darkness be over me, my rest a stone;
+Yet in my dreams I'd be
+Nearer, my God, to Thee,
+Nearer, my God, to Thee, nearer to Thee!
+
+There let the way appear, steps unto heaven;
+All that Thou sendest me, in mercy given;
+Angels to beckon me
+Nearer, my God, to Thee,
+Nearer, my God, to Thee, nearer to Thee!`},
+{t:"Come, Thou Fount of Every Blessing",a:"Robert Robinson",l:`Come, Thou Fount of every blessing,
+Tune my heart to sing Thy grace;
+Streams of mercy, never ceasing,
+Call for songs of loudest praise.
+Teach me some melodious sonnet,
+Sung by flaming tongues above.
+Praise the mount! I'm fixed upon it,
+Mount of Thy redeeming love.
+
+Here I raise mine Ebenezer;
+Hither by Thy help I'm come;
+And I hope, by Thy good pleasure,
+Safely to arrive at home.
+Jesus sought me when a stranger,
+Wandering from the fold of God;
+He, to rescue me from danger,
+Interposed His precious blood.
+
+O to grace how great a debtor
+Daily I'm constrained to be!
+Let Thy goodness, like a fetter,
+Bind my wandering heart to Thee.
+Prone to wander, Lord, I feel it,
+Prone to leave the God I love;
+Here's my heart, O take and seal it,
+Seal it for Thy courts above.`},
+{t:"A Mighty Fortress Is Our God",a:"Martin Luther, tr. F. H. Hedge",l:`A mighty fortress is our God,
+A bulwark never failing;
+Our helper He, amid the flood
+Of mortal ills prevailing:
+For still our ancient foe
+Doth seek to work us woe;
+His craft and power are great,
+And armed with cruel hate,
+On earth is not his equal.
+
+Did we in our own strength confide,
+Our striving would be losing;
+Were not the right Man on our side,
+The Man of God's own choosing:
+Dost ask who that may be?
+Christ Jesus, it is He;
+Lord Sabaoth His name,
+From age to age the same,
+And He must win the battle.
+
+And though this world, with devils filled,
+Should threaten to undo us,
+We will not fear, for God hath willed
+His truth to triumph through us:
+The Prince of Darkness grim,
+We tremble not for him;
+His rage we can endure,
+For lo, his doom is sure;
+One little word shall fell him.`},
+{t:"Onward, Christian Soldiers",a:"Sabine Baring-Gould",l:`Onward, Christian soldiers, marching as to war,
+With the cross of Jesus going on before.
+Christ, the royal Master, leads against the foe;
+Forward into battle see His banners go!
+
+[Chorus]
+Onward, Christian soldiers, marching as to war,
+With the cross of Jesus going on before.
+
+At the sign of triumph Satan's host doth flee;
+On then, Christian soldiers, on to victory!
+Hell's foundations quiver at the shout of praise;
+Brothers, lift your voices, loud your anthems raise.
+
+Like a mighty army moves the church of God;
+Brothers, we are treading where the saints have trod.
+We are not divided, all one body we,
+One in hope and doctrine, one in charity.`},
+{t:"Jesus Loves Me",a:"Anna B. Warner",l:`Jesus loves me! This I know,
+For the Bible tells me so;
+Little ones to Him belong;
+They are weak, but He is strong.
+
+[Chorus]
+Yes, Jesus loves me!
+Yes, Jesus loves me!
+Yes, Jesus loves me!
+The Bible tells me so.
+
+Jesus loves me! He who died
+Heaven's gate to open wide;
+He will wash away my sin,
+Let His little child come in.
+
+Jesus loves me! He will stay
+Close beside me all the way;
+Thou hast bled and died for me,
+I will henceforth live for Thee.`},
+{t:"Joy to the World",a:"Isaac Watts",l:`Joy to the world, the Lord is come!
+Let earth receive her King;
+Let every heart prepare Him room,
+And heaven and nature sing,
+And heaven and nature sing,
+And heaven, and heaven, and nature sing.
+
+Joy to the earth, the Saviour reigns!
+Let men their songs employ;
+While fields and floods, rocks, hills and plains
+Repeat the sounding joy,
+Repeat the sounding joy,
+Repeat, repeat, the sounding joy.
+
+No more let sins and sorrows grow,
+Nor thorns infest the ground;
+He comes to make His blessings flow
+Far as the curse is found,
+Far as the curse is found,
+Far as, far as, the curse is found.
+
+He rules the world with truth and grace,
+And makes the nations prove
+The glories of His righteousness,
+And wonders of His love,
+And wonders of His love,
+And wonders, wonders, of His love.`},
+{t:"O Come, All Ye Faithful",a:"tr. Frederick Oakeley",l:`O come, all ye faithful, joyful and triumphant,
+O come ye, O come ye to Bethlehem;
+Come and behold Him, born the King of angels;
+
+[Chorus]
+O come, let us adore Him,
+O come, let us adore Him,
+O come, let us adore Him,
+Christ the Lord.
+
+Sing, choirs of angels, sing in exultation;
+Sing, all ye citizens of heaven above!
+Glory to God, all glory in the highest;
+
+Yea, Lord, we greet Thee, born this happy morning;
+Jesus, to Thee be all glory given;
+Word of the Father, now in flesh appearing;`},
+{t:"Silent Night",a:"tr. John F. Young",l:`Silent night, holy night,
+All is calm, all is bright
+Round yon virgin mother and child.
+Holy infant so tender and mild,
+Sleep in heavenly peace,
+Sleep in heavenly peace.
+
+Silent night, holy night,
+Shepherds quake at the sight;
+Glories stream from heaven afar,
+Heavenly hosts sing Alleluia!
+Christ the Saviour is born,
+Christ the Saviour is born!
+
+Silent night, holy night,
+Son of God, love's pure light;
+Radiant beams from Thy holy face
+With the dawn of redeeming grace,
+Jesus, Lord, at Thy birth,
+Jesus, Lord, at Thy birth.`},
+{t:"Hark! The Herald Angels Sing",a:"Charles Wesley",l:`Hark! the herald angels sing,
+"Glory to the newborn King;
+Peace on earth, and mercy mild,
+God and sinners reconciled!"
+Joyful, all ye nations rise,
+Join the triumph of the skies;
+With th'angelic host proclaim,
+"Christ is born in Bethlehem!"
+
+[Chorus]
+Hark! the herald angels sing,
+"Glory to the newborn King!"
+
+Christ, by highest heaven adored;
+Christ, the everlasting Lord;
+Late in time behold Him come,
+Offspring of a virgin's womb.
+Veiled in flesh the Godhead see;
+Hail the incarnate Deity,
+Pleased with us in flesh to dwell,
+Jesus, our Emmanuel.
+
+Hail the heaven-born Prince of Peace!
+Hail the Sun of Righteousness!
+Light and life to all He brings,
+Risen with healing in His wings.
+Mild He lays His glory by,
+Born that man no more may die,
+Born to raise the sons of earth,
+Born to give them second birth.`}
+];
+
 /* ================= BIBLE BOOKS ================= */
 const BOOKS = [
 ['Genesis',50,'gen ge gn'],['Exodus',40,'exo ex exod'],['Leviticus',27,'lev le lv'],['Numbers',36,'num nu nm nb'],['Deuteronomy',34,'deut deu dt deuteronomi'],
@@ -387,7 +1110,7 @@ async function getPassage(r) {
 }
 
 /* ================= QUOTE DETECTION (verse spoken without its reference) ================= */
-const QSTOP = new Set('the and of a an to in that he she it they them their theirs is are was were be been being shall will would should may might can could do does did doth done have has hath had having not no nor for with his her hers him i me my mine you your yours thee thou thy thine ye we us our ours this these those there here which who whom whose what all so as but on at by from unto upon out up said say saith says let also even now then when if or into over under about after before again any every come came go went one two because how why where while than more most very just only own same such too well yea lo behold oh o'.split(' '));
+const QSTOP = new Set('the and of a an to in that he she it they them their theirs is are was were be been being shall will would should may might can could do does did doth done have has hath had having not no nor for with his her hers him i me my mine you your yours thee thou thy thine ye we us our ours this these those there here which who whom whose what all so as but on at by from unto upon out up said say saith says let also even now then when if or into over under about after before again any every come came go went one two because how why where while than more most very just only own same such too yea lo behold oh o'.split(' '));
 function stem(w) {
   w = w.toLowerCase().replace(/[^a-z]/g, '');
   if (w.length < 3 || QSTOP.has(w)) return '';
@@ -430,10 +1153,14 @@ function quoteMatch(text, opts) {
   const ranked = top.map(([id]) => ({ id, s: wlcs(toks, QI.seqs[id], QI.idf), n: 0 })).sort((x, y) => y.s - x.s);
   if (!ranked.length) return null;
   const best = ranked[0], second = ranked[1] ? ranked[1].s : 0;
-  const need = (opts && opts.min) || 15;
-  // strong enough, clearly better than the next verse, and at least 4 matching words
-  const matched = (() => { const a = toks, b = QI.seqs[best.id]; const set = new Set(b); return new Set(a.filter(k => set.has(k))).size; })();
-  if (best.s < need || matched < 4 || best.s < second * 1.2) return null;
+  const vs = new Set(QI.seqs[best.id]), matched = new Set(toks.filter(k => vs.has(k))).size;
+  const total = QI.seqs[best.id].reduce((x, k) => x + QI.idf[k], 0), cov = total ? best.s / total : 0, ratio = second ? best.s / second : 9;
+  // accept only clear matches (tuned on the full KJV so everyday sermon sentences are not mistaken for verses)
+  const ok = (best.s >= 15 && matched >= 4 && ratio >= 1.2)       // a good part of a verse
+    || (best.s >= 13 && cov >= 0.7 && matched >= 3 && ratio >= 1.25) // a short verse quoted in full
+    || (best.s >= 16 && matched >= 3 && ratio >= 1.5)                // rare words in order
+    || (best.s >= 25 && matched >= 5);                               // long quote (same words in two gospels)
+  if (!ok) return null;
   const [bi, c, v] = QI.verses[best.id];
   return { book: BOOKS[bi], ch: c, v1: v, v2: 0, score: best.s, second };
 }
@@ -535,7 +1262,7 @@ function initControl() {
     const nxt = nextSongOf();
     $('prevBtn').disabled = S.idx <= 0; $('nextBtn').disabled = S.idx >= S.slides.length - 1 && !nxt && !loop.on;
     $('nextBtn').textContent = S.idx >= S.slides.length - 1 && nxt ? 'Next song ▶' : 'Next ▶';
-    document.querySelectorAll('#songList .song').forEach(d => d.classList.toggle('on', S.kind === 'lyrics' && S.song && d.dataset.k === S.song.key));
+    document.querySelectorAll('#songList .song, #hymnList .song').forEach(d => d.classList.toggle('on', S.kind === 'lyrics' && S.song && d.dataset.k === S.song.key));
     document.querySelectorAll('#slides .s').forEach((d, i) => d.classList.toggle('on', i === S.idx));
     const on = document.querySelector('#slides .s.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   }
@@ -627,15 +1354,20 @@ function initControl() {
   }
   function lyricSlides(title, lyrics) {
     const stanzas = String(lyrics || '').replace(/\r/g, '').split(/\n\s*\n/).map(x => x.split('\n').map(l => l.trim()).filter(Boolean)).filter(x => x.length);
+    const isChorus = st => /^\[?(chorus|refrain)\]?:?$/i.test(st[0]);
+    const chorus = (stanzas.find(isChorus) || []).slice(1);
+    const verses = stanzas.filter(st => !isChorus(st));
+    const chunk = lines => { const out = [], step = lines.length > 6 ? 4 : 6; for (let i = 0; i < lines.length; i += step) out.push(lines.slice(i, i + step)); return out; };
     const out = [];
-    stanzas.forEach(lines => { for (let i = 0; i < lines.length; i += (lines.length > 6 ? 4 : 6)) out.push(lines.slice(i, i + (lines.length > 6 ? 4 : 6))); });
-    return out.map((lines, i) => ({ kind: 'lyrics', title, lines, part: out.length > 1 ? `${i + 1}/${out.length}` : '' }));
+    verses.forEach((v, i) => { chunk(v).forEach(lines => out.push({ lines, label: verses.length > 1 ? 'Verse ' + (i + 1) : '' })); if (chorus.length) chunk(chorus).forEach(lines => out.push({ lines, label: 'Chorus' })); });
+    if (!verses.length && chorus.length) chunk(chorus).forEach(lines => out.push({ lines, label: 'Chorus' }));
+    return out.map(x => ({ kind: 'lyrics', title, lines: x.lines, part: x.label }));
   }
-  function showSong(song, set) {
+  function showSong(song, set, hkey) {
     const slides = lyricSlides(song.title, song.lyrics);
     if (!slides.length) { status('“' + song.title + '” has no words saved yet. Add them in Admin → Choir & worship, or paste them below.', true); return; }
     loop.stop(); S.kind = 'lyrics'; S.passage = null; S.slides = slides; S.idx = 0; S.mode = 'text';
-    S.song = { set, key: set != null ? set + '.' + (lib.setlists[set].songs.indexOf(song)) : 'custom', song };
+    S.song = { set, key: hkey || (set != null ? set + '.' + (lib.setlists[set].songs.indexOf(song)) : 'custom'), song };
     drawSlides(); broadcast();
     if (!history.length || history[0].label !== '🎵 ' + song.title) { history.unshift({ label: '🎵 ' + song.title, song, set }); drawHistory(); }
   }
@@ -645,6 +1377,13 @@ function initControl() {
     const i = st.songs.indexOf(S.song.song); for (let j = i + 1; j < st.songs.length; j++) if (st.songs[j].lyrics) return { song: st.songs[j], set: S.song.set };
     return null;
   }
+  function drawHymns() {
+    const q = ($('hymnQ').value || '').toLowerCase().trim();
+    const list = HYMNS.map((h, i) => ({ h, i })).filter(x => !q || x.h.t.toLowerCase().includes(q) || x.h.l.toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').includes(q.replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ')));
+    $('hymnList').innerHTML = list.length ? list.map(x => `<div class="song" data-hy="${x.i}" data-k="h${x.i}"><i>♪</i>${esc(x.h.t)}<small>${esc(x.h.a)}</small></div>`).join('') : '<p class="hint">No hymn found.</p>';
+  }
+  $('hymnQ').addEventListener('input', drawHymns); drawHymns();
+  $('hymnList').onclick = e => { const d = e.target.closest('[data-hy]'); if (!d) return; showSong(hymnSong(+d.dataset.hy), null, 'h' + d.dataset.hy); };
   $('songList').onclick = e => { const d = e.target.closest('.song'); if (!d) return; const st = lib.setlists[+d.dataset.s]; showSong(st.songs[+d.dataset.i], +d.dataset.s); };
   $('lyShow').onclick = () => { const t = $('lyTitle').value.trim() || 'Worship'; showSong({ title: t, lyrics: $('lyricsBox').value }, null); };
   function annSlides() {
@@ -799,10 +1538,16 @@ function initControl() {
   }
   // recognise a song from the church's song lists when the worship leader starts singing it
   const sw = { words: [], last: 0, lastRun: 0, lastShown: 0 };
+  const hymnSongs = {}; const hymnSong = i => hymnSongs[i] || (hymnSongs[i] = { title: HYMNS[i].t, lyrics: HYMNS[i].l });
+  let songLinesCache = null, songLinesKey = '';
   function songLines() {
+    const key = (lib.at || 0) + ':' + (lib.setlists || []).length; if (songLinesCache && songLinesKey === key) return songLinesCache; songLinesKey = key; return (songLinesCache = songLinesRaw());
+  }
+  function songLinesRaw() {
     const out = [], seen = new Set();
     (lib.setlists || []).forEach((st, si) => (st.songs || []).forEach(sg => { if (!sg.lyrics || seen.has(sg.title)) return; seen.add(sg.title);
       lyricSlides(sg.title, sg.lyrics).forEach((sl, k) => sl.lines.forEach(line => { const t = qtoks(line); if (t.length >= 2) out.push({ sg, si, k, t }); })); }));
+    HYMNS.forEach((h, hi) => { if (seen.has(h.t)) return; const sg = hymnSong(hi); lyricSlides(h.t, h.l).forEach((sl, k) => sl.lines.forEach(line => { const t = qtoks(line); if (t.length >= 2) out.push({ sg, si: null, hk: 'h' + hi, k, t }); })); });
     return out;
   }
   function songCheck(text, isFinal) {
@@ -812,18 +1557,21 @@ function initControl() {
     else if (now - sw.lastRun < 900) return false;
     sw.lastRun = now;
     const heard = qtoks(all.join(' ')); if (heard.length < 3) return false;
-    let best = null;
+    let best = null, ties = [];
     for (const L of songLines()) {
       const lcs = (() => { const a = heard, b = L.t, prev = new Array(b.length + 1).fill(0); for (let i = 1; i <= a.length; i++) { let dg = 0; for (let j = 1; j <= b.length; j++) { const tmp = prev[j]; prev[j] = a[i - 1] === b[j - 1] ? dg + 1 : Math.max(prev[j], prev[j - 1]); dg = tmp; } } return prev[b.length]; })();
       const sc = lcs / L.t.length;
-      if (lcs >= 3 && sc >= 0.6 && (!best || lcs + sc > best.lcs + best.sc)) best = { ...L, lcs, sc };
+      if (lcs >= 3 && sc >= 0.6) { const v = lcs + sc; if (!best || v > best.v + 1e-9) { best = { ...L, lcs, sc, v }; ties = [best]; } else if (Math.abs(v - best.v) < 1e-9) ties.push({ ...L, lcs, sc, v }); }
     }
     if (!best) return false;
+    // the song on screen has this line in several places (e.g. a chorus): move forward to the next one
+    const cur = S.kind === 'lyrics' && S.song ? ties.filter(x => x.sg === S.song.song) : [];
+    if (cur.length) best = cur.filter(x => x.k > S.idx).sort((x, y) => x.k - y.k)[0] || cur.find(x => x.k === S.idx) || cur[0];
     const showing = S.kind === 'lyrics' && S.song && S.song.song === best.sg;
     if (showing) { if (best.k !== S.idx) go(best.k); return true; }
     if (now - sw.lastShown < 15000) return false;
     sw.lastShown = now; sw.words = [];
-    showSong(best.sg, best.si); if (best.k) go(best.k); flashStatus('Song recognised: ' + best.sg.title);
+    showSong(best.sg, best.si, best.hk); if (best.k) go(best.k); flashStatus('Song recognised: ' + best.sg.title);
     return true;
   }
   function handleSpeech(text, isFinal) {
