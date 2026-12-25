@@ -137,6 +137,10 @@ html.hidecur #stage{cursor:none}
 #ann .clock{flex:none;display:flex;align-items:center;padding:0 1.4cqw;font-weight:800;font-size:calc(2.6cqh * var(--as));background:rgba(0,0,0,.35)}
 #liveDot{position:absolute;top:3.6cqh;left:2.6cqw;display:none;align-items:center;gap:.6cqw;background:var(--red);color:#fff;font-weight:900;font-size:2cqh;letter-spacing:.2cqh;padding:.6cqh 1cqw;border-radius:.6cqh}
 #liveDot.on{display:flex}
+#soc{position:absolute;top:3.6cqh;left:2.6cqw;display:flex;align-items:center;gap:1cqw;max-width:62cqw;padding:1.2cqh 2cqw 1.2cqh 1.2cqw;border-radius:99px;background:linear-gradient(90deg,var(--deep),rgba(20,10,3,.92));border:.3cqh solid var(--gold);box-shadow:0 1cqh 4cqh rgba(0,0,0,.5);font-weight:800;font-size:2.8cqh;transform:translateX(-120%);transition:transform .8s cubic-bezier(.2,1.2,.4,1);pointer-events:none}
+#soc.on{transform:none}
+#soc .ic{display:grid;place-items:center;width:5cqh;height:5cqh;border-radius:50%;background:var(--gold);font-size:2.8cqh}
+#stage.live-on #soc{top:9cqh}
 #liveDot::before{content:"";width:1.2cqh;height:1.2cqh;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.2}}
 #outHelp{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;border-radius:9px;font-size:13px;transition:opacity .6s;z-index:5}
@@ -216,6 +220,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <video id="vid" autoplay playsinline muted></video>
     <div id="noCam" class="intro"><div class="fly"><div class="orbit"><div class="coin"><div class="face f"><img src="icon-512.png" alt=""></div><div class="edge" style="--z:-13"></div><div class="edge" style="--z:-12"></div><div class="edge" style="--z:-11"></div><div class="edge" style="--z:-10"></div><div class="edge" style="--z:-9"></div><div class="edge" style="--z:-8"></div><div class="edge" style="--z:-7"></div><div class="edge" style="--z:-6"></div><div class="edge" style="--z:-5"></div><div class="edge" style="--z:-4"></div><div class="edge" style="--z:-3"></div><div class="edge" style="--z:-2"></div><div class="edge" style="--z:-1"></div><div class="edge" style="--z:0"></div><div class="edge" style="--z:1"></div><div class="edge" style="--z:2"></div><div class="edge" style="--z:3"></div><div class="edge" style="--z:4"></div><div class="edge" style="--z:5"></div><div class="edge" style="--z:6"></div><div class="edge" style="--z:7"></div><div class="edge" style="--z:8"></div><div class="edge" style="--z:9"></div><div class="edge" style="--z:10"></div><div class="edge" style="--z:11"></div><div class="edge" style="--z:12"></div><div class="edge" style="--z:13"></div><div class="face b"><img src="icon-512.png" alt=""></div></div><div class="ring"></div><div class="ring r2"></div></div></div><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p><small id="camMsg"></small></div>
     <div id="liveDot">LIVE</div>
+    <div id="soc"><span class="ic">📣</span><span id="socTxt"></span></div>
     <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
     <div id="nameStrip" class="lt"><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
     <div id="scr" class="lt"><div class="tag"><span>📖</span><span id="scrRef"></span><span id="scrPage" style="margin-left:auto;opacity:.6;font-size:.75em"></span></div><div class="body"><div class="track" id="scrTrack"></div></div></div>
@@ -320,6 +325,13 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
       </div>
 
       <div class="card">
+        <h3>📣 Social media banner</h3>
+        <input id="socIn" placeholder="e.g. Follow us on YouTube, Facebook &amp; TikTok: @ekklesiadominion" style="width:100%">
+        <div class="row" style="margin-top:8px"><span style="font-size:13px;font-weight:700">Show every</span><select id="socEvery"><option value="0">Off</option><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select><button class="btn sm gold" id="socNow">Show now</button></div>
+        <p class="hint">Slides in at the top of the stream and TV for 15 seconds.</p>
+      </div>
+
+      <div class="card">
         <h3>📡 How to go live</h3>
         <ol class="steps">
           <li><b>TV / projector:</b> connect the laptop with HDMI, press <kbd>⊞ Win</kbd>+<kbd>P</kbd> → <b>Extend</b>. Click <b>Open TV / stream window</b>, drag it to the TV, double-click for full screen.</li>
@@ -404,6 +416,8 @@ function stageInit() {
   if (QS.get('room')) remoteControl(QS.get('room'));
   // let the studio know this screen is open (the TV window, not the little preview)
   setInterval(() => live && live.postMessage({ t: 'ping', preview: PREVIEW, cam: camStatus }), 2000);
+  // social media banner: slides in for 15 seconds every few minutes (all screens in step), or when "Show now" is pressed
+  setInterval(() => { const so = S && S.soc; let on = false; if (so && so.text) { const now = Date.now(); if (so.at && now - so.at < 15000) on = true; else if (+so.every > 0 && now % (so.every * 60000) < 15000) on = true; } $('soc').classList.toggle('on', on); }, 500);
   const tick = () => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
   tick(); setInterval(tick, 10000);
   new ResizeObserver(() => { restartCrawls(); }).observe($('stage'));
@@ -436,7 +450,7 @@ function remoteControl(code) {
 }
 function defaults() {
   return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false }, follow: true, live: false,
-    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' } };
+    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' }, soc: { text: '', every: 10, at: 0 } };
 }
 let lastScr = '', lastAnn = '';
 function applyState(s) {
@@ -475,7 +489,8 @@ function applyState(s) {
   const n = s.name || {};
   $('nsName').textContent = n.name || ''; $('nsSub').textContent = n.sub || ''; $('nsSub').hidden = !n.sub;
   $('nameStrip').classList.toggle('on', !!(n.on && n.name && !scrOn));
-  $('liveDot').classList.toggle('on', !!s.live);
+  $('liveDot').classList.toggle('on', !!s.live); stage.classList.toggle('live-on', !!s.live);
+  $('socTxt').textContent = (s.soc && s.soc.text) || '';
   $('vid').classList.toggle('mirror', !!(s.cam && s.cam.mirror));
   $('vid').muted = PREVIEW || !(s.cam && s.cam.sound);
 }
@@ -599,7 +614,7 @@ async function startPhone(room) {
 let ST = null, tvWin = null, tvSeen = 0, slSeen = 0, camLive = 0;
 function studioInit() {
   ST = Object.assign(defaults(), store.get('state', {}));
-  ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name);
+  ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name); ST.soc = Object.assign(defaults().soc, ST.soc);
   ST.live = false;
   if (ST.v !== 2 && ST.v !== 3) { ST.logo = defaults().logo; }
   if (ST.v !== 4) { ST.scr.size = 'half'; ST.v = 4; }
@@ -648,6 +663,14 @@ function studioInit() {
   $('obsLink').value = obsUrl();
   $('copyObs').onclick = () => { navigator.clipboard.writeText(obsUrl()).then(() => { $('copyObs').textContent = 'Copied ✓'; setTimeout(() => $('copyObs').textContent = 'Copy', 1800); }); };
   ctlServer();
+  $('socIn').value = ST.soc.text; $('socEvery').value = String(ST.soc.every);
+  $('socIn').oninput = () => { ST.soc.text = $('socIn').value.trim(); changed(true); };
+  $('socEvery').onchange = () => { ST.soc.every = +$('socEvery').value; changed(); };
+  $('socNow').onclick = () => { if (!ST.soc.text) { $('socIn').focus(); return; } ST.soc.at = Date.now(); changed(); };
+  if (!ST.soc.text) fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'info' }) }).then(r => r.json()).then(j => {
+    const so = (j.data || {}).social || {}, names = [so.youtube && 'YouTube', so.facebook && 'Facebook', so.tiktok && 'TikTok'].filter(Boolean);
+    if (!ST.soc.text && names.length) { ST.soc.text = 'Follow us on ' + names.join(', ').replace(/, ([^,]*)$/, ' & $1') + ': ' + CHURCH; $('socIn').value = ST.soc.text; changed(); }
+  }).catch(() => { });
   $('nsNameIn').value = ST.name.name; $('nsSubIn').value = ST.name.sub;
   $('annText').value = ST.ann.items.join('\n');
   render(); send();
@@ -724,6 +747,8 @@ function fromScriptureLive(st) {
     if (sl.kind === 'verse' && sl.verses) item = { kind: 'verse', ref: sl.ref, verses: sl.verses.map(v => ({ n: v.n, t: v.t })) };
     else if ((sl.kind === 'lyrics' || sl.kind === 'points') && sl.lines) item = { kind: 'lines', ref: sl.title || (sl.kind === 'lyrics' ? 'Worship' : 'Key point'), lines: sl.lines.slice(0, 4) };
     else if (sl.kind === 'ann') item = { kind: 'verse', ref: sl.title || 'Announcement', text: String(sl.text || '').replace(/\n+/g, ' · ') };
+    else if (sl.kind === 'give') item = { kind: 'verse', ref: '💰 Offering', text: [sl.network, String(sl.momo || '').replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3'), sl.name].filter(Boolean).join(' · ') };
+    else if (sl.kind === 'visit') item = { kind: 'verse', ref: '🙋 First time here?', text: 'Welcome! Scan the QR code on the screen to fill your welcome card. We would love to know you.' };
     else if (sl.kind === 'name') { const nm = { on: true, name: sl.name || '', sub: sl.role || '' }; if (JSON.stringify(nm) !== JSON.stringify(ST.name)) { ST.name = nm; const a = $('nsNameIn'), b = $('nsSubIn'); if (a) a.value = nm.name; if (b) b.value = nm.sub; changed(); } }
   }
   const was = JSON.stringify([ST.scr.on, ST.scr.item]);

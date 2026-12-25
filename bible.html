@@ -86,7 +86,11 @@ main{display:grid;grid-template-columns:330px 1fr 300px;gap:12px;padding:12px;mi
 #slides .s b{font-family:Montserrat;color:#6b4a14;display:block;font-size:11px;margin-bottom:3px}
 #slides .s.on{border-color:var(--gold);background:#fff6df}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#libTabs{flex-wrap:wrap}#libTabs button{padding-left:6px!important;padding-right:6px!important;min-width:0;flex:1 1 auto}
 .set label{font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.moreset>summary{cursor:pointer;font-weight:800;font-size:12px;margin-top:8px;color:#7a5a2a}
+.moreset[open]>.row{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(720px,94vw);z-index:60;background:#fff;border:2px solid var(--gold);border-radius:16px;padding:16px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:grid!important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px}
+.moreset[open]>.row::before{content:"⚙ More screen settings (changes show on the screen straight away)";grid-column:1/-1;font-weight:800;font-size:13px;margin-bottom:4px}
 .set select,.set input[type=number]{font:inherit;font-size:12px;padding:5px;border-radius:7px;border:1px solid var(--line);width:130px}
 .bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;width:0;background:var(--gold)}
@@ -168,6 +172,22 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 @keyframes hbRing{from{transform:rotateX(76deg) rotateZ(0)}to{transform:rotateX(76deg) rotateZ(360deg)}}
 @keyframes hbBob{0%,100%{transform:translateY(-8px)}50%{transform:translateY(10px)}}
 @keyframes hbGlow{0%,100%{opacity:.65}50%{opacity:1}}
+.scr .xtra{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:26px;padding:40px 80px}
+.scr.k-x .xtra{display:flex}.scr.k-x .content,.scr.k-x .foot{opacity:0}
+.scr.mode-logo .xtra,.scr.mode-black .xtra{display:none!important}
+.scr .xtra .xl{width:150px;height:150px;border-radius:50%;background:#fff;border:7px solid #e9b949;animation:xSpin 6s linear infinite;box-shadow:0 0 60px rgba(233,185,73,.5)}
+@keyframes xSpin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.scr .xtra .msg{font-size:72px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.92}
+.scr .xtra .cd{font-size:300px;font-weight:900;line-height:.9;color:var(--gold2,#f6d27a);font-variant-numeric:tabular-nums;text-shadow:0 10px 60px rgba(0,0,0,.5)}
+.scr .xtra .cd.done{font-size:130px;line-height:1.05}
+.scr .xtra .row2{display:flex;align-items:center;gap:80px;text-align:left}
+.scr .xtra .qr{background:#fff;padding:22px;border-radius:24px;box-shadow:0 20px 70px rgba(0,0,0,.5)}
+.scr .xtra .qr svg{display:block;width:340px;height:340px}
+.scr .xtra h2{margin:0;font-size:88px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:var(--gold2,#f6d27a);line-height:1.05}
+.scr .xtra .big{font-size:150px;font-weight:900;letter-spacing:4px;line-height:1}
+.scr .xtra .mid{font-size:54px;font-weight:700}
+.scr .xtra .sm2{font-family:Lora,serif;font-style:italic;font-size:40px;opacity:.85}
+.scr .xtra .url{font-size:30px;opacity:.7;letter-spacing:1px}
 .scr .mname{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;padding:0 80px}
 .scr.k-name .mname{display:flex}.scr.mode-logo .mname,.scr.mode-black .mname{display:none!important}
 .scr .mname .coin img{border-radius:50%;background:#fff}.scr.k-name .content,.scr.k-name .foot{opacity:0}
@@ -185,6 +205,27 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .th-gold .ref,.th-gold .logo h2{color:var(--gold2)}
 .th-gold .txt sup{color:var(--gold)}
 .th-dark{background:#000;color:#fff}
+.th-blue{background:#06122e;color:#fff}.th-blue .bgl{background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(64,120,255,.45),transparent 70%),linear-gradient(180deg,#0c2161,#050c24)}.th-blue .ref{color:#f6d27a}
+.th-red{background:#2a0505;color:#fff}.th-red .bgl{background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(220,60,40,.4),transparent 70%),linear-gradient(180deg,#5a0b0b,#1c0303)}.th-red .ref{color:#f6d27a}
+.th-purple{background:#1a0627;color:#fff}.th-purple .bgl{background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(170,90,230,.42),transparent 70%),linear-gradient(180deg,#3d0f5e,#12041d)}.th-purple .ref{color:#f6d27a}
+.th-green{background:#03190f;color:#fff}.th-green .bgl{background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(60,190,120,.35),transparent 70%),linear-gradient(180deg,#0b3d24,#03140b)}.th-green .ref{color:#f6d27a}
+.th-sunrise{background:#2a0f05;color:#fff}.th-sunrise .bgl{background:linear-gradient(160deg,#ff9a3c 0%,#c2410c 35%,#5a1a0a 70%,#1c0804 100%)}.th-sunrise .ref{color:#fff3c4}
+/* extra screen settings */
+.scr.op-col-white .txt{color:#fff}.scr.op-col-gold .txt{color:#f6d27a}.scr.op-col-yellow .txt{color:#ffe14d}.scr.op-col-cream .txt{color:#fff3d6}
+.scr.op-font-modern .txt{font-family:Montserrat,sans-serif;font-weight:800}.scr.op-font-georgia .txt{font-family:Georgia,serif;font-weight:700}.scr.op-font-heavy .txt{font-family:'Arial Black',Montserrat,sans-serif;font-weight:900}
+.scr.op-sh-soft .txt,.scr.op-sh-soft .ref{text-shadow:0 4px 18px rgba(0,0,0,.65)}
+.scr.op-sh-strong .txt{-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 6px 26px rgba(0,0,0,.9)}.scr.op-sh-strong .ref{text-shadow:0 3px 12px #000}
+.scr.op-ref-bottom .ref{order:2;margin:30px 0 0}.scr.op-ref-hide .ref{display:none}
+.scr.op-nonum .txt sup{display:none}
+.scr.op-nofoot .foot{display:none}
+.scr.op-up.k-lyrics .txt{text-transform:uppercase}
+.scr .content.tr{animation:none}
+.scr.op-tr-slide .content.tr{animation:trSlide .55s cubic-bezier(.2,.9,.3,1)}
+.scr.op-tr-zoom .content.tr{animation:trZoom .5s cubic-bezier(.2,.9,.3,1)}
+.scr.op-tr-fade .content.tr{animation:trFade .45s ease}
+@keyframes trSlide{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
+@keyframes trZoom{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes trFade{from{opacity:0}to{opacity:1}}
 .th-dark .bgl{background:linear-gradient(180deg,#151515,#000)}
 .th-dark .ref{color:#f6d27a}
 .th-light{background:#fbf6ec;color:#20150b}
@@ -245,7 +286,7 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 <main>
   <div class="col">
     <div class="card lib">
-      <div class="tabs" id="libTabs"><button data-lib="sc" class="on">📖 Scripture</button><button data-lib="so">🎵 Songs</button><button data-lib="an">📢 Notices</button><button data-lib="mn">🎤 Minister</button></div>
+      <div class="tabs" id="libTabs"><button data-lib="sc" class="on">📖 Scripture</button><button data-lib="so">🎵 Songs</button><button data-lib="an">📢 Notices</button><button data-lib="mn">🎤 Minister</button><button data-lib="sv">⏱ Service</button></div>
       <div id="lib-sc">
         <input id="search" placeholder="e.g. John 3:16 · 1 Cor 13:4-7 · Ps 23 · grace" autocomplete="off">
         <div class="hint">Type a reference and press <kbd>Enter</kbd> to show it, or type words to search.</div>
@@ -263,15 +304,29 @@ body.screen{background:#000;overflow:hidden;cursor:none}
           <input id="hymnQ" placeholder="Search: MHB number (e.g. 431), title or words" autocomplete="off" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
           <div id="hymnList" class="scroll" style="max-height:220px"></div></div>
       </div>
+      <div id="lib-sv" hidden>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">⏱ Countdown before service</b>
+          <input id="cdMsg" value="Service starts in" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+          <div class="loopbar"><select id="cdMin"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select><span class="hint" style="margin:0">or until</span><input id="cdAt" type="time" style="padding:5px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12px"></div>
+          <div class="loopbar"><button class="btn gold" id="cdGo">▶ Start countdown</button></div></div>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">💰 Offering screen</b>
+          <input id="gvNum" placeholder="MoMo number" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"><input id="gvName" placeholder="Account name" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"><input id="gvNet" placeholder="Network, e.g. MTN Mobile Money" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+          <div class="loopbar"><button class="btn gold" id="gvGo">💰 Show offering screen</button></div></div>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">🙋 First-timers</b><div class="hint" style="margin:2px 0 0">Shows a QR code visitors scan to fill the welcome card in the church app.</div>
+          <div class="loopbar"><button class="btn gold" id="vsGo">🙋 Show first-timers QR</button></div></div>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">🎤 Preacher's screen &amp; sermon timer</b><div class="hint" style="margin:2px 0 0">A screen facing the pulpit: what is on screen, what comes next, the time and minutes left.</div>
+          <div class="loopbar"><button class="btn" id="stOpen">🖥️ Open preacher's screen</button></div>
+          <div class="loopbar"><select id="stMin"><option value="20">20 min</option><option value="30">30 min</option><option value="40" selected>40 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option></select><button class="btn gold" id="stGo">⏲ Start sermon timer</button><button class="btn" id="stStop">Stop</button></div></div>
+        <div class="pastebox" style="border-style:solid"><b style="font-size:13px">📱 Phone remote</b><div class="hint" style="margin:2px 0 0">Scan on your phone to change slides, show scriptures, names, countdown and offering from anywhere in the church.</div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div id="rmQr" style="width:120px;height:120px;background:#fff;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;flex:none"></div>
+          <div style="min-width:0"><div style="font-size:22px;font-weight:900;letter-spacing:4px" id="rmCode"></div><div class="hint" id="rmState" style="margin:2px 0">Starting…</div><button class="btn" id="rmNew" style="padding:4px 9px;font-size:12px">New code</button></div></div></div>
+      </div>
       <div id="lib-mn" hidden>
         <div class="pastebox" style="border-style:solid">
           <b style="font-size:13px">🎤 Minister on the screen</b>
           <input id="mnName" placeholder="Name, e.g. Apostle John Mensah" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px" autocomplete="off">
           <input id="mnRole" placeholder="Second line, e.g. Guest Minister · Sunday Service" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px" autocomplete="off">
-          <label class="hint" style="margin:6px 0 0;display:flex;gap:6px;align-items:center">Style
-            <select id="mnStyle" style="flex:1;padding:6px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
-              <option value="auto">✨ Changing styles</option><option value="0">Letters drop</option><option value="1">Typewriter</option><option value="2">Letters rise</option><option value="3">Letters flip</option><option value="4">Golden shine</option><option value="5">Zoom in</option><option value="6">Slide in</option><option value="7">Spin in</option>
-            </select></label>
+          <input type="hidden" id="mnStyle" value="auto"><div class="hint" style="margin:6px 0 0">✨ The name comes with all 8 styles automatically, a new one every 8 seconds.</div>
           <div class="loopbar"><button class="btn gold" id="mnShow">📺 Show name</button><button class="btn" id="mnHide">Hide</button></div>
         </div>
         <div class="hint" style="margin:4px 0">Recent names (click to show again):</div>
@@ -336,17 +391,32 @@ body.screen{background:#000;overflow:hidden;cursor:none}
       <button class="btn dark" id="logoBtn" title="L">⛪ Logo screen</button>
       <button class="btn dark" id="blackBtn" title="B">⬛ Black screen</button>
       <button class="btn" id="clearBtn" title="Esc">Clear</button>
+      <button class="btn" id="setBtn" title="More screen settings">⚙ Settings</button>
       <div class="grow"></div>
       <span class="hint" style="margin:0">Keys: <kbd>→</kbd>/<kbd>Space</kbd> next · <kbd>←</kbd> back · <kbd>B</kbd> black · <kbd>L</kbd> logo · <kbd>/</kbd> search</span>
     </div>
     <div class="card set">
       <h3>Screen settings</h3>
       <div class="row" style="gap:18px">
-        <label>Look <select id="theme"><option value="gold">Church gold</option><option value="dark">Dark</option><option value="light">Light</option><option value="lower">Live stream (green, bottom)</option></select></label>
-        <label>Words per slide <input type="number" id="maxWords" min="15" max="120" value="50"></label>
+        <label>Look <select id="theme"><option value="gold">Church gold</option><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Royal blue</option><option value="red">Deep red</option><option value="purple">Royal purple</option><option value="green">Forest green</option><option value="sunrise">Sunrise</option><option value="lower">Live stream (green, bottom)</option></select></label>
+        <label>Words per slide <input type="number" id="maxWords" min="8" max="120" value="50"></label>
         <label>Text size <select id="size"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option><option value="1.6">Huge</option><option value="1.9">Very huge</option><option value="2.3">Maximum</option><option value="2.8">Giant</option><option value="3.4">Super giant</option><option value="0.85">Small</option></select></label>
         <label>Flyers <select id="flyer"><option value="fill">Fill the screen (big)</option><option value="fit">Show the whole flyer</option></select></label>
       </div>
+      <details class="moreset"><summary>⚙ More screen settings (colours, font, effects…)</summary>
+      <div class="row" style="gap:18px;margin-top:10px">
+        <button type="button" class="btn" id="setClose" style="position:absolute;top:10px;right:12px;padding:4px 10px;font-size:12px">✕ Close</button>
+        <label>Text colour <select id="oCol"><option value="auto">Automatic</option><option value="white">White</option><option value="gold">Gold</option><option value="yellow">Yellow</option><option value="cream">Cream</option></select></label>
+        <label>Font <select id="oFont"><option value="classic">Classic (Bible)</option><option value="modern">Modern</option><option value="georgia">Georgia</option><option value="heavy">Extra heavy</option></select></label>
+        <label>Line up <select id="oAlign"><option value="auto">Automatic</option><option value="center">Centre</option><option value="left">Left</option></select></label>
+        <label>Outline <select id="oShadow"><option value="soft">Soft shadow</option><option value="strong">Strong outline</option><option value="none">None</option></select></label>
+        <label>Reference <select id="oRef"><option value="top">At the top</option><option value="bottom">At the bottom</option><option value="hide">Hidden</option></select></label>
+        <label>Verse numbers <select id="oNum"><option value="show">Show</option><option value="hide">Hide</option></select></label>
+        <label>Church name below <select id="oFoot"><option value="show">Show</option><option value="hide">Hide</option></select></label>
+        <label>Change effect <select id="oTr"><option value="fade">Fade</option><option value="slide">Slide up</option><option value="zoom">Zoom</option><option value="none">None</option></select></label>
+        <label>Song words <select id="oUp"><option value="normal">Normal</option><option value="upper">CAPITAL LETTERS</option></select></label>
+      </div>
+      </details>
     </div>
   </div>
   <div class="col">
@@ -378,6 +448,7 @@ body.screen{background:#000;overflow:hidden;cursor:none}
     <div class="content"><div class="ref"></div><div class="txt"></div></div>
     <div class="annimg"><div class="blur"></div><img alt=""></div>
     <div class="logo intro"><div class="fly"><div class="orbit"><div class="coin"><div class="face f"><img src="icon-512.png" alt=""></div><div class="edge" style="--z:-13px"></div><div class="edge" style="--z:-12px"></div><div class="edge" style="--z:-11px"></div><div class="edge" style="--z:-10px"></div><div class="edge" style="--z:-9px"></div><div class="edge" style="--z:-8px"></div><div class="edge" style="--z:-7px"></div><div class="edge" style="--z:-6px"></div><div class="edge" style="--z:-5px"></div><div class="edge" style="--z:-4px"></div><div class="edge" style="--z:-3px"></div><div class="edge" style="--z:-2px"></div><div class="edge" style="--z:-1px"></div><div class="edge" style="--z:0px"></div><div class="edge" style="--z:1px"></div><div class="edge" style="--z:2px"></div><div class="edge" style="--z:3px"></div><div class="edge" style="--z:4px"></div><div class="edge" style="--z:5px"></div><div class="edge" style="--z:6px"></div><div class="edge" style="--z:7px"></div><div class="edge" style="--z:8px"></div><div class="edge" style="--z:9px"></div><div class="edge" style="--z:10px"></div><div class="edge" style="--z:11px"></div><div class="edge" style="--z:12px"></div><div class="edge" style="--z:13px"></div><div class="face b"><img src="icon-512.png" alt=""></div></div><div class="ring"></div><div class="ring r2"></div></div></div><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p></div>
+    <div class="xtra"></div>
     <div class="mname intro"><div class="sm"><div class="fly"><div class="orbit"><div class="coin"><div class="face f"><img src="icon-512.png" alt=""></div><div class="edge" style="--z:-13px"></div><div class="edge" style="--z:-12px"></div><div class="edge" style="--z:-11px"></div><div class="edge" style="--z:-10px"></div><div class="edge" style="--z:-9px"></div><div class="edge" style="--z:-8px"></div><div class="edge" style="--z:-7px"></div><div class="edge" style="--z:-6px"></div><div class="edge" style="--z:-5px"></div><div class="edge" style="--z:-4px"></div><div class="edge" style="--z:-3px"></div><div class="edge" style="--z:-2px"></div><div class="edge" style="--z:-1px"></div><div class="edge" style="--z:0px"></div><div class="edge" style="--z:1px"></div><div class="edge" style="--z:2px"></div><div class="edge" style="--z:3px"></div><div class="edge" style="--z:4px"></div><div class="edge" style="--z:5px"></div><div class="edge" style="--z:6px"></div><div class="edge" style="--z:7px"></div><div class="edge" style="--z:8px"></div><div class="edge" style="--z:9px"></div><div class="edge" style="--z:10px"></div><div class="edge" style="--z:11px"></div><div class="edge" style="--z:12px"></div><div class="edge" style="--z:13px"></div><div class="face b"><img src="icon-512.png" alt=""></div></div><div class="ring"></div><div class="ring r2"></div></div></div></div><h2></h2><p></p></div>
     <div class="foot">The Ekklesia Dominion</div>
   </div>
@@ -2493,7 +2564,7 @@ function makeSlides(p) {
 const slideRef = (p, sl) => { const a = sl[0].n, z = sl[sl.length - 1].n; return `${bname(p.ref.book)} ${p.ref.ch}:${a}${z !== a ? '–' + z : ''}`; };
 
 /* ================= SCREEN RENDERING (shared) ================= */
-const slideLabel = sl => !sl ? '' : sl.kind === 'lyrics' ? sl.title + (sl.part ? ' (' + sl.part + ')' : '') : sl.kind === 'ann' || sl.kind === 'img' || sl.kind === 'points' ? sl.title : sl.kind === 'logo' ? 'Church logo' : sl.kind === 'name' ? '🎤 ' + sl.name : sl.ref;
+const slideLabel = sl => !sl ? '' : sl.kind === 'lyrics' ? sl.title + (sl.part ? ' (' + sl.part + ')' : '') : sl.kind === 'ann' || sl.kind === 'img' || sl.kind === 'points' ? sl.title : sl.kind === 'logo' ? 'Church logo' : sl.kind === 'name' ? '🎤 ' + sl.name : sl.kind === 'count' ? '⏱ Countdown' : sl.kind === 'give' ? '💰 Offering' : sl.kind === 'visit' ? '🙋 First-timers' : sl.ref;
 const HB_STYLES = [{ c: 's1', b: 1.7, k: .08 }, { c: 's2', b: 1.2, k: .09 }, { c: 's3', b: 1.6, k: .06 }, { c: 's4', b: 1.3, k: .07 }, { c: 's5', b: 1, k: .05 }, { c: 's6', b: 1.1, k: .07 }, { c: 's7', b: 1.2, k: .05 }, { c: 's8', b: 1.2, k: .07 }];
 function hbIntro(root, n) {
   if (!root) return;
@@ -2505,28 +2576,61 @@ function hbIntro(root, n) {
   root.classList.add('play', st.c);
 }
 // keep it going: a new style every 12 seconds while the logo is on screen
-function hbStart(root, fixed) {
+function hbStart(root, fixed, every, from) {
   if (!root || root._hb) return;
-  let n = fixed != null ? fixed : Math.floor(Math.random() * HB_STYLES.length); hbIntro(root, n);
-  root._hb = setInterval(() => { root.classList.add('out'); setTimeout(() => hbIntro(root, fixed != null ? fixed : ++n), 600); }, 12000);
+  let n = fixed != null ? fixed : from != null ? from : Math.floor(Math.random() * HB_STYLES.length); hbIntro(root, n);
+  root._hb = setInterval(() => { root.classList.add('out'); setTimeout(() => hbIntro(root, fixed != null ? fixed : ++n), 600); }, every || 12000);
 }
 function hbStop(root) { if (root && root._hb) { clearInterval(root._hb); root._hb = 0; } }
+// ----- service extras: countdown, offering, first-timers -----
+const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
+function qrSvg(text) {
+  return new Promise(res => {
+    const go = () => { try { const q = qrcode(0, 'M'); q.addData(text); q.make(); res(q.createSvgTag({ cellSize: 6, margin: 0, scalable: true })); } catch (e) { res(''); } };
+    if (window.qrcode) return go();
+    const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.onload = go; sc.onerror = () => res(''); document.head.appendChild(sc);
+  });
+}
+const fmtCount = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+setInterval(() => document.querySelectorAll('.cd[data-until]').forEach(el => {
+  const left = +el.dataset.until - Date.now();
+  if (left > 0) { el.classList.remove('done'); el.textContent = fmtCount(left); }
+  else if (!el.classList.contains('done')) { el.classList.add('done'); el.textContent = el.dataset.end || 'Welcome!'; const m = el.parentNode.querySelector('.msg'); if (m) m.style.opacity = 0; }
+}), 250);
+function paintExtra(el, sl) {
+  const x = el.querySelector('.xtra'), key = JSON.stringify(sl);
+  if (x.dataset.key === key) return; x.dataset.key = key;
+  const e = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  if (sl.kind === 'count') {
+    x.innerHTML = `<img class="xl" src="icon-512.png" alt=""><div class="msg">${e(sl.msg || 'Service starts in')}</div><div class="cd" data-until="${+sl.until}" data-end="${e(sl.end || 'Welcome! Let us worship')}">${fmtCount(sl.until - Date.now())}</div>`;
+  } else if (sl.kind === 'give') {
+    const num = String(sl.momo || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3');
+    x.innerHTML = `<h2>${e(sl.title || 'Give to God\u2019s work')}</h2><div class="row2"><div><div class="mid">${e(sl.network || 'Mobile Money')}</div><div class="big">${e(num)}</div><div class="mid" style="margin-top:14px">${e(sl.name || '')}</div><div class="sm2" style="margin-top:26px">\u201cGod loveth a cheerful giver.\u201d \u2014 2 Corinthians 9:7</div></div><div class="qr" data-qr="${e(APP_URL + '?go=give')}"></div></div><div class="url">Scan to give in the church app</div>`;
+  } else if (sl.kind === 'visit') {
+    x.innerHTML = `<h2>${e(sl.title || 'Welcome! First time here?')}</h2><div class="row2"><div class="qr" data-qr="${e(APP_URL + '?go=new')}"></div><div style="max-width:760px"><div class="mid">Scan with your phone camera and fill your welcome card.</div><div class="sm2" style="margin-top:24px">We would love to know you and pray with you.</div></div></div><div class="url">${e(APP_URL.replace(/^https?:\/\//, ''))}</div>`;
+  }
+  x.querySelectorAll('[data-qr]').forEach(q => qrSvg(q.dataset.qr).then(svg => { q.innerHTML = svg; }));
+}
 function newScreen() { return document.getElementById('scrTpl').content.firstElementChild.cloneNode(true); }
 function paint(el, st) {
   const wasLogo = el.classList.contains('mode-logo');
   setTimeout(() => { const isLogo = el.classList.contains('mode-logo'), lg = el.querySelector('.logo'); if (isLogo && !wasLogo) hbStart(lg); else if (!isLogo) hbStop(lg); }, 0);
   el.className = 'scr th-' + st.theme + (st.mode === 'logo' ? ' mode-logo' : st.mode === 'black' ? ' mode-black' : '');
   const ref = el.querySelector('.ref'), txt = el.querySelector('.txt'), content = el.querySelector('.content');
+  { const o = st.opts || {}; el.classList.add('op-col-' + (o.col || 'auto'), 'op-font-' + (o.font || 'classic'), 'op-sh-' + (o.shadow || 'soft'), 'op-ref-' + (o.ref || 'top'), 'op-tr-' + (o.tr || 'fade'));
+    if (o.num === 'hide') el.classList.add('op-nonum'); if (o.foot === 'hide') el.classList.add('op-nofoot'); if (o.up === 'upper') el.classList.add('op-up');
+    const k = JSON.stringify(st.slide || null); if (content.dataset.k !== k) { content.dataset.k = k; content.classList.remove('tr'); void content.offsetWidth; content.classList.add('tr'); } }
   if (!st.slide) { ref.innerHTML = ''; txt.innerHTML = ''; if (st.mode === 'text') el.classList.add('mode-logo'); return; }
   const sl = st.slide, kind = sl.kind || 'verse';
   if (kind === 'logo') { el.classList.add('mode-logo'); return; }
+  if (kind === 'count' || kind === 'give' || kind === 'visit') { el.classList.add('k-x'); paintExtra(el, sl); return; }
   if (kind === 'name') {
     el.classList.add('k-name');
     const mn = el.querySelector('.mname'), h = mn.querySelector('h2'), p = mn.querySelector('p'), key = [sl.name, sl.role, sl.style].join('|');
     if (mn.dataset.key !== key) {
       mn.dataset.key = key; hbStop(mn); delete h.dataset.split; h.textContent = sl.name || ''; p.textContent = sl.role || ''; p.hidden = !sl.role;
       h.style.fontSize = (sl.name || '').length > 22 ? '84px' : (sl.name || '').length > 15 ? '100px' : '120px';
-      hbStart(mn, sl.style === 'auto' || sl.style == null ? null : +sl.style);
+      hbStart(mn, null, 8000, 0);
     }
     return;
   }
@@ -2559,18 +2663,21 @@ function paint(el, st) {
   txt.style.maxWidth = maxW + 'px';
   for (let k = 0; k < 12; k++) { const mid = (lo + hi) / 2; txt.style.fontSize = mid + 'px'; if (txt.scrollHeight <= maxH && txt.scrollWidth <= maxW + 2) { best = mid; lo = mid; } else hi = mid; }
   txt.style.fontSize = Math.floor(best) + 'px';
-  content.style.textAlign = kind === 'points' ? 'left' : kind !== 'verse' ? (lower ? 'left' : 'center') : sl.verses.length === 1 && wc(sl.verses[0].t) < 30 && !lower ? 'center' : 'left';
+  content.style.textAlign = (st.opts && st.opts.align && st.opts.align !== 'auto') ? st.opts.align : kind === 'points' ? 'left' : kind !== 'verse' ? (lower ? 'left' : 'center') : sl.verses.length === 1 && wc(sl.verses[0].t) < 30 && !lower ? 'center' : 'left';
 }
+function slideAt(i) { const sl = S.slides[i]; return !sl ? null : S.kind === 'verse' ? (S.passage ? { kind: 'verse', ref: slideRef(S.passage, sl), verses: sl } : null) : sl; }
 function state() {
-  const sl = S.slides[S.idx];
-  const slide = !sl ? null : S.kind === 'verse' ? (S.passage ? { kind: 'verse', ref: slideRef(S.passage, sl), verses: sl } : null) : sl;
-  return { theme: S.theme, size: S.size, mode: S.mode, slide, flyer: S.flyer || 'fill' };
+  const slide = slideAt(S.idx);
+  return { theme: S.theme, size: S.size, mode: S.mode, slide, flyer: S.flyer || 'fill', next: slideAt(S.idx + 1), timer: S.timer || null, opts: S.opts || {} };
 }
 
 /* ================= PROJECTOR MODE ================= */
 const BUILD = '2026.12.25-5';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
-if (location.hash === '#screen') {
+const RQ = new URLSearchParams(location.search).get('remote');
+if (location.hash === '#stage') initStage();
+else if (RQ) initRemote(RQ);
+else if (location.hash === '#screen') {
   document.body.classList.add('screen');
   const wrap = document.getElementById('screenWrap'); wrap.hidden = false;
   const el = newScreen(); wrap.appendChild(el);
@@ -2596,6 +2703,82 @@ if (location.hash === '#screen') {
   initControl();
 }
 
+/* ================= PREACHER'S SCREEN (faces the pulpit) ================= */
+function stageText(sl) {
+  if (!sl) return '';
+  if (sl.kind === 'verse') return (sl.ref ? sl.ref + ' \u2014 ' : '') + (sl.verses || []).map(v => v.n + ' ' + v.t).join(' ');
+  if (sl.kind === 'lyrics' || sl.kind === 'points') return (sl.title ? sl.title + ': ' : '') + (sl.lines || []).join(' / ');
+  if (sl.kind === 'ann') return sl.title + (sl.text ? ' \u2014 ' + sl.text : '');
+  if (sl.kind === 'name') return '\uD83C\uDFA4 ' + sl.name + (sl.role ? ' \u00B7 ' + sl.role : '');
+  if (sl.kind === 'count') return '\u23F1 Countdown on screen';
+  if (sl.kind === 'give') return '\uD83D\uDCB0 Offering screen';
+  if (sl.kind === 'visit') return '\uD83D\uDE4B First-timers QR';
+  if (sl.kind === 'img') return '\uD83D\uDDBC\uFE0F ' + (sl.title || 'Flyer');
+  return '';
+}
+function initStage() {
+  document.title = "Preacher's screen";
+  document.body.style.cssText = 'margin:0;background:#000;color:#fff;font-family:Montserrat,sans-serif;overflow:hidden;cursor:none';
+  document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;display:flex;flex-direction:column;padding:2.5vh 3vw;gap:2vh">
+    <div style="display:flex;align-items:center;gap:3vw"><div id="pClock" style="font-size:7vh;font-weight:900"></div><div style="flex:1"></div><div style="text-align:right"><div style="font-size:2.2vh;opacity:.6;letter-spacing:.3vh">SERMON TIME</div><div id="pTimer" style="font-size:9vh;font-weight:900;font-variant-numeric:tabular-nums">--:--</div></div></div>
+    <div style="font-size:2.2vh;opacity:.55;letter-spacing:.3vh">ON SCREEN NOW</div>
+    <div id="pNow" style="flex:1;font-family:Lora,serif;font-weight:700;font-size:6.5vh;line-height:1.3;overflow:hidden;color:#fff8e8"></div>
+    <div style="border-top:.3vh solid #333;padding-top:1.5vh"><span style="font-size:2.2vh;opacity:.55;letter-spacing:.3vh">NEXT \u25B6 </span><span id="pNext" style="font-size:3.6vh;color:#f6d27a"></span></div>
+    <div id="pTip" style="position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);background:#e9b949;color:#1c1108;font-weight:800;padding:1vh 2vw;border-radius:1vh;cursor:pointer">Click for full screen</div></div>`);
+  let st = null;
+  const tick = () => {
+    const d = new Date(); document.getElementById('pClock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const t = st && st.timer, el = document.getElementById('pTimer');
+    if (!t || !t.end) { el.textContent = '--:--'; el.style.color = '#fff'; return; }
+    const left = t.end - Date.now(), over = left < 0, a = Math.abs(left);
+    el.textContent = (over ? '+' : '') + fmtCount(a); el.style.color = over ? '#ff5a4f' : left < 5 * 60000 ? '#f0b429' : '#41d17a';
+  };
+  setInterval(tick, 500); tick();
+  const fit = () => { const n = document.getElementById('pNow'); let fz = 7; n.style.fontSize = fz + 'vh'; while (fz > 3 && n.scrollHeight > n.clientHeight) { fz -= .25; n.style.fontSize = fz + 'vh'; } };
+  if (chan) { chan.onmessage = e => { if (e.data.type === 'state') { st = e.data.st; document.getElementById('pNow').textContent = st.mode === 'black' ? '(black screen)' : st.mode === 'logo' ? '(logo screen)' : stageText(st.slide); document.getElementById('pNext').textContent = stageText(st.next) || '\u2014'; fit(); tick(); } }; chan.postMessage({ type: 'hello' }); }
+  const fs = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); };
+  addEventListener('click', fs); document.addEventListener('fullscreenchange', () => { document.getElementById('pTip').style.display = document.fullscreenElement ? 'none' : 'block'; });
+}
+
+/* ================= PHONE REMOTE ================= */
+function initRemote(code) {
+  document.title = 'Remote · Scripture Live';
+  document.body.style.cssText = 'margin:0;background:#1c1108;color:#fff;font-family:Montserrat,sans-serif';
+  const B = 'border:0;border-radius:14px;padding:16px 10px;font:800 16px Montserrat,sans-serif;color:#1c1108;background:#fff8e8';
+  document.body.insertAdjacentHTML('beforeend', `<div style="max-width:520px;margin:0 auto;padding:14px">
+    <div style="display:flex;align-items:center;gap:10px"><img src="icon-192.png" style="width:40px;height:40px;border-radius:50%;background:#fff"><b style="font-size:17px">Remote control<br><small style="color:#f6d27a;font-size:11px;letter-spacing:1px">SCRIPTURE LIVE</small></b><span id="rS" style="margin-left:auto;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:#555">CONNECTING</span></div>
+    <div id="rNow" style="margin:14px 0;padding:12px;border-radius:12px;background:#2e1d0d;font-size:14px;min-height:40px;color:#f6d27a"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button data-c="prev" style="${B};font-size:22px">\u25C0 Prev</button><button data-c="next" style="${B};font-size:22px;background:#e9b949">Next \u25B6</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px"><button data-c="logo" style="${B}">\u26EA Logo</button><button data-c="black" style="${B}">\u2B1B Black</button><button data-c="clear" style="${B}">Clear</button></div>
+    <div style="margin-top:16px;font-weight:800;font-size:13px">\uD83D\uDCD6 Scripture</div>
+    <div style="display:flex;gap:8px;margin-top:6px"><input id="rRef" placeholder="e.g. John 3:16" style="flex:1;padding:14px;border-radius:12px;border:0;font:600 16px Montserrat"><button data-c="ref" style="${B};background:#e9b949;padding:14px 18px">Show</button></div>
+    <div style="margin-top:16px;font-weight:800;font-size:13px">\uD83C\uDFA4 Minister</div>
+    <div style="display:flex;gap:8px;margin-top:6px"><input id="rName" placeholder="Name" style="flex:1;padding:14px;border-radius:12px;border:0;font:600 16px Montserrat"><button data-c="name" style="${B};background:#e9b949;padding:14px 18px">Show</button></div>
+    <div style="margin-top:16px;font-weight:800;font-size:13px">\u23F1 Service</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px"><button data-c="count5" style="${B}">5 min</button><button data-c="count10" style="${B}">10 min</button><button data-c="count15" style="${B}">15 min</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><button data-c="give" style="${B}">\uD83D\uDCB0 Offering</button><button data-c="visit" style="${B}">\uD83D\uDE4B First-timers</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><button data-c="ann" style="${B}">\uD83D\uDCE2 Play notices</button><button data-c="timer" style="${B}">\u23F2 Sermon timer</button></div>
+  </div>`);
+  let conn = null, t = 0;
+  const S2 = (txt, ok) => { const e = document.getElementById('rS'); e.textContent = txt; e.style.background = ok ? '#2e7d4f' : '#555'; };
+  const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  sc.onload = () => {
+    const peer = new Peer({ debug: 0 });
+    const dial = () => { conn = peer.connect('ekd-remote-' + String(code).toLowerCase()); conn.on('open', () => S2('CONNECTED', true)); conn.on('data', m => { if (m && m.t === 'now') document.getElementById('rNow').textContent = m.label || ''; }); conn.on('close', () => { S2('RECONNECTING'); clearTimeout(t); t = setTimeout(dial, 2500); }); };
+    peer.on('open', dial);
+    peer.on('error', e => { S2(e.type === 'peer-unavailable' ? 'LAPTOP NOT FOUND' : 'RECONNECTING'); clearTimeout(t); t = setTimeout(() => peer.open && dial(), 4000); });
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
+  };
+  sc.onerror = () => S2('NO INTERNET'); document.head.appendChild(sc);
+  document.body.addEventListener('click', e => {
+    const b = e.target.closest('[data-c]'); if (!b || !conn || !conn.open) return;
+    const c = b.dataset.c, m = { t: c };
+    if (c === 'ref') { m.q = document.getElementById('rRef').value.trim(); if (!m.q) return; }
+    if (c === 'name') { m.q = document.getElementById('rName').value.trim(); if (!m.q) return; }
+    conn.send(m); if (navigator.vibrate) navigator.vibrate(25);
+  });
+}
+
 /* ================= CONTROL PANEL ================= */
 function initControl() {
   const $ = id => document.getElementById(id);
@@ -2619,6 +2802,7 @@ function initControl() {
     if (chan) chan.postMessage({ type: 'state', st, v: BUILD });
     $('pos').textContent = S.slides.length ? `${S.idx + 1} / ${S.slides.length}` : '–';
     $('liveRef').textContent = st.slide ? slideLabel(st.slide) + (loop.on ? '  · announcements playing' : '') : (S.mode === 'logo' ? 'Logo screen' : 'No scripture yet');
+    if (window.__remoteNow) window.__remoteNow((S.mode === 'black' ? '⬛ Black screen · ' : S.mode === 'logo' ? '⛪ Logo · ' : '') + $('liveRef').textContent);
     $('livePill').textContent = S.mode === 'black' ? 'BLACK' : S.mode === 'logo' ? 'LOGO' : st.slide ? 'ON SCREEN' : 'READY';
     $('livePill').className = 'pill' + (st.slide && S.mode === 'text' ? ' live' : '');
     const nxt = nextSongOf();
@@ -2666,8 +2850,13 @@ function initControl() {
   $('theme').onchange = () => { S.theme = $('theme').value; save(); broadcast(); };
   $('size').onchange = () => { S.size = +$('size').value; save(); broadcast(); };
   S.flyer = (() => { try { return localStorage.getItem(location.pathname + ':flyer') || 'fill'; } catch (e) { return 'fill'; } })(); $('flyer').value = S.flyer;
+  $('setBtn').onclick = () => { const d = document.querySelector('.moreset'); d.open = !d.open; };
+  $('setClose').onclick = () => { document.querySelector('.moreset').open = false; };
+  const OPTS = { oCol: 'col', oFont: 'font', oAlign: 'align', oShadow: 'shadow', oRef: 'ref', oNum: 'num', oFoot: 'foot', oTr: 'tr', oUp: 'up' };
+  S.opts = (() => { try { return JSON.parse(localStorage.getItem(location.pathname + ':opts') || '{}'); } catch (e) { return {}; } })();
+  Object.entries(OPTS).forEach(([id, k]) => { if (S.opts[k]) $(id).value = S.opts[k]; $(id).onchange = () => { S.opts[k] = $(id).value; try { localStorage.setItem(location.pathname + ':opts', JSON.stringify(S.opts)); } catch (e) { } broadcast(); }; });
   $('flyer').onchange = () => { S.flyer = $('flyer').value; try { localStorage.setItem(location.pathname + ':flyer', S.flyer); } catch (e) { } broadcast(); };
-  $('maxWords').onchange = () => { S.maxWords = Math.max(15, Math.min(120, +$('maxWords').value || 50)); if (S.passage && S.kind === 'verse') { const v = S.slides[S.idx] && S.slides[S.idx][0].n; S.slides = makeSlides(S.passage); S.idx = Math.max(0, S.slides.findIndex(sl => sl.some(x => x.n === v))); drawSlides(); } save(); broadcast(); };
+  $('maxWords').onchange = () => { S.maxWords = Math.max(8, Math.min(120, +$('maxWords').value || 50)); if (S.passage && S.kind === 'verse') { const v = S.slides[S.idx] && S.slides[S.idx][0].n; S.slides = makeSlides(S.passage); S.idx = Math.max(0, S.slides.findIndex(sl => sl.some(x => x.n === v))); drawSlides(); } save(); broadcast(); };
   ['lang', 'autoShow', 'follow'].forEach(id => $(id).addEventListener('change', () => { save(); if (id === 'lang' && mic.on) { mic.stop(); mic.start(); } }));
   $('openScreen').onclick = () => {
     screenWin = window.open(location.pathname + '#screen', 'ekd-projector', 'popup,width=960,height=540');
@@ -2695,13 +2884,13 @@ function initControl() {
   const API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec';
   const pic = (id, w) => /^https?:/.test(id) ? id : `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w || 1920}`;
   let lib = (() => { try { return JSON.parse(localStorage.getItem('ekd-lib') || 'null'); } catch (e) { return null; } })() || { setlists: [], announcements: [], at: 0 };
-  document.querySelectorAll('#libTabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#libTabs button').forEach(x => x.classList.toggle('on', x === b)); ['sc', 'so', 'an', 'mn'].forEach(k => $('lib-' + k).hidden = k !== b.dataset.lib); });
+  document.querySelectorAll('#libTabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#libTabs button').forEach(x => x.classList.toggle('on', x === b)); ['sc', 'so', 'an', 'mn', 'sv'].forEach(k => $('lib-' + k).hidden = k !== b.dataset.lib); });
   async function loadLib() {
     $('libStatus').textContent = 'Getting songs and announcements…';
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'info' }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error');
-      lib = { setlists: j.data.setlists || [], announcements: j.data.announcements || [], at: Date.now() };
+      lib = { setlists: j.data.setlists || [], announcements: j.data.announcements || [], giving: j.data.giving || {}, social: j.data.social || {}, at: Date.now() };
       try { localStorage.setItem('ekd-lib', JSON.stringify(lib)); } catch (e) { }
       $('libStatus').textContent = 'Up to date.';
     } catch (e) { $('libStatus').textContent = lib.at ? 'Offline: showing the copy saved ' + new Date(lib.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '.' : 'Could not reach the church app. Check the internet.'; }
@@ -2730,6 +2919,60 @@ function initControl() {
   $('mnStyle').onchange = () => { const sl = S.slides[S.idx]; if (sl && sl.kind === 'name') { sl.style = $('mnStyle').value; broadcast(); } };
   $('mnList').onclick = e => { const d = e.target.closest('[data-mndel]'); if (d) { mnRecent.splice(+d.dataset.mndel, 1); try { localStorage.setItem('ekd-ministers', JSON.stringify(mnRecent)); } catch (x) { } drawMn(); return; } const r = e.target.closest('[data-mn]'); if (!r) return; const m = mnRecent[+r.dataset.mn]; $('mnName').value = m.name; $('mnRole').value = m.role || ''; showMn(m); };
   drawMn();
+  // ----- Service tab: countdown, offering, first-timers, preacher's screen, phone remote -----
+  const showOne = sl => { loop.stop(); S.kind = 'ann'; S.passage = null; S.song = null; S.slides = [sl]; S.idx = 0; S.mode = 'text'; drawSlides(); broadcast(); };
+  const startCount = mins => {
+    let until = Date.now() + mins * 60000;
+    if (mins == null) {
+      const at = $('cdAt').value;
+      if (at) { const [h, m] = at.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1); until = +d; }
+      else until = Date.now() + (+$('cdMin').value || 10) * 60000;
+    }
+    showOne({ kind: 'count', until, msg: $('cdMsg').value.trim() || 'Service starts in', title: 'Countdown' });
+  };
+  $('cdGo').onclick = () => startCount(null);
+  const giv = () => (lib && lib.giving) || {};
+  const fillGive = () => { if (!$('gvNum').value) $('gvNum').value = giv().momo || ''; if (!$('gvName').value) $('gvName').value = giv().name || ''; if (!$('gvNet').value) $('gvNet').value = giv().network || ''; };
+  const showGive = () => { fillGive(); showOne({ kind: 'give', momo: $('gvNum').value.trim(), name: $('gvName').value.trim(), network: $('gvNet').value.trim(), title: 'Give to God\u2019s work' }); };
+  $('gvGo').onclick = showGive;
+  $('vsGo').onclick = () => showOne({ kind: 'visit', title: 'Welcome! First time here?' });
+  $('stOpen').onclick = () => { const w = window.open(location.pathname + '#stage', 'ekd-stage', 'popup,width=960,height=540'); if (!w) status('Allow pop-ups for this page to open the preacher\u2019s screen.', true); setTimeout(broadcast, 800); };
+  $('stGo').onclick = () => { S.timer = { end: Date.now() + (+$('stMin').value || 40) * 60000 }; broadcast(); $('stGo').textContent = '⏲ Restart sermon timer'; };
+  $('stStop').onclick = () => { S.timer = null; broadcast(); $('stGo').textContent = '⏲ Start sermon timer'; };
+  // phone remote over the internet
+  const rmConns = new Set();
+  let rmCode = (() => { try { return localStorage.getItem('ekd-remote') || ''; } catch (e) { return ''; } })();
+  const newCode = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let c = ''; crypto.getRandomValues(new Uint8Array(6)).forEach(x => c += a[x % a.length]); try { localStorage.setItem('ekd-remote', c); } catch (e) { } return c; };
+  if (!rmCode) rmCode = newCode();
+  let rmPeer = null;
+  const rmUrl = () => APP_URL + 'bible.html?remote=' + rmCode;
+  const rmStart = () => {
+    $('rmCode').textContent = rmCode.toUpperCase(); qrSvg(rmUrl()).then(svg => { $('rmQr').innerHTML = svg ? svg.replace('<svg', '<svg style="width:108px;height:108px"') : 'QR needs internet'; });
+    const sc = window.Peer ? Promise.resolve() : new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
+    sc.then(() => {
+      if (rmPeer) { try { rmPeer.destroy(); } catch (e) { } }
+      const peer = rmPeer = new Peer('ekd-remote-' + rmCode, { debug: 0 });
+      peer.on('open', () => { $('rmState').textContent = 'Ready. Scan with your phone.'; });
+      peer.on('connection', c => { c.on('open', () => { rmConns.add(c); $('rmState').textContent = '📱 Phone connected'; c.send({ t: 'now', label: $('liveRef').textContent }); }); c.on('close', () => { rmConns.delete(c); $('rmState').textContent = rmConns.size ? '📱 Phone connected' : 'Ready. Scan with your phone.'; }); c.on('data', remoteCmd); });
+      peer.on('error', e => { if (e.type === 'unavailable-id') { $('rmState').textContent = 'Already open in another tab: use that one.'; } });
+      peer.on('disconnected', () => setTimeout(() => { try { !peer.destroyed && peer.reconnect(); } catch (e) { } }, 1500));
+    }).catch(() => { $('rmState').textContent = 'No internet: the phone remote needs the internet.'; });
+  };
+  $('rmNew').onclick = () => { rmCode = newCode(); rmStart(); };
+  function remoteCmd(m) {
+    if (!m || !m.t) return;
+    const c = m.t;
+    if (c === 'prev') $('prevBtn').click(); else if (c === 'next') $('nextBtn').click();
+    else if (c === 'logo') $('logoBtn').click(); else if (c === 'black') $('blackBtn').click(); else if (c === 'clear') $('clearBtn').click();
+    else if (c === 'ref') { $('search').value = m.q; $('search').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }
+    else if (c === 'name') { $('mnName').value = m.q; $('mnRole').value = ''; $('mnShow').click(); }
+    else if (/^count\d+$/.test(c)) startCount(+c.slice(5));
+    else if (c === 'give') showGive(); else if (c === 'visit') $('vsGo').click();
+    else if (c === 'ann') $('loopBtn').click();
+    else if (c === 'timer') $('stGo').click();
+  }
+  window.__remoteNow = label => rmConns.forEach(c => { try { c.open && c.send({ t: 'now', label }); } catch (e) { } });
+  setTimeout(rmStart, 1500);
   function drawLib() {
     const sets = lib.setlists || [];
     $('songList').innerHTML = sets.length ? sets.map((st, si) => `<div class="grp"><h4>${esc(fmtDay(st.date))} · ${esc(st.service || '')}</h4>${st.notes ? `<div class="hint" style="margin:0 0 4px">${esc(st.notes)}</div>` : ''}

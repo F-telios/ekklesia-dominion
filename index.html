@@ -360,7 +360,7 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
           <p class="eyebrow" id="greet">Welcome</p>
           <h1 id="heroTitle">Heralding the dominion of Christ through the Ekklesia</h1>
           <p class="verse" id="heroSub">“…changed into the same image from glory to glory” · 2 Corinthians 3:18</p>
-          <div class="cta"><button class="btn gold" id="heroBtn">✅ Mark attendance</button><button class="btn ghost" id="heroWatch">▶ Watch &amp; listen</button></div>
+          <div class="cta"><button class="btn gold" id="heroBtn">✅ Mark attendance</button><button class="btn ghost" id="heroWatch">▶ Watch &amp; listen</button><button class="btn ghost" id="heroLive">🔴 Watch live</button></div>
           <div class="sdots" id="sdots"></div>
         </div>
       </div>
@@ -497,6 +497,8 @@ button.del{color:var(--bad);border:0;background:none;font-size:13px}
         <button data-go="mChoir"><span>🎵</span><div><b>Choir &amp; worship</b><small>This week's songs, lyrics and rehearsals</small></div></button>
         <button data-go="mBuild"><span>🏗️</span><div><b>Building project &amp; pledges</b><small>Make a pledge and record what you have paid</small></div></button>
         <a href="tel:0240525520"><span>📞</span><div><b>Call the church</b><small>024 052 5520 · 055 009 7973</small></div></a>
+        <a href="kids.html"><span>👶</span><div><b>Children&#39;s check-in</b><small>Sunday school drop-off and pick-up codes (teachers)</small></div></a>
+        <a href="#" id="moreLive"><span>🔴</span><div><b>Watch live</b><small>Join the service on YouTube or Facebook</small></div></a>
         <a href="#admin"><span>🔐</span><div><b>Leaders' dashboard</b><small>For pastors and leaders with a PIN</small></div></a>
       </div>
     </section>
@@ -1325,6 +1327,14 @@ function mShow(p) {
 document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => mShow(b.dataset.p));
 $('heroBtn').onclick = () => mShow('mAttend');
 $('heroWatch').onclick = () => mShow('mMedia');
+// watch the service live on the church's YouTube channel (or Facebook page)
+function watchLive() {
+  const so = (info && info.social) || {};
+  const url = so.youtube ? (/youtube\.com\/(@|channel\/|c\/|user\/)/i.test(so.youtube) ? so.youtube.replace(/\/+$/, '').replace(/\/(videos|featured|streams|live)$/i, '') + '/live' : so.youtube) : so.facebook || '';
+  if (url) window.open(url, '_blank', 'noopener'); else { mShow('mMedia'); alert('The church has not added its YouTube or Facebook link yet. Leaders can add it in the leaders\u2019 page \u2192 Church links.'); }
+}
+$('heroLive').onclick = watchLive;
+document.addEventListener('click', e => { if (e.target.closest('#moreLive')) { e.preventDefault(); watchLive(); } });
 let mCur = 'mHome';
 const topSolid = () => $('mTop').classList.toggle('solid', scrollY > 40 || mCur !== 'mHome');
 addEventListener('scroll', topSolid, { passive: true });
@@ -2613,14 +2623,14 @@ function route() {
   const isAdmin = location.hash === '#admin';
   $('member').hidden = isAdmin; $('admin').hidden = !isAdmin;
   if (isAdmin) { slideshow('loginSlides', null, 1600); showInstall(); if (PIN) enterAdmin(); else { $('login').hidden = false; $('shell').hidden = true; } }
-  else { renderHome(); const go = new URLSearchParams(location.search).get('go'); if (qk || go === 'attend') mShow('mAttend'); else if (go === 'sermons') mShow('mMedia'); }
+  else { renderHome(); const go = new URLSearchParams(location.search).get('go'); if (qk || go === 'attend') mShow('mAttend'); else if (go === 'sermons') mShow('mMedia'); else if (go === 'new') mShow('mNew'); else if (go === 'give') mShow('mGive'); else if (go === 'live') watchLive(); }
 }
 addEventListener('hashchange', route);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.25-tv13';
+const APP_VERSION = '2026.12.26-svc1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
