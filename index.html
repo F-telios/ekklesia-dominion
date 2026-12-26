@@ -2604,12 +2604,53 @@ const ampm = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); 
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 
-async function api(action, body = {}) {
+async function apiRaw(action, body = {}) {
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, dev: device }, body)) });
   const j = await r.json();
   if (!j.ok) { const e = new Error(j.error || 'Something went wrong.'); e.server = true; throw e; }
   return j.data;
 }
+// Offline side note: these forms are kept on the phone when there is no internet and sent by themselves when the data comes back
+const OUTBOX_ACTIONS = { soul: 'soul won', prayer: 'prayer request / testimony', giveNotice: 'giving notice', visitor: 'welcome card', cellReport: 'cell report', offeringSave: 'offering record', careLog: 'care note' };
+async function api(action, body = {}) {
+  try { return await apiRaw(action, body); }
+  catch (e) {
+    if (e.server || !OUTBOX_ACTIONS[action]) throw e;
+    const box = store.get('outbox', []); box.push({ action, body, at: Date.now(), id: uid() });
+    store.set('outbox', box);
+    if (store.get('outbox', []).length !== box.length) throw e;      // could not keep it (e.g. a very long voice note)
+    syncNote(); setTimeout(() => toast('📶 No internet: saved on this phone. It will be sent automatically when you are online.'), 300);
+    return { queued: true };
+  }
+}
+let syncing = false;
+async function syncAll(quiet) {
+  if (syncing) return; syncing = true; let sent = 0, failed = [];
+  try {
+    // attendance kept offline (with its own time and location)
+    const q = store.get('queue', []);
+    if (q.length) { const left = []; for (const c of q) { try { await apiRaw('checkin', { c }); sent++; } catch (e) { if (e.server) failed.push('attendance: ' + e.message); else left.push(c); } } store.set('queue', left); }
+    // other forms
+    let box = store.get('outbox', []);
+    for (const it of box.slice()) {
+      try { await apiRaw(it.action, it.body); sent++; box = box.filter(x => x.id !== it.id); store.set('outbox', box); }
+      catch (e) { if (e.server) { failed.push((OUTBOX_ACTIONS[it.action] || it.action) + ': ' + e.message); box = box.filter(x => x.id !== it.id); store.set('outbox', box); } else break; }
+    }
+  } finally { syncing = false; syncNote(); if (typeof updateQueueNote === 'function') try { updateQueueNote(); } catch (e) { } }
+  if (sent) toast('✅ Back online: ' + sent + ' saved item' + (sent > 1 ? 's' : '') + ' sent to the church.');
+  if (failed.length) { const log = store.get('outboxFailed', []).concat(failed.map(m => ({ m, at: Date.now() }))).slice(-20); store.set('outboxFailed', log); }
+}
+function syncNote() {
+  let el = document.getElementById('syncPill');
+  if (!el) { el = document.createElement('button'); el.id = 'syncPill'; el.style.cssText = 'position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;border:0;border-radius:99px;padding:8px 14px;font:700 13px Montserrat,system-ui,sans-serif;background:#1c1108;color:#f6d27a;box-shadow:0 6px 20px rgba(0,0,0,.3);display:none;max-width:92vw'; el.onclick = () => syncAll(); document.body.appendChild(el); }
+  const n = store.get('queue', []).length + store.get('outbox', []).length;
+  el.style.display = n ? 'block' : 'none';
+  el.textContent = n ? `⏳ ${n} saved item${n > 1 ? 's' : ''} waiting for internet · tap to send now` : '';
+}
+addEventListener('online', () => setTimeout(syncAll, 1500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.onLine) syncAll(); });
+setInterval(() => { if (navigator.onLine && (store.get('queue', []).length || store.get('outbox', []).length)) syncAll(); }, 45000);
+setTimeout(() => { syncNote(); if (navigator.onLine) syncAll(); }, 3000);
 const netMsg = e => e.server ? e.message : 'No internet connection. Please connect and try again.';
 
 // QR code opens ?k=KEY — remember it
@@ -2865,7 +2906,7 @@ async function send(c, btn) {
     result(true, r.event + (r.detail && r.event === 'Cell Service' ? ' · ' + r.detail : ''), resultHtml(r));
   } catch (e) {
     if (e.server) return result(false, 'Not marked', `<p>${esc(e.message)}</p>`);
-    const q = store.get('queue', []); q.push(c); store.set('queue', q);
+    const q = store.get('queue', []); q.push(c); store.set('queue', q); syncNote();
     result(true, 'Saved on your phone', `<p>No internet right now. Your attendance (with the time${c.mode === 'service' ? ' and location' : ''}) is saved and will be sent automatically when you are back online.</p>`);
   }
 }
@@ -2893,14 +2934,9 @@ $('markCell').onclick = () => mark('cell', { cell: (store.get('people', [])[0] |
 $('markEvChurch').onclick = () => mark('evangelism', { outreach: 'Church' }, $('markEvChurch'));
 $('markEvTTU').onclick = () => mark('evangelism', { outreach: 'TTU' }, $('markEvTTU'));
 
-async function flush() {
-  const q = store.get('queue', []); if (!q.length) return;
-  const left = [];
-  for (const c of q) { try { await api('checkin', { c }); } catch (e) { if (!e.server) left.push(c); } }
-  store.set('queue', left); updateQueueNote();
-}
+async function flush() { await syncAll(); }
 function updateQueueNote() { const n = store.get('queue', []).length; $('queueNote').hidden = !n; $('queueNote').textContent = n ? `${n} attendance record${n > 1 ? 's' : ''} waiting for internet…` : ''; }
-addEventListener('online', flush);
+// (attendance is sent by syncAll together with the other saved forms)
 
 /* ---------- sermons ---------- */
 let mediaAll = null, mediaCat = 'All';
@@ -4068,7 +4104,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.26-mc3';
+const APP_VERSION = '2026.12.26-sync1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;

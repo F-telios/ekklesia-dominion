@@ -3765,12 +3765,15 @@ function initControl() {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, body)) });
       const j = await r.json(); if (!j.ok) { const e = new Error(j.error || 'Something went wrong.'); e.server = true; throw e; } return j.data;
     }
-    async function upload() {
+    let uploading = false;
+    async function upload(auto) {
+      if (uploading) return;
+      if (auto) { const a = st && st.autoUp; if (!a) return; el('rsTitle').value = a.title; el('rsSpeaker').value = a.speaker || ''; if (a.cat) el('rsCat').value = a.cat; try { el('rsPin').value = localStorage.getItem('ekd-sermon-pin') || ''; } catch (e) { } }
       const title = el('rsTitle').value.trim(), pin = el('rsPin').value.trim();
       if (!title) { msg('Type the sermon title first.', true); return el('rsTitle').focus(); }
       if (!pin) { msg('Type your leader PIN (the one you use on the leaders’ page).', true); return el('rsPin').focus(); }
       st.title = title; saveMeta();
-      el('rsUp').disabled = true; msg('Getting the recording ready…');
+      el('rsUp').disabled = true; uploading = true; msg(auto ? '📶 Internet is back: uploading the recording by itself…' : 'Getting the recording ready…');
       try {
         const f = await blob(); if (!f.size) throw new Error('The recording is empty.');
         const meta = { title, speaker: el('rsSpeaker').value.trim(), category: el('rsCat').value, date: st.date };
@@ -3793,13 +3796,19 @@ function initControl() {
           if (rec) await call('notesSave', { pin, n: { id: rec.id, title, notes } });
         }
         el('rsBar').style.width = '100%';
-        st.uploaded = true; saveMeta(); await tx('readwrite', s => s.clear());
+        st.uploaded = true; st.autoUp = null; saveMeta(); await tx('readwrite', s => s.clear()); try { localStorage.removeItem('ekd-sermon-pin'); } catch (e) { }
         msg('✅ Saved to the church app: “' + title + '” is now under Sermons with its key points. Members can listen and read the notes.');
         el('rsPin').value = '';
         setTimeout(() => { try { localStorage.removeItem('ekd-sermon-meta'); } catch (e) { } st = null; el('rsTitle').value = ''; draw(); }, 12000);
       } catch (e) {
-        msg(e.server ? e.message : 'Upload stopped (internet?). The recording is still safe on this computer — tap Save again.', true);
-      } finally { el('rsUp').disabled = false; }
+        if (e.server) msg(e.message, true);
+        else {
+          // no internet: keep everything and send it by itself when the data comes back
+          st.autoUp = { title, speaker: el('rsSpeaker').value.trim(), cat: el('rsCat').value }; saveMeta();
+          try { localStorage.setItem('ekd-sermon-pin', pin); } catch (x) { }
+          msg('📶 No internet. The recording and key points are safe on this computer and will upload automatically as soon as the internet is back. Keep this page open.', true);
+        }
+      } finally { el('rsUp').disabled = false; uploading = false; }
     }
     async function download() {
       const f = await blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(f);
@@ -3812,10 +3821,12 @@ function initControl() {
       await tx('readwrite', s => s.clear()); try { localStorage.removeItem('ekd-sermon-meta'); } catch (e) { } st = null; msg(''); draw();
     }
     // wire up
+    const autoTry = () => { if (navigator.onLine && st && st.done && !st.uploaded && st.autoUp && !(recorder && recorder.state === 'recording')) upload(true); };
+    addEventListener('online', () => setTimeout(autoTry, 2000)); setInterval(autoTry, 60000); setTimeout(autoTry, 5000);
     el('recBtn').onclick = () => recorder && recorder.state === 'recording' ? stop() : start();
     el('kpMark').onclick = mark;
     el('kpShow').onclick = () => st && st.points.length && project(pointSlides());
-    el('rsUp').onclick = upload; el('rsDl').onclick = download; el('rsDiscard').onclick = discard;
+    el('rsUp').onclick = () => upload(false); el('rsDl').onclick = download; el('rsDiscard').onclick = discard;
     el('rsTitle').oninput = () => { if (st) { st.title = el('rsTitle').value.trim(); saveMeta(); } };
     el('kpList').onclick = e => { const b = e.target.closest('button'), d = e.target.closest('.kp'); if (!b || !d || !st) return; const i = +d.dataset.i; if (b.dataset.a === 'del') { st.points.splice(i, 1); saveMeta(); draw(); } else showOne(i); };
     el('kpList').addEventListener('focusout', e => { const d = e.target.closest('.kp'); if (!d || !st || d.dataset.i == null) return; const i = +d.dataset.i, t = e.target.textContent.trim(); if (!t) st.points.splice(i, 1); else st.points[i].text = t; saveMeta(); draw(); });
