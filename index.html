@@ -898,6 +898,17 @@ td .pwho{gap:8px}
       <section id="aAtt" class="apage" hidden>
         <div class="ahead"><h1>Attendance</h1><input type="date" id="attDate"></div>
         <div id="attOut"></div>
+        <div class="card">
+          <h3>📊 Monthly punctuality of workers</h3>
+          <p class="mute">For each worker: how many times on time, late and absent in the month, worst first.</p>
+          <div class="form2">
+            <label>Month<input type="month" id="puMonth"></label>
+            <label>Service<select id="puEv"></select></label>
+          </div>
+          <div class="btns"><button class="btn gold" id="puGo">Show report</button><button class="btn sm" id="puCsv" hidden>⬇ Download (Excel / CSV)</button><button class="btn sm" id="puWa" hidden>💬 Share summary</button></div>
+          <p class="mute" id="puMsg"></p>
+          <div id="puOut"></div>
+        </div>
       </section>
 
       <!-- Offerings -->
@@ -3441,6 +3452,51 @@ async function loadDash() {
   } catch (e) { failed('dStats', e); }
 }
 
+/* ---------- monthly punctuality ---------- */
+const puDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+function puFill() {
+  const evs = ((info && info.events) || []).filter(e => e.day && !e.date);
+  const seen = new Set(), opts = evs.filter(e => !seen.has(e.name) && seen.add(e.name));
+  $('puEv').innerHTML = opts.map(e => `<option value="${esc(e.name)}" data-day="${esc(String(e.day).toLowerCase())}">${esc(e.name)} · ${esc(cap(String(e.day)))} ${esc(ampm(e.start))}</option>`).join('') || '<option value="">(no weekly services found)</option>';
+  if (!$('puMonth').value) $('puMonth').value = ymd().slice(0, 7);
+}
+let puRows = [], puTitle = '';
+$('puGo').onclick = async () => {
+  puFill();
+  const o = $('puEv').selectedOptions[0]; if (!o || !o.value) return;
+  const [y, m] = $('puMonth').value.split('-').map(Number), dow = puDays.indexOf(o.dataset.day), today = ymd();
+  const dates = []; for (let d = 1; d <= 31; d++) { const x = new Date(y, m - 1, d, 12); if (x.getMonth() !== m - 1) break; const k = x.getFullYear() + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); if (x.getDay() === dow && k <= today) dates.push(k); }
+  if (!dates.length) { $('puMsg').textContent = 'No ' + o.value + ' has taken place in that month yet.'; $('puOut').innerHTML = ''; return; }
+  $('puGo').disabled = true; const W = {};
+  const add = (n, k, mins) => { const w = W[n] = W[n] || { name: n, on: 0, late: 0, absent: 0, mins: 0 }; w[k]++; w.mins += mins || 0; };
+  try {
+    for (let i = 0; i < dates.length; i++) {
+      $('puMsg').textContent = 'Reading ' + prettyDate(dates[i]) + ' (' + (i + 1) + ' of ' + dates.length + ')…';
+      const r = await aapi('attendance', { date: dates[i] }); const ev = (r.events || []).find(e => e.event === o.value); if (!ev) continue;
+      (ev.present || []).filter(p => /worker/i.test(p.role || '') || (ev.who === 'Choir' && p.choir === 'Yes')).forEach(p => { const lm = String(p.status || '').match(/Late \((\d+)/); if (lm) add(p.name, 'late', +lm[1]); else add(p.name, 'on'); });
+      (ev.absent || []).forEach(n => add(n, 'absent'));
+    }
+    puRows = Object.values(W).map(w => Object.assign(w, { times: w.on + w.late + w.absent, pct: Math.round(100 * w.on / Math.max(1, w.on + w.late + w.absent)), avg: w.late ? Math.round(w.mins / w.late) : 0 }))
+      .sort((a, b) => a.pct - b.pct || b.absent - a.absent || b.mins - a.mins || a.name.localeCompare(b.name));
+    puTitle = o.value + ' · ' + new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    const tot = puRows.reduce((t, w) => (t.on += w.on, t.late += w.late, t.absent += w.absent, t), { on: 0, late: 0, absent: 0 });
+    $('puMsg').textContent = puTitle + ': ' + dates.length + ' service' + (dates.length > 1 ? 's' : '') + ' · ' + puRows.length + ' workers · ' + tot.on + ' on time, ' + tot.late + ' late, ' + tot.absent + ' absent.';
+    $('puOut').innerHTML = puRows.length ? `<div class="scroll"><table><tr><th>Worker</th><th class="num">On time</th><th class="num">Late</th><th class="num">Absent</th><th class="num">Avg. minutes late</th><th class="num">Punctuality</th></tr>${puRows.map(w => `<tr><td>${esc(w.name)}</td><td class="num">${w.on}</td><td class="num">${w.late ? `<span class="pill late">${w.late}</span>` : 0}</td><td class="num">${w.absent ? `<span class="pill late">${w.absent}</span>` : 0}</td><td class="num">${w.avg || '–'}</td><td class="num"><b style="color:${w.pct >= 80 ? 'var(--ok)' : w.pct >= 50 ? '#9a6a00' : 'var(--bad)'}">${w.pct}%</b></td></tr>`).join('')}</table></div>` : '<p class="empty">No workers recorded for this service in that month.</p>';
+    $('puCsv').hidden = $('puWa').hidden = !puRows.length;
+  } catch (e) { $('puMsg').textContent = netMsg(e); } finally { $('puGo').disabled = false; }
+};
+$('puCsv').onclick = () => {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const csv = [['Worker', 'On time', 'Late', 'Absent', 'Average minutes late', 'Punctuality %']].concat(puRows.map(w => [w.name, w.on, w.late, w.absent, w.avg, w.pct])).map(r => r.map(q).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'Punctuality - ' + puTitle.replace(/[\\/:*?"<>|·]/g, '').replace(/\s+/g, ' ') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+};
+$('puWa').onclick = () => {
+  const late = puRows.filter(w => w.late || w.absent).slice(0, 15), good = puRows.filter(w => w.pct === 100).map(w => w.name);
+  const t = `📊 Workers' punctuality: ${puTitle}\n\n` + (good.length ? `✅ Always on time: ${good.join(', ')}\n\n` : '') + (late.length ? '⏰ Need to improve:\n' + late.map(w => `• ${w.name}: ${w.late} late${w.absent ? ', ' + w.absent + ' absent' : ''}`).join('\n') : '');
+  open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+};
+setTimeout(puFill, 1500);
+
 /* ---------- attendance ---------- */
 $('attDate').value = ymd(); $('attDate').onchange = loadAtt;
 async function loadAtt() {
@@ -4107,7 +4163,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.26-sms1';
+const APP_VERSION = '2026.12.26-pu1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
