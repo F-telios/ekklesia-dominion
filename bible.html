@@ -132,6 +132,8 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .intro{perspective:1600px}
 .intro .fly{transform-style:preserve-3d}
 .intro .ch{display:inline-block;white-space:pre}
+.intro .wd{display:inline-block;white-space:nowrap}
+.intro h2{text-align:center;max-width:94%;margin-left:auto;margin-right:auto}
 .intro .fly,.intro h2,.intro p{transition:opacity .5s,filter .5s}
 .intro.out .fly,.intro.out h2,.intro.out p{opacity:0;filter:blur(8px)}
 .intro.play.s1 .fly{animation:hbFly 2.4s cubic-bezier(.16,.84,.3,1) both}
@@ -2652,7 +2654,7 @@ const HB_STYLES = [{ c: 's1', b: 1.7, k: .08 }, { c: 's2', b: 1.2, k: .09 }, { c
 function hbIntro(root, n) {
   if (!root) return;
   const h = root.querySelector('h2'), p = root.querySelector('p');
-  if (h && !h.dataset.split) { h.dataset.split = 1; const t = h.textContent; h.innerHTML = [...t].map((c, i) => `<span class="ch" style="--i:${i}">${c === ' ' ? ' ' : c.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]))}</span>`).join(''); if (p) p.classList.add('tagl'); }
+  if (h && !h.dataset.split) { h.dataset.split = 1; const t = h.textContent; { let i = 0; const q = c => c.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x])); h.innerHTML = t.replace(/ - /g, '\u00a0-\u00a0').split(' ').map(w => `<span class="wd">${[...w].map(c => `<span class="ch" style="--i:${i++}">${q(c)}</span>`).join('')}</span>`).join(' '); } if (p) p.classList.add('tagl'); }
   const st = HB_STYLES[(n || 0) % HB_STYLES.length], len = h ? h.textContent.length : 10;
   root.classList.remove('play', 'out', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'); void root.offsetWidth;
   root.style.setProperty('--td', (st.b + len * st.k + 0.5) + 's');
