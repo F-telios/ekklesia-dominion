@@ -2990,6 +2990,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const paras = s => esc(s).replace(/\n/g, '<br>');
 const churchName = () => (info && info.profile && info.profile.name) || 'The Ekklesia Dominion';
 const intl = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 && d[0] === '0' ? '233' + d.slice(1) : d.length === 9 ? '233' + d : d; };
+// text message: opens the phone's Messages app with the message typed (iPhone uses &body=, others ?body=)
+const smsLink = (phone, text) => `sms:${String(phone).replace(/[^\d+]/g, '')}${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}`;
 const waLink = (phone, text) => `https://wa.me/${intl(phone)}?text=${encodeURIComponent(text)}`;
 const firstName = n => String(n || '').trim().split(/\s+/)[0] || '';
 const fmtMomo = n => String(n || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3');
@@ -3757,7 +3759,7 @@ $('pSave').onclick = async () => {
 /* ======================================================================
    NEW ADMIN PAGES: care, prayer, giving, cells, announcements, logins
    ====================================================================== */
-const contactBtns = (phone, msg) => phone && phone.replace(/\D/g, '').length >= 9 ? `<a class="cbtn" href="tel:${esc(phone.replace(/\s/g, ''))}">📞 Call</a><a class="cbtn wa" href="${esc(waLink(phone, msg))}" target="_blank" rel="noopener">💬 WhatsApp</a>` : '';
+const contactBtns = (phone, msg) => phone && phone.replace(/\D/g, '').length >= 9 ? `<a class="cbtn" href="tel:${esc(phone.replace(/\s/g, ''))}">📞 Call</a><a class="cbtn wa" href="${esc(waLink(phone, msg))}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="cbtn" href="${esc(smsLink(phone, msg))}">✉️ SMS</a>` : '';
 const lastCare = c => c ? `<span class="pill on">${esc(c.action)} ${esc(prettyDate(c.date))}${c.by ? ' · ' + esc(c.by) : ''}</span>` : '<span class="pill new">Not contacted yet</span>';
 const CARE_ACTIONS = ['Called', 'WhatsApp', 'Visited', 'Prayed with', 'Birthday wish'];
 const logBtn = (id, name, def) => `<select class="cbtn" data-log="${esc(id)}" data-name="${esc(name)}"><option value="">✔ Log contact…</option>${CARE_ACTIONS.map(a => `<option ${a === def ? 'data-def' : ''}>${a}</option>`).join('')}</select>`;
@@ -4105,7 +4107,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.26-wa1';
+const APP_VERSION = '2026.12.26-sms1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;

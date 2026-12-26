@@ -62,7 +62,7 @@ input,select{width:100%;margin-top:4px;padding:12px;border:1px solid var(--line)
     </div>
     <div class="card" id="kDone" hidden>
       <div class="tag" id="kTag"></div>
-      <div class="noprint" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><a class="btn ok" id="kWa" target="_blank" rel="noopener" style="flex:1">💬 Send code by WhatsApp</a><button class="btn" id="kPrint">🖨 Print tag</button></div>
+      <div class="noprint" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><a class="btn ok" id="kWa" target="_blank" rel="noopener" style="flex:1">💬 Send code by WhatsApp</a><a class="btn" id="kSms">✉️ SMS</a><button class="btn" id="kPrint">🖨 Print tag</button></div>
       <p class="hint noprint">Give the parent this code. They must show it at pick-up.</p>
     </div>
   </section>
@@ -118,6 +118,7 @@ $('kAdd').onclick = () => {
   $('kTag').innerHTML = `<p>${esc(CHURCH)} · Children's church</p><h3>${esc(kid.name)}</h3><p>${esc(kid.cls)} · in ${hhmm(kid.in)}</p><div class="code">${code}</div><p>Pickup code${parent ? ' for ' + esc(parent) : ''}</p>${kid.note ? `<p style="color:#c0392b">⚠ ${esc(kid.note)}</p>` : ''}`;
   const intl = '233' + d9(phone);
   $('kWa').href = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(`${CHURCH} Children's church\n${kid.name} is checked in (${kid.cls}).\nPickup code: ${code}\nPlease show this code when you come for your child. God bless you!`);
+  $('kSms').href = 'sms:' + phone.replace(/[^\d+]/g, '') + (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(`${CHURCH} Children's church: ${kid.name} is checked in. Pickup code: ${code}. Show this code when you come for your child.`);
   $('kDone').hidden = false; m.textContent = '✅ ' + name + ' checked in. Code ' + code + (sib ? ' (same as brother/sister)' : ''); m.className = 'msg good';
   $('kName').value = ''; $('kNote').value = '';
   $('kDone').scrollIntoView({ behavior: 'smooth', block: 'start' });
