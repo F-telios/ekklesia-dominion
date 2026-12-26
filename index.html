@@ -541,6 +541,7 @@ td .pwho{gap:8px}
         <button id="notifBtn"><span>🔔</span><div><b>Notifications</b><small id="notifSub">Get told about new sermons, announcements and devotions</small></div></button>
         <a href="tel:0240525520"><span>📞</span><div><b>Call the church</b><small>024 052 5520 · 055 009 7973</small></div></a>
         <button data-go="mNotes"><span>📝</span><div><b>Live sermon notes</b><small>Key points of today&#39;s sermon, live on your phone</small></div></button>
+        <a href="#" id="waToggle" hidden><span>💬</span><div><b>WhatsApp on this computer</b><small id="waModeTxt"></small></div></a>
         <a href="kids.html"><span>👶</span><div><b>Children&#39;s check-in</b><small>Sunday school drop-off and pick-up codes (teachers)</small></div></a>
         <a href="#" id="moreLive"><span>🔴</span><div><b>Watch live</b><small>Join the service on YouTube or Facebook</small></div></a>
         <a href="#admin"><span>🔐</span><div><b>Leaders' dashboard</b><small>For pastors and leaders with a PIN</small></div></a>
@@ -4104,7 +4105,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.26-sync1';
+const APP_VERSION = '2026.12.26-wa1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
@@ -4615,6 +4616,30 @@ mPages.push('mRead');
 document.addEventListener('click', e => { const b = e.target.closest('nav.bottom button,[data-go]'); if (b && (b.dataset.p || b.dataset.go) !== 'mRead') { hbS.sel.clear(); hbSheet(); } }, true);
 hbHomeVod();
 
+</script>
+<script>
+// WhatsApp on a computer: open the WhatsApp app installed on this computer straight away (phones already do this)
+(function () {
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) return;
+  const mode = () => { try { return localStorage.getItem('waMode') || 'app'; } catch (e) { return 'app'; } };
+  const WA = /^https:\/\/(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\//;
+  const toApp = u => {
+    try {
+      const x = new URL(u); let phone = '', text = x.searchParams.get('text') || '';
+      if (x.hostname === 'wa.me') phone = x.pathname.replace(/\D/g, ''); else phone = (x.searchParams.get('phone') || '').replace(/\D/g, '');
+      return 'whatsapp://send?' + (phone ? 'phone=' + phone + '&' : '') + 'text=' + encodeURIComponent(text);
+    } catch (e) { return null; }
+  };
+  const orig = window.open.bind(window);
+  const go = u => { if (mode() !== 'app') return false; const a = toApp(u); if (!a) return false; location.href = a; return true; };
+  window.open = function (u, ...r) { if (typeof u === 'string' && WA.test(u) && go(u)) return null; return orig(u, ...r); };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || ''; if (WA.test(h) && go(h)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  window.setWaMode = m => { try { localStorage.setItem('waMode', m); } catch (e) { } };
+  window.getWaMode = mode;
+})();
+</script>
+<script>
+(function () { const t = document.getElementById('waToggle'); if (!t || !window.getWaMode) return; t.hidden = false; const lab = () => { document.getElementById('waModeTxt').textContent = getWaMode() === 'app' ? 'Opens the WhatsApp app on this computer · tap to use WhatsApp Web instead' : 'Opens WhatsApp Web in the browser · tap to use the WhatsApp app instead'; }; lab(); t.onclick = e => { e.preventDefault(); setWaMode(getWaMode() === 'app' ? 'web' : 'app'); lab(); }; })();
 </script>
 </body>
 </html>

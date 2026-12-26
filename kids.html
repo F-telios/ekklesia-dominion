@@ -150,5 +150,26 @@ function drawList() {
 }
 drawCode();
 </script>
+<script>
+// WhatsApp on a computer: open the WhatsApp app installed on this computer straight away (phones already do this)
+(function () {
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) return;
+  const mode = () => { try { return localStorage.getItem('waMode') || 'app'; } catch (e) { return 'app'; } };
+  const WA = /^https:\/\/(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\//;
+  const toApp = u => {
+    try {
+      const x = new URL(u); let phone = '', text = x.searchParams.get('text') || '';
+      if (x.hostname === 'wa.me') phone = x.pathname.replace(/\D/g, ''); else phone = (x.searchParams.get('phone') || '').replace(/\D/g, '');
+      return 'whatsapp://send?' + (phone ? 'phone=' + phone + '&' : '') + 'text=' + encodeURIComponent(text);
+    } catch (e) { return null; }
+  };
+  const orig = window.open.bind(window);
+  const go = u => { if (mode() !== 'app') return false; const a = toApp(u); if (!a) return false; location.href = a; return true; };
+  window.open = function (u, ...r) { if (typeof u === 'string' && WA.test(u) && go(u)) return null; return orig(u, ...r); };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || ''; if (WA.test(h) && go(h)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  window.setWaMode = m => { try { localStorage.setItem('waMode', m); } catch (e) { } };
+  window.getWaMode = mode;
+})();
+</script>
 </body>
 </html>
