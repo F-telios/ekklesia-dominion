@@ -30,6 +30,7 @@ html.hidecur #stage{cursor:none}
 #vid{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .18s;transform-origin:50% 50%}
 #vidBg{position:absolute;left:-6%;top:-6%;width:112%;height:112%;object-fit:cover;filter:blur(3.5cqh) brightness(.5) saturate(1.2);opacity:0;transition:opacity .4s;pointer-events:none}
 #stage.tall #vid{object-fit:contain;background:transparent}
+#stage:not(.v-pip) #vid.r90,#stage:not(.v-pip) #vidBg.r90{width:100cqh;height:100cqw;left:calc(50% - 50cqh);top:calc(50% - 50cqw)}
 #stage.tall:not(.v-full):not(.v-logo):not(.v-pip) #vidBg{opacity:1}
 #stage.tall.v-pip #vid{background:#000}
 #noCam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;background:radial-gradient(circle at 50% 40%,var(--deep),#000 75%);text-align:center}
@@ -375,6 +376,8 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         </div>
         <div style="margin-top:10px"><b style="font-size:13px">Phone held upright:</b>
           <div class="seg" id="tallSeg" style="margin-top:6px"><button data-t="fit">Whole picture (soft sides)</button><button data-t="fill">Fill the screen (zoom in)</button></div></div>
+        <div style="margin-top:10px"><b style="font-size:13px">Picture turned the wrong way?</b> <span class="hint">(phone's auto-rotate off)</span>
+          <div class="seg" id="rotSeg" style="margin-top:6px"><button data-r="0">Normal</button><button data-r="90">↻ Turn right</button><button data-r="270">↺ Turn left</button><button data-r="180">⟲ Upside down</button></div></div>
         <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
           <div class="row"><b style="font-size:13px">🔍 Zoom</b><span id="zmInfo" class="hint" style="margin:0"></span></div>
           <div class="row"><button class="btn sm" id="zmOut">➖</button><input type="range" id="zmZ" min="1" max="4" step="0.05" style="flex:1"><button class="btn sm" id="zmIn">➕</button><span id="zmV" style="font-size:12px;font-weight:800;width:38px">1.0×</span></div>
@@ -573,7 +576,8 @@ function applyState(s) {
   $('songTxt').textContent = (s.song && s.song.title) || '';
   { const zm = s.zoom || {}, hw = Math.max(1, +zm.hw || 1), z = Math.max(1, +zm.z || 1), d = Math.max(1, z / hw), lim = (1 - 1 / d) / 2 * 100;
     const tx = Math.max(-1, Math.min(1, +zm.x || 0)) * lim, ty = Math.max(-1, Math.min(1, +zm.y || 0)) * lim;
-    $('vid').style.transform = `scale(${d}) translate(${tx}%, ${ty}%)` + (s.cam && s.cam.mirror ? ' scaleX(-1)' : ''); }
+    const rt = camRot(); $('vid').classList.toggle('r90', rt % 180 === 90); $('vidBg') && $('vidBg').classList.toggle('r90', rt % 180 === 90); $('vidBg') && ($('vidBg').style.transform = rt ? `rotate(${rt}deg)` : '');
+    $('vid').style.transform = `scale(${d}) translate(${tx}%, ${ty}%)` + (rt ? ` rotate(${rt}deg)` : '') + (s.cam && s.cam.mirror ? ' scaleX(-1)' : ''); }
   $('vid').muted = PREVIEW || !(s.cam && s.cam.sound);
 }
 // moving text: right to left at a steady reading speed
@@ -661,7 +665,9 @@ function showVideo(stream) {
   stream.getVideoTracks().forEach(t => t.onended = () => { if (curVideo === stream) lostVideo('The camera stopped.'); });
 }
 const tallFill = () => !!(S && S.cam && S.cam.tall === 'fill');
-function tallCheck() { const v = $('vid'); $('stage').classList.toggle('tall', !!(curVideo && v.videoWidth && v.videoHeight > v.videoWidth) && !tallFill()); }
+const camRot = () => { const r = ((+(S && S.cam && S.cam.rot) || 0) % 360 + 360) % 360; return [0, 90, 180, 270].includes(r) ? r : 0; };
+function vidShape() { const v = $('vid'), q = camRot() % 180 === 90; return { w: q ? v.videoHeight : v.videoWidth, h: q ? v.videoWidth : v.videoHeight }; }
+function tallCheck() { const v = $('vid'), sh = vidShape(); $('stage').classList.toggle('tall', !!(curVideo && v.videoWidth && sh.h > sh.w) && !tallFill()); }
 function lostVideo(why) { $('vidBg') && ($('vidBg').srcObject = null); $('vid').srcObject = null; curVideo = null; $('noCam').hidden = false; camMsg(why || ''); camStatus = 'waiting'; }
 function stopCam() {
   clearTimeout(camRetry); camRetry = 0;
@@ -744,11 +750,11 @@ function recDraw() {
   const c = REC.canvas; if (!c) return; const g = c.getContext('2d'), v = $('vid');
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   if (curVideo && v.videoWidth) {
-    const cov = Math.max(c.width / v.videoWidth, c.height / v.videoHeight);
-    if (v.videoHeight > v.videoWidth && !tallFill()) {
-      const w = v.videoWidth * cov * 1.1, h = v.videoHeight * cov * 1.1; g.save(); g.filter = 'blur(40px) brightness(.5)'; g.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h); g.restore();
-      const k = Math.min(c.width / v.videoWidth, c.height / v.videoHeight), w2 = v.videoWidth * k, h2 = v.videoHeight * k; g.drawImage(v, (c.width - w2) / 2, (c.height - h2) / 2, w2, h2);
-    } else { const w = v.videoWidth * cov, h = v.videoHeight * cov; g.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h); }
+    const rt = camRot(), sh = vidShape();
+    const put = (k, blur) => { g.save(); if (blur) g.filter = 'blur(40px) brightness(.5)'; g.translate(c.width / 2, c.height / 2); g.rotate(rt * Math.PI / 180); const w = v.videoWidth * k, h = v.videoHeight * k; g.drawImage(v, -w / 2, -h / 2, w, h); g.restore(); };
+    const cov = Math.max(c.width / sh.w, c.height / sh.h);
+    if (sh.h > sh.w && !tallFill()) { put(cov * 1.1, true); put(Math.min(c.width / sh.w, c.height / sh.h), false); }
+    else put(cov, false);
   }
 }
 function recCleanup() {
@@ -889,6 +895,7 @@ function studioInit() {
   $('camSound').onchange = () => { ST.cam.sound = $('camSound').checked; changed(); };
   $('camMirror').onchange = () => { ST.cam.mirror = $('camMirror').checked; changed(); };
   document.querySelectorAll('#tallSeg button').forEach(b => b.onclick = () => { ST.cam.tall = b.dataset.t; changed(); });
+  document.querySelectorAll('#rotSeg button').forEach(b => b.onclick = () => { ST.cam.rot = +b.dataset.r; changed(); });
   // scripture
   $('follow').onchange = () => { ST.follow = $('follow').checked; changed(); };
   $('refGo').onclick = typedRef; $('refIn').onkeydown = e => { if (e.key === 'Enter') typedRef(); };
@@ -1007,6 +1014,7 @@ function render() {
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (ST.view || 'cam')));
   $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
   document.querySelectorAll('#tallSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (ST.cam.tall || 'fit')));
+  document.querySelectorAll('#rotSeg button').forEach(b => b.classList.toggle('on', +b.dataset.r === (+ST.cam.rot || 0)));
   $('follow').checked = ST.follow;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === ST.scr.style));
   document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', String(b.dataset.size) === String(ST.scr.size || 'half')));
