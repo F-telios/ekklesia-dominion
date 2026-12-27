@@ -373,6 +373,8 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
           <label class="opt"><input type="checkbox" id="camSound"> Play the camera's sound</label>
           <label class="opt"><input type="checkbox" id="camMirror"> Mirror</label>
         </div>
+        <div style="margin-top:10px"><b style="font-size:13px">Phone held upright:</b>
+          <div class="seg" id="tallSeg" style="margin-top:6px"><button data-t="fit">Whole picture (soft sides)</button><button data-t="fill">Fill the screen (zoom in)</button></div></div>
         <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
           <div class="row"><b style="font-size:13px">🔍 Zoom</b><span id="zmInfo" class="hint" style="margin:0"></span></div>
           <div class="row"><button class="btn sm" id="zmOut">➖</button><input type="range" id="zmZ" min="1" max="4" step="0.05" style="flex:1"><button class="btn sm" id="zmIn">➕</button><span id="zmV" style="font-size:12px;font-weight:800;width:38px">1.0×</span></div>
@@ -527,6 +529,7 @@ function defaults() {
 }
 let lastScr = '', lastAnn = '';
 function applyState(s) {
+  setTimeout(tallCheck, 0);
   if (!s) return; S = s;
   applyCam(s.cam || {});
   const stage = $('stage'), scrOn = !!(s.scr && s.scr.on && s.scr.item);
@@ -657,7 +660,8 @@ function showVideo(stream) {
   $('noCam').hidden = true; camStatus = 'live';
   stream.getVideoTracks().forEach(t => t.onended = () => { if (curVideo === stream) lostVideo('The camera stopped.'); });
 }
-function tallCheck() { const v = $('vid'); $('stage').classList.toggle('tall', !!(curVideo && v.videoWidth && v.videoHeight > v.videoWidth)); }
+const tallFill = () => !!(S && S.cam && S.cam.tall === 'fill');
+function tallCheck() { const v = $('vid'); $('stage').classList.toggle('tall', !!(curVideo && v.videoWidth && v.videoHeight > v.videoWidth) && !tallFill()); }
 function lostVideo(why) { $('vidBg') && ($('vidBg').srcObject = null); $('vid').srcObject = null; curVideo = null; $('noCam').hidden = false; camMsg(why || ''); camStatus = 'waiting'; }
 function stopCam() {
   clearTimeout(camRetry); camRetry = 0;
@@ -741,7 +745,7 @@ function recDraw() {
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   if (curVideo && v.videoWidth) {
     const cov = Math.max(c.width / v.videoWidth, c.height / v.videoHeight);
-    if (v.videoHeight > v.videoWidth) {
+    if (v.videoHeight > v.videoWidth && !tallFill()) {
       const w = v.videoWidth * cov * 1.1, h = v.videoHeight * cov * 1.1; g.save(); g.filter = 'blur(40px) brightness(.5)'; g.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h); g.restore();
       const k = Math.min(c.width / v.videoWidth, c.height / v.videoHeight), w2 = v.videoWidth * k, h2 = v.videoHeight * k; g.drawImage(v, (c.width - w2) / 2, (c.height - h2) / 2, w2, h2);
     } else { const w = v.videoWidth * cov, h = v.videoHeight * cov; g.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h); }
@@ -884,6 +888,7 @@ function studioInit() {
   $('camDev').onchange = () => { ST.cam.device = $('camDev').value; changed(); };
   $('camSound').onchange = () => { ST.cam.sound = $('camSound').checked; changed(); };
   $('camMirror').onchange = () => { ST.cam.mirror = $('camMirror').checked; changed(); };
+  document.querySelectorAll('#tallSeg button').forEach(b => b.onclick = () => { ST.cam.tall = b.dataset.t; changed(); });
   // scripture
   $('follow').onchange = () => { ST.follow = $('follow').checked; changed(); };
   $('refGo').onclick = typedRef; $('refIn').onkeydown = e => { if (e.key === 'Enter') typedRef(); };
@@ -1001,6 +1006,7 @@ function render() {
   { const n = +ST.cam.count || 1; let h = ''; for (let i = 1; i <= n; i++) { const on = (+ST.cam.active || 1) === i, lv = !!slotLive[i - 1]; h += `<div class="row" style="padding:6px 8px;border:1px solid ${on ? 'var(--ok)' : 'var(--line)'};border-radius:10px;background:${on ? '#eef8f1' : '#fff'}"><b style="font-size:13px">📷 Camera ${i}</b><span class="hint" style="margin:0">${lv ? '🟢 live' : '⚪ waiting'}${on ? ' · ON AIR' : ''}</span><span class="grow"></span><button class="btn sm" data-qr="${i}">QR</button><button class="btn sm ${on ? 'on' : 'gold'}" data-take="${i}">${on ? 'On air' : '▶ Take'}</button></div>`; } $('slotList').innerHTML = h; $('slotList').hidden = n < 2 && false; }
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (ST.view || 'cam')));
   $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
+  document.querySelectorAll('#tallSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (ST.cam.tall || 'fit')));
   $('follow').checked = ST.follow;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === ST.scr.style));
   document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', String(b.dataset.size) === String(ST.scr.size || 'half')));
