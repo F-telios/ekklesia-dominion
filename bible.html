@@ -275,6 +275,13 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .scr.op-tr-swing .content.tr{animation:trSwing 1s cubic-bezier(.2,.9,.3,1.2);transform-origin:50% 0}
 .scr.op-tr-blur .content.tr{animation:trBlur .7s ease}
 .scr.op-tr-drop .content.tr{animation:trDrop .8s cubic-bezier(.3,1.4,.5,1)}
+.scr .hn{color:var(--gold2);font-weight:inherit}
+.scr.op-col-gold .hn,.scr.op-col-yellow .hn{color:#fff}
+.scr.op-tr-words .content.tr .w{animation:wIn .6s ease both}
+@keyframes wIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+.scr.op-glow .txt{text-shadow:0 0 28px rgba(246,210,122,.55),0 0 60px rgba(233,185,73,.3),0 4px 16px rgba(0,0,0,.75)}
+.scr.op-dust::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(3px 3px at 12% 88%,rgba(255,236,180,.9),transparent),radial-gradient(2px 2px at 32% 70%,rgba(255,255,255,.8),transparent),radial-gradient(3px 3px at 55% 92%,rgba(255,220,150,.9),transparent),radial-gradient(2px 2px at 78% 76%,rgba(255,255,255,.7),transparent),radial-gradient(4px 4px at 90% 95%,rgba(246,210,122,.8),transparent),radial-gradient(2px 2px at 5% 60%,rgba(255,255,255,.6),transparent);background-size:520px 520px;animation:dustUp 24s linear infinite}
+@keyframes dustUp{from{background-position:0 0}to{background-position:60px -520px}}
 @keyframes trSpin{from{transform:rotate(-200deg) scale(.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes trFlip{from{transform:rotateX(-100deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes trTurn{from{transform:rotateY(110deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
@@ -511,7 +518,10 @@ body.screen{background:#000;overflow:hidden;cursor:none}
         <label>Reference <select id="oRef"><option value="top">At the top</option><option value="bottom">At the bottom</option><option value="hide">Hidden</option></select></label>
         <label>Verse numbers <select id="oNum"><option value="show">Show</option><option value="hide">Hide</option></select></label>
         <label>Church name below <select id="oFoot"><option value="show">Show</option><option value="hide">Hide</option></select></label>
-        <label>Change effect <select id="oTr"><option value="fade">Fade</option><option value="slide">Slide up</option><option value="zoom">Zoom</option><option value="spin">↻ Spin in</option><option value="turn">↻ Turn (3D)</option><option value="flip">↻ Flip down (3D)</option><option value="swing">Swing in</option><option value="blur">Blur in</option><option value="drop">Drop in</option><option value="auto">🔄 Different every slide</option><option value="none">None</option></select></label>
+        <label>Change effect <select id="oTr"><option value="auto">🔄 Different every slide (automatic)</option><option value="fade">Fade</option><option value="slide">Slide up</option><option value="zoom">Zoom</option><option value="spin">↻ Spin in</option><option value="turn">↻ Turn (3D)</option><option value="flip">↻ Flip down (3D)</option><option value="swing">Swing in</option><option value="blur">Blur in</option><option value="drop">Drop in</option><option value="words">Word by word</option><option value="auto">🔄 Different every slide</option><option value="none">None</option></select></label>
+        <label>Holy names <select id="oHoly"><option value="gold">God, Jesus, Lord… in gold</option><option value="off">Same colour as the text</option></select></label>
+        <label>Text glow <select id="oGlow"><option value="off">Off</option><option value="on">Soft golden glow</option></select></label>
+        <label>Floating light <select id="oDust"><option value="on">On (gentle sparkles)</option><option value="off">Off</option></select></label>
         <label>Song words <select id="oUp"><option value="normal">Normal</option><option value="upper">CAPITAL LETTERS</option></select></label>
       </div>
       </details>
@@ -2746,8 +2756,9 @@ function paint(el, st) {
   el.className = 'scr th-' + st.theme + (st.mode === 'logo' ? ' mode-logo' : st.mode === 'black' ? ' mode-black' : '');
   const ref = el.querySelector('.ref'), txt = el.querySelector('.txt'), content = el.querySelector('.content');
   { const o = st.opts || {}; el.classList.add('op-col-' + (o.col || 'auto'), 'op-font-' + (o.font || 'classic'), 'op-sh-' + (o.shadow || 'soft'), 'op-ref-' + (o.ref || 'top'), 'op-tr-' + trPick(o.tr, st));
+    if (o.glow === 'on') el.classList.add('op-glow'); if (o.dust !== 'off') el.classList.add('op-dust');
     if (o.num === 'hide') el.classList.add('op-nonum'); if (o.foot === 'hide') el.classList.add('op-nofoot'); if (o.up === 'upper') el.classList.add('op-up');
-    const k = JSON.stringify(st.slide || null); if (content.dataset.k !== k) { content.dataset.k = k; content.classList.remove('tr'); void content.offsetWidth; content.classList.add('tr'); } }
+    const k = JSON.stringify(st.slide || null); el._newSlide = content.dataset.k !== k; if (el._newSlide) { content.dataset.k = k; content.classList.remove('tr'); void content.offsetWidth; content.classList.add('tr'); } }
   if (!st.slide) { ref.innerHTML = ''; txt.innerHTML = ''; if (st.mode === 'text') el.classList.add('mode-logo'); return; }
   const sl = st.slide, kind = sl.kind || 'verse';
   if (kind === 'logo') { el.classList.add('mode-logo'); return; }
@@ -2791,11 +2802,20 @@ function paint(el, st) {
   txt.style.maxWidth = maxW + 'px';
   for (let k = 0; k < 12; k++) { const mid = (lo + hi) / 2; txt.style.fontSize = mid + 'px'; if (txt.scrollHeight <= maxH && txt.scrollWidth <= maxW + 2) { best = mid; lo = mid; } else hi = mid; }
   txt.style.fontSize = Math.floor(best) + 'px';
+  { const o = st.opts || {}; if (o.holy !== 'off' && (kind === 'verse' || kind === 'lyrics')) holyNames(txt); if (el._newSlide && el.classList.contains('op-tr-words')) wordByWord(txt); }
   content.style.textAlign = (st.opts && st.opts.align && st.opts.align !== 'auto') ? st.opts.align : kind === 'points' ? 'left' : kind !== 'verse' ? (lower ? 'left' : 'center') : sl.verses.length === 1 && wc(sl.verses[0].t) < 30 && !lower ? 'center' : 'left';
 }
-const TR_ALL = ['spin', 'turn', 'flip', 'zoom', 'swing', 'slide', 'blur', 'drop', 'fade'];
+const HOLY = /\b(LORD|Lord|GOD|God|Jesus|Christ|Holy Ghost|Holy Spirit|Spirit of God|Saviour|Savior|Messiah|Emmanuel|Immanuel|Jehovah|Almighty)\b/g;
+function textNodes(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), out = []; let n; while ((n = w.nextNode())) if (!n.parentNode.closest('sup')) out.push(n); return out; }
+function holyNames(txt) {
+  textNodes(txt).forEach(n => { const t = n.nodeValue; HOLY.lastIndex = 0; if (!HOLY.test(t)) return; HOLY.lastIndex = 0; const f = document.createElement('span'); f.innerHTML = esc(t).replace(HOLY, '<span class="hn">$1</span>'); n.replaceWith(...f.childNodes); });
+}
+function wordByWord(txt) {
+  let i = 0; textNodes(txt).forEach(n => { const parts = n.nodeValue.split(/(\s+)/); const frag = document.createDocumentFragment(); parts.forEach(p => { if (!p) return; if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p)); else { const sp = document.createElement('span'); sp.className = 'w'; sp.style.animationDelay = Math.min(i++ * 0.05, 3.5).toFixed(2) + 's'; sp.textContent = p; frag.appendChild(sp); } }); n.replaceWith(frag); });
+}
+const TR_ALL = ['spin', 'turn', 'words', 'flip', 'zoom', 'swing', 'slide', 'blur', 'drop', 'words', 'fade'];
 function trPick(tr, st) {
-  if (tr !== 'auto') return tr || 'fade';
+  if (tr && tr !== 'auto') return tr;
   const k = JSON.stringify(st.slide || st.mode || ''); let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0;
   return TR_ALL[Math.abs(h) % TR_ALL.length];
 }
@@ -3041,8 +3061,9 @@ function initControl() {
   S.flyer = (() => { try { return localStorage.getItem(location.pathname + ':flyer') || 'fill'; } catch (e) { return 'fill'; } })(); $('flyer').value = S.flyer;
   $('setBtn').onclick = () => { const d = document.querySelector('.moreset'); d.open = !d.open; };
   $('setClose').onclick = () => { document.querySelector('.moreset').open = false; };
-  const OPTS = { oCol: 'col', oFont: 'font', oAlign: 'align', oShadow: 'shadow', oRef: 'ref', oNum: 'num', oFoot: 'foot', oTr: 'tr', oUp: 'up' };
+  const OPTS = { oCol: 'col', oFont: 'font', oAlign: 'align', oShadow: 'shadow', oRef: 'ref', oNum: 'num', oFoot: 'foot', oTr: 'tr', oUp: 'up', oHoly: 'holy', oGlow: 'glow', oDust: 'dust' };
   S.opts = (() => { try { return JSON.parse(localStorage.getItem(location.pathname + ':opts') || '{}'); } catch (e) { return {}; } })();
+  if (!S.opts.tr) $('oTr').value = 'auto';
   Object.entries(OPTS).forEach(([id, k]) => { if (S.opts[k]) $(id).value = S.opts[k]; $(id).onchange = () => { S.opts[k] = $(id).value; try { localStorage.setItem(location.pathname + ':opts', JSON.stringify(S.opts)); } catch (e) { } broadcast(); }; });
   $('flyer').onchange = () => { S.flyer = $('flyer').value; try { localStorage.setItem(location.pathname + ':flyer', S.flyer); } catch (e) { } broadcast(); };
   $('maxWords').onchange = () => { S.maxWords = Math.max(8, Math.min(120, +$('maxWords').value || 50)); if (S.passage && S.kind === 'verse') { const v = S.slides[S.idx] && S.slides[S.idx][0].n; S.slides = makeSlides(S.passage); S.idx = Math.max(0, S.slides.findIndex(sl => sl.some(x => x.n === v))); drawSlides(); } save(); broadcast(); };
