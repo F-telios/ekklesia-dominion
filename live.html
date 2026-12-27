@@ -540,7 +540,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227113044';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227114736';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -1420,7 +1420,8 @@ function camInit() {
   { const m = room.match(/-(\d)$/); $('camTop').querySelector('b').firstChild.textContent = 'Camera ' + (m ? m[1] : '1') + ' '; document.title = 'Camera ' + (m ? m[1] : '1') + ' · Live'; }
   if (!room) { $('camMsg2').innerHTML = '<h2>No code</h2>Open the camera link from the laptop (Live Production page).'; $('camStart').hidden = true; return; }
   $('camQ').value = store.get('q', '720');
-  $('camStart').onclick = () => camOn(room);
+  $('camStart').onclick = () => { try { if (!audCtx) audCtx = new AudioContext(); audCtx.resume(); } catch (e) { } camOn(room); };
+  $('camLvl').onclick = () => { try { audCtx && audCtx.resume(); } catch (e) { } };
   $('camFlip').onclick = flip;
   $('camMic').onclick = () => { camMicOn = !camMicOn; camStream && camStream.getAudioTracks().forEach(t => t.enabled = camMicOn); $('camMic').textContent = camMicOn ? '🎤 Mic on' : '🔇 Mic off'; };
   $('camQ').onchange = () => { store.set('q', $('camQ').value); if (camStream) restartStream(); };
@@ -1539,6 +1540,7 @@ function audMeter() {
       const lv = Math.min(1, Math.sqrt(sum / buf.length) * 6); $('camLvlI').style.width = Math.round(lv * 100) + '%';
       if (lv > 0.03) audLoud = Date.now();
       const lab = (camStream.getAudioTracks()[0] || {}).label || 'microphone';
+      if (audCtx && audCtx.state !== 'running') { $('camLvlT').textContent = 'Tap here to show the sound level'; return; }
       $('camLvlT').textContent = Date.now() - audLoud < 4000 ? 'Sound coming in from: ' + lab : 'Silent from "' + lab + '". If the cord is plugged in and music is playing, choose another input above, or the cord needs a mic (TRRS / USB-C) adapter.';
     }, 120);
   } catch (e) { }
