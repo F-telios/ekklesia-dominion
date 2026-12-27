@@ -162,6 +162,9 @@ html.hidecur #stage{cursor:none}
 #ann .clock{flex:none;display:flex;align-items:center;padding:0 1.4cqw;font-weight:800;font-size:calc(2.6cqh * var(--as));background:rgba(0,0,0,.35)}
 #liveDot{position:absolute;top:3.6cqh;left:2.6cqw;display:none;align-items:center;gap:.6cqw;background:var(--red);color:#fff;font-weight:900;font-size:2cqh;letter-spacing:.2cqh;padding:.6cqh 1cqw;border-radius:.6cqh}
 #liveDot.on{display:flex}
+#segTag{position:absolute;left:2.6cqw;top:3.6cqh;display:flex;align-items:center;gap:1cqw;padding:1cqh 2.2cqw 1cqh 1.4cqw;border-radius:1.4cqh;background:linear-gradient(90deg,rgba(20,10,3,.92),rgba(20,10,3,.75));border-left:.6cqh solid var(--gold);box-shadow:0 1cqh 4cqh rgba(0,0,0,.45);color:#fff;transform:translateX(-130%);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .3s;z-index:4}
+#segTag.on{transform:none}#segTag small{font-size:1.7cqh;letter-spacing:.3cqh;color:var(--gold2);font-weight:800}#segTag b{font-size:3.2cqh;font-weight:900;letter-spacing:.1cqh;text-transform:uppercase}
+#stage.live-on #segTag{top:9cqh}#stage:has(#songT.on) #segTag,#stage.af-on #segTag{opacity:0}
 #soc{position:absolute;top:3.6cqh;left:2.6cqw;display:flex;align-items:center;gap:1cqw;max-width:62cqw;padding:1.2cqh 2cqw 1.2cqh 1.2cqw;border-radius:99px;background:linear-gradient(90deg,var(--deep),rgba(20,10,3,.92));border:.3cqh solid var(--gold);box-shadow:0 1cqh 4cqh rgba(0,0,0,.5);font-weight:800;font-size:2.8cqh;transform:translateX(-120%);transition:transform .8s cubic-bezier(.2,1.2,.4,1);pointer-events:none}
 #soc.on{transform:none}
 #songT{position:absolute;left:2.6cqw;top:3.6cqh;display:flex;align-items:center;gap:1.2cqw;padding:1.2cqh 2.4cqw 1.2cqh 1.2cqw;border-radius:1.6cqh;background:linear-gradient(90deg,rgba(20,10,3,.94),rgba(20,10,3,.8));border-left:.6cqh solid var(--gold);box-shadow:0 1cqh 4cqh rgba(0,0,0,.5);transform:translateX(-130%);transition:transform .8s cubic-bezier(.2,1.2,.4,1);pointer-events:none;z-index:3}
@@ -261,6 +264,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <video id="vid" autoplay playsinline muted></video>
     <div id="noCam" class="intro"><div class="fly"><div class="orbit"><div class="coin"><div class="face f"><img src="icon-512.png" alt=""></div><div class="edge" style="--z:-13"></div><div class="edge" style="--z:-12"></div><div class="edge" style="--z:-11"></div><div class="edge" style="--z:-10"></div><div class="edge" style="--z:-9"></div><div class="edge" style="--z:-8"></div><div class="edge" style="--z:-7"></div><div class="edge" style="--z:-6"></div><div class="edge" style="--z:-5"></div><div class="edge" style="--z:-4"></div><div class="edge" style="--z:-3"></div><div class="edge" style="--z:-2"></div><div class="edge" style="--z:-1"></div><div class="edge" style="--z:0"></div><div class="edge" style="--z:1"></div><div class="edge" style="--z:2"></div><div class="edge" style="--z:3"></div><div class="edge" style="--z:4"></div><div class="edge" style="--z:5"></div><div class="edge" style="--z:6"></div><div class="edge" style="--z:7"></div><div class="edge" style="--z:8"></div><div class="edge" style="--z:9"></div><div class="edge" style="--z:10"></div><div class="edge" style="--z:11"></div><div class="edge" style="--z:12"></div><div class="edge" style="--z:13"></div><div class="face b"><img src="icon-512.png" alt=""></div></div><div class="ring"></div><div class="ring r2"></div></div></div><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p><small id="camMsg"></small></div>
     <div id="liveDot">LIVE</div>
+    <div id="segTag"><small>NOW</small><b id="segTxt"></b></div>
     <div id="songT"><span class="ic">🎵</span><span><small>NOW SINGING</small><b id="songTxt"></b></span></div>
     <div id="soc"><span class="ic">📣</span><span id="socTxt"></span></div>
     <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
@@ -301,6 +305,14 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
           <div class="row" style="margin-top:6px"><input id="obsLink" readonly style="flex:1;font-size:12px"><button class="btn sm" id="copyObs">Copy</button></div>
           <div class="hint" style="margin-top:4px">Keep this control page open while streaming: OBS follows everything you do here. <span id="obsState"></span></div></div>
         <p class="hint">The TV window shows the preacher full screen with the scripture and announcements over the picture. Drag it to the TV (or projector), then double-click it for full screen. For Facebook or YouTube, capture that window in OBS Studio (see “How to go live” below).</p>
+      </div>
+
+      <div class="card" id="segCard">
+        <h3>📋 Where we are in the service<span class="grow"></span><button class="btn sm" id="segHide">Hide</button></h3>
+        <p class="hint">Tap what is happening now. It shows at the top-left of the TV and the stream (e.g. NOW · PRAISE &amp; WORSHIP).</p>
+        <div class="row" id="segBtns" style="flex-wrap:wrap;gap:6px"></div>
+        <div class="row" style="margin-top:8px"><input id="segIn" placeholder="Or type your own, e.g. Special number by the choir" style="flex:1"><button class="btn sm gold" id="segGo">Show</button></div>
+        <div class="hint" id="segNow" style="margin-top:6px"></div>
       </div>
 
       <div class="card" id="recCard">
@@ -574,6 +586,7 @@ function applyState(s) {
   $('liveDot').classList.toggle('on', !!s.live); stage.classList.toggle('live-on', !!s.live);
   $('socTxt').textContent = (s.soc && s.soc.text) || '';
   $('songTxt').textContent = (s.song && s.song.title) || '';
+  { const sg = s.seg || {}; $('segTxt').textContent = sg.text || ''; $('segTag').classList.toggle('on', !!(sg.on && sg.text)); }
   { const zm = s.zoom || {}, hw = Math.max(1, +zm.hw || 1), z = Math.max(1, +zm.z || 1), d = Math.max(1, z / hw), lim = (1 - 1 / d) / 2 * 100;
     const tx = Math.max(-1, Math.min(1, +zm.x || 0)) * lim, ty = Math.max(-1, Math.min(1, +zm.y || 0)) * lim;
     const rt = camRot(); $('vid').classList.toggle('r90', rt % 180 === 90); $('vidBg') && $('vidBg').classList.toggle('r90', rt % 180 === 90); $('vidBg') && ($('vidBg').style.transform = rt ? `rotate(${rt}deg)` : '');
@@ -896,6 +909,16 @@ function studioInit() {
   $('camMirror').onchange = () => { ST.cam.mirror = $('camMirror').checked; changed(); };
   document.querySelectorAll('#tallSeg button').forEach(b => b.onclick = () => { ST.cam.tall = b.dataset.t; changed(); });
   document.querySelectorAll('#rotSeg button').forEach(b => b.onclick = () => { ST.cam.rot = +b.dataset.r; changed(); });
+  {
+    const SEGS = ['Opening prayer', 'Praise & worship', 'Worship', 'Prayer', 'Scripture reading', 'Testimonies', 'Offering', 'Tithes', 'Announcements', 'The Word', 'Altar call', 'Ministration', 'Thanksgiving', 'Benediction'];
+    ST.seg = ST.seg || { text: '', on: false };
+    $('segBtns').innerHTML = SEGS.map(t => `<button class="btn sm" data-seg="${esc(t)}">${esc(t)}</button>`).join('');
+    const setSeg = t => { t = String(t || '').trim(); if (!t) return; ST.seg = { text: t, on: true }; changed(); };
+    document.querySelectorAll('#segBtns button').forEach(b => b.onclick = () => setSeg(b.dataset.seg));
+    $('segGo').onclick = () => { setSeg($('segIn').value); $('segIn').value = ''; };
+    $('segIn').onkeydown = e => { if (e.key === 'Enter') $('segGo').click(); };
+    $('segHide').onclick = () => { ST.seg = Object.assign({}, ST.seg, { on: false }); changed(); };
+  }
   // scripture
   $('follow').onchange = () => { ST.follow = $('follow').checked; changed(); };
   $('refGo').onclick = typedRef; $('refIn').onkeydown = e => { if (e.key === 'Enter') typedRef(); };
@@ -1015,6 +1038,7 @@ function render() {
   $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
   document.querySelectorAll('#tallSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (ST.cam.tall === 'fit' ? 'fit' : 'fill')));
   document.querySelectorAll('#rotSeg button').forEach(b => b.classList.toggle('on', +b.dataset.r === (+ST.cam.rot || 0)));
+  { const sg = ST.seg || {}; document.querySelectorAll('#segBtns button').forEach(b => b.classList.toggle('on', !!(sg.on && b.dataset.seg === sg.text))); $('segNow').innerHTML = sg.on && sg.text ? '<b>On screen:</b> NOW · ' + esc(sg.text.toUpperCase()) : 'Nothing showing.'; $('segHide').hidden = !(sg.on && sg.text); }
   $('follow').checked = ST.follow;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === ST.scr.style));
   document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', String(b.dataset.size) === String(ST.scr.size || 'half')));
