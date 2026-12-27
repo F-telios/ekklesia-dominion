@@ -1155,7 +1155,17 @@ td .pwho{gap:8px}
       <!-- Members -->
       <section id="aMem" class="apage" hidden>
         <div class="ahead"><h1>Members</h1><button class="btn sm gold" id="memAdd">+ Add member</button></div>
-        <div class="row"><input id="memQ" placeholder="Search name, phone, ministry, cell…"><select id="memF"><option value="">Everyone</option><option>Church worker</option><option>Member</option><option value="choir">Choir</option><option value="inactive">Inactive</option><option value="away">Not seen in 30 days</option></select><button class="btn sm" id="memWorkers" title="Everyone in Choir, Instrumentalist, Media, Ushering, Pastor and the other departments becomes a church worker">👷 Make department members workers</button></div>
+        <div class="row"><input id="memQ" placeholder="Search name, phone, ministry, cell…"><select id="memF"><option value="">Everyone</option><option>Church worker</option><option>Member</option><option value="choir">Choir</option><option value="inactive">Inactive</option><option value="away">Not seen in 30 days</option></select><button class="btn sm gold" id="memMsg" title="Send a message to the people in the list">💬 Message these people</button><button class="btn sm" id="memWorkers" title="Everyone in Choir, Instrumentalist, Media, Ushering, Pastor and the other departments becomes a church worker">👷 Make department members workers</button></div>
+        <div class="card" id="mmCard" hidden>
+          <h3>💬 Message members (WhatsApp / SMS)</h3>
+          <p class="mute" style="margin-top:0">The message goes to the people in the list below. Use the search box and the filter above to choose who (everyone, workers, choir, a cell…). Each message starts with the person's name and ends with the church's name.</p>
+          <div class="row"><label style="font-weight:700">Greeting <select id="mmGreet"><option value="Dear {first}">Dear Kofi,</option><option value="Dear {name}">Dear Kofi Mensah,</option><option value="Hello {first}">Hello Kofi,</option><option value="Beloved {first}">Beloved Kofi,</option><option value="Shalom {first}">Shalom Kofi,</option></select></label></div>
+          <textarea id="mmText" rows="5" style="width:100%;margin-top:8px" placeholder="Type your message, e.g. We are having an all-night prayer on Friday at 9 pm. Come with a friend!"></textarea>
+          <div class="mute" style="margin-top:6px"><b>How it looks:</b></div>
+          <pre id="mmPrev" style="white-space:pre-wrap;background:#f4fbf6;border:1px solid #cfe9d6;border-radius:12px;padding:10px 12px;font:inherit;margin:4px 0 10px"></pre>
+          <div class="row"><button class="btn gold" id="mmGo">▶ Send to the next person</button><span class="mute" id="mmProg"></span><span class="grow"></span><button class="btn sm" id="mmReset">↺ Start again</button></div>
+          <div id="mmList" style="margin-top:10px;max-height:420px;overflow:auto"></div>
+        </div>
         <div class="card"><div id="memList" class="scroll"></div></div>
       </section>
 
@@ -3592,9 +3602,30 @@ $('evSouls').onchange = async e => {
 let members = [];
 async function loadMem() { loading('memList'); try { members = await aapi('members'); renderMem(); } catch (e) { failed('memList', e); } }
 $('memQ').oninput = renderMem; $('memF').onchange = renderMem;
+let memShown = [], mmSent = new Set();
+const mmText = m => { const g = $('mmGreet').value.replace('{first}', firstName(m.name)).replace('{name}', String(m.name || '').trim()); return `${g},\n\n${$('mmText').value.trim()}\n\n— ${churchName()}`; };
+const mmOk = m => String(m.phone || '').replace(/\D/g, '').length >= 9;
+function mmDraw() {
+  const people = memShown.filter(mmOk), ex = people[0] || { name: 'Kofi Mensah' };
+  $('mmPrev').textContent = $('mmText').value.trim() ? mmText(ex) : '(type the message above)';
+  const done = people.filter(m => mmSent.has(m.id)).length;
+  $('mmProg').textContent = people.length ? `${done} of ${people.length} sent` + (memShown.length > people.length ? ` · ${memShown.length - people.length} without a phone number` : '') : 'Nobody in the list has a phone number.';
+  $('mmList').innerHTML = people.map(m => `<div class="row" style="padding:6px 0;border-bottom:1px solid #eee" data-mm="${esc(m.id)}"><span style="width:22px">${mmSent.has(m.id) ? '✅' : '▫️'}</span><b style="flex:1">${esc(m.name)}</b><span class="mute">${esc(m.phone)}</span><a class="cbtn wa" target="_blank" rel="noopener" data-mmwa="${esc(m.id)}" href="${esc(waLink(m.phone, mmText(m)))}">💬 WhatsApp</a><a class="cbtn" data-mmsms="${esc(m.id)}" href="${esc(smsLink(m.phone, mmText(m)))}">✉️ SMS</a></div>`).join('');
+}
+$('memMsg').onclick = () => { $('mmCard').hidden = !$('mmCard').hidden; if (!$('mmCard').hidden) { mmDraw(); $('mmText').focus(); } };
+$('mmText').oninput = mmDraw; $('mmGreet').onchange = mmDraw;
+$('mmList').onclick = e => { const a = e.target.closest('[data-mmwa],[data-mmsms]'); if (!a) return; if (!$('mmText').value.trim()) { e.preventDefault(); toast('Type the message first'); return; } mmSent.add(a.dataset.mmwa || a.dataset.mmsms); setTimeout(mmDraw, 300); };
+$('mmGo').onclick = () => {
+  if (!$('mmText').value.trim()) return toast('Type the message first');
+  const next = memShown.filter(mmOk).find(m => !mmSent.has(m.id));
+  if (!next) return toast('Everyone in the list has been sent the message');
+  const a = $('mmList').querySelector(`[data-mmwa="${CSS.escape(next.id)}"]`); if (a) a.click();
+};
+$('mmReset').onclick = () => { mmSent.clear(); mmDraw(); };
 function renderMem() {
+  setTimeout(() => { if (!$('mmCard').hidden) mmDraw(); }, 0);
   const q = $('memQ').value.toLowerCase(), f = $('memF').value;
-  const list = members.filter(m => (!q || [m.name, m.phone, m.ministry, m.cell, m.role].join(' ').toLowerCase().includes(q)) &&
+  const list = memShown = members.filter(m => (!q || [m.name, m.phone, m.ministry, m.cell, m.role].join(' ').toLowerCase().includes(q)) &&
     (!f || (f === 'choir' ? m.choir === 'Yes' : f === 'inactive' ? m.status === 'Inactive' : f === 'away' ? m.visits30 === 0 && m.status !== 'Inactive' : m.role === f)));
   $('memList').innerHTML = `<p class="mute">${list.length} of ${members.length} people</p>` + (list.length ? `<table><tr><th>Name</th><th>Phone</th><th>Role</th><th>Ministry</th><th>Cell</th><th>Birthday</th><th class="num">Visits (30 days)</th><th>Last seen</th></tr>
     ${list.map(m => `<tr class="click" data-m="${esc(m.id)}"><td><span class="pwho">${avatar(m, 32)}<b>${esc(m.name)}</b></span>${m.status === 'Inactive' ? ' <span class="pill late">Inactive</span>' : ''}</td><td>${esc(m.phone)}</td><td>${esc(m.role)}${m.choir === 'Yes' ? ' · Choir' : ''}</td><td>${esc(m.ministry)}</td><td>${esc(m.cell)}</td><td>${esc(m.birthday || '')}</td><td class="num">${m.visits30}</td><td>${esc(prettyDate(m.last))}</td></tr>`).join('')}</table>` : '');
@@ -4185,7 +4216,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.27-aud4';
+const APP_VERSION = '2026.12.27-msg1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
