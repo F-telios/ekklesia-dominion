@@ -201,7 +201,25 @@ html.hidecur #stage{cursor:none}
 @keyframes stLogo{0%{opacity:0;transform:scale(.4)}40%,60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
 
 #segTag{position:absolute;left:2.6cqw;top:3.6cqh;display:flex;align-items:center;gap:1cqw;padding:1cqh 2.2cqw 1cqh 1.4cqw;border-radius:1.4cqh;background:linear-gradient(90deg,rgba(20,10,3,.92),rgba(20,10,3,.75));border-left:.6cqh solid var(--gold);box-shadow:0 1cqh 4cqh rgba(0,0,0,.45);color:#fff;transform:translateX(-130%);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .3s;z-index:4}
-#segTag.on{transform:none}#segTag small{font-size:1.7cqh;letter-spacing:.3cqh;color:var(--gold2);font-weight:800}#segTag b{font-size:3.2cqh;font-weight:900;letter-spacing:.1cqh;text-transform:uppercase}
+#segTag.on{transform:none}#segTag small{font-size:2.3cqh;letter-spacing:.4cqh;color:var(--gold2);font-weight:900}#segTag b{font-size:4.6cqh;font-weight:900;letter-spacing:.15cqh;text-transform:uppercase;background:linear-gradient(100deg,#fff 40%,var(--gold2) 50%,#fff 60%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:segShine 4s linear infinite}
+#segTag{padding:1.4cqh 2.8cqw 1.4cqh 1.8cqw;border-left-width:.9cqh}
+#segTag::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 .25cqh rgba(233,185,73,.55);animation:segPulse 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes segShine{from{background-position:100% 0}to{background-position:-200% 0}}
+@keyframes segPulse{50%{box-shadow:0 0 3cqh .4cqh rgba(233,185,73,.55)}}
+#segBig{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:18;display:none;flex-direction:column;align-items:center;justify-content:center;padding:5cqh 4cqw;text-align:center;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(15,8,3,.88) 18%,rgba(15,8,3,.88) 82%,transparent)}
+#segBig.go{display:flex;animation:sbBox 6s ease forwards}
+#segBig::before,#segBig::after{content:"";position:absolute;left:10%;right:10%;height:.5cqh;background:linear-gradient(90deg,transparent,var(--gold2),transparent);transform:scaleX(0)}
+#segBig::before{top:0}#segBig::after{bottom:0}
+#segBig.go::before,#segBig.go::after{animation:sbLine 6s ease forwards}
+#segBig small{font-size:3.4cqh;letter-spacing:1.6cqh;font-weight:900;color:var(--gold2);opacity:0}
+#segBig.go small{animation:sbNow 6s ease forwards}
+#segBig b{display:block;font-size:12cqh;line-height:1.05;font-weight:900;text-transform:uppercase;letter-spacing:.4cqh;color:#fff;text-shadow:0 0 4cqh rgba(233,185,73,.7),0 .6cqh 2cqh rgba(0,0,0,.8);max-width:92cqw}
+#segBig b i{display:inline-block;font-style:normal;opacity:0;transform:translateY(5cqh) scale(.6);filter:blur(1cqh)}
+#segBig.go b i{animation:sbLetter .55s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes sbBox{0%{opacity:0}6%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes sbLine{0%{transform:scaleX(0)}15%,100%{transform:scaleX(1)}}
+@keyframes sbNow{0%{opacity:0;letter-spacing:4cqh}15%,100%{opacity:1;letter-spacing:1.6cqh}}
+@keyframes sbLetter{to{opacity:1;transform:none;filter:none}}
 #stage.live-on #segTag{top:9cqh}#stage:has(#songT.on) #segTag,#stage.af-on #segTag{opacity:0}
 #soc{position:absolute;top:3.6cqh;left:2.6cqw;display:flex;align-items:center;gap:1cqw;max-width:62cqw;padding:1.2cqh 2cqw 1.2cqh 1.2cqw;border-radius:99px;background:linear-gradient(90deg,var(--deep),rgba(20,10,3,.92));border:.3cqh solid var(--gold);box-shadow:0 1cqh 4cqh rgba(0,0,0,.5);font-weight:800;font-size:2.8cqh;transform:translateX(-120%);transition:transform .8s cubic-bezier(.2,1.2,.4,1);pointer-events:none}
 #soc.on{transform:none}
@@ -304,6 +322,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <div id="vign"></div>
     <div id="liveDot">LIVE</div>
     <div id="segTag"><small>NOW</small><b id="segTxt"></b></div>
+    <div id="segBig"><small>NOW</small><b id="segBigT"></b></div>
     <div id="songT"><span class="ic">🎵</span><span><small>NOW SINGING</small><b id="songTxt"></b></span></div>
     <div id="soc"><span class="ic">📣</span><span id="socTxt"></span></div>
     <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
@@ -384,7 +403,9 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <div class="row" style="margin-top:8px"><label style="flex:1;display:grid;gap:4px;font-weight:700">Sound from<select id="recMic"></select></label><button class="btn sm" id="recMics">🎤 List laptop inputs</button></div>
         <div id="recDlBox"><label style="display:block;margin-top:10px;font-weight:700">Sound sync (laptop input only): sound <b id="recDlV">300</b> ms later<input type="range" id="recDl" min="0" max="1500" step="50" value="300" style="width:100%"></label></div>
         <div class="row" style="margin-top:10px"><label style="font-weight:700">New file every <select id="recMins" style="width:auto"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
-          <label class="opt"><input type="checkbox" id="recByPart"> Also start a new file when "Where we are in the service" changes</label></div>
+          <label style="font-weight:700">cut into parts <select id="recWhen" style="width:auto"><option value="preach">only while preaching</option><option value="always">throughout the service</option></select></label>
+          <label class="opt"><input type="checkbox" id="recByPart"> Start a new file when "Where we are in the service" changes</label></div>
+        <div class="hint">"While preaching" means after you tap <b>Sermon</b>, <b>The Word</b> or <b>Ministration</b>: the message is cut into parts of that length (Sermon part 1, part 2…). Praise, offering and the rest stay one file each.</div>
         <div class="row" style="margin-top:12px"><button class="btn big red" id="recBtn">⏺ Start recording</button><span id="recSt" style="font-weight:800"></span></div>
         <div class="hint" id="recInfo" style="margin-top:6px"></div>
         <div id="recFiles" style="margin-top:6px;font-size:13px;line-height:1.6"></div>
@@ -512,7 +533,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227095854';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227100418';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -650,7 +671,10 @@ function applyState(s) {
   $('liveDot').classList.toggle('on', !!s.live); stage.classList.toggle('live-on', !!s.live);
   $('socTxt').textContent = (s.soc && s.soc.text) || '';
   $('songTxt').textContent = (s.song && s.song.title) || '';
-  { const sg = s.seg || {}; $('segTxt').textContent = sg.text || ''; $('segTag').classList.toggle('on', !!(sg.on && sg.text)); }
+  { const sg = s.seg || {}, on = !!(sg.on && sg.text); $('segTxt').textContent = sg.text || ''; const key = on ? sg.text : '';
+    if (key && key !== segLast && segLast !== null) segShow(sg.text);
+    if (segLast === null || key !== segLast) { clearTimeout(segT); if (key && segLast !== null) { $('segTag').classList.remove('on'); segT = setTimeout(() => $('segTag').classList.add('on'), 5600); } else $('segTag').classList.toggle('on', on); }
+    segLast = key; }
   proApply(s);
   { const zm = s.zoom || {}, hw = Math.max(1, +zm.hw || 1), z = Math.max(1, +zm.z || 1), d = Math.max(1, z / hw), lim = (1 - 1 / d) / 2 * 100;
     const tx = Math.max(-1, Math.min(1, +zm.x || 0)) * lim, ty = Math.max(-1, Math.min(1, +zm.y || 0)) * lim;
@@ -733,6 +757,9 @@ setInterval(() => afTick(false), 500);
 let rsT = 0; function restartCrawls() { clearTimeout(rsT); rsT = setTimeout(() => { crawlScr(); crawlAnn(); }, 150); }
 
 
+/* ---------- service part: big animated title when it changes ---------- */
+let segLast = null, segT = 0;
+function segShow(t) { const b = $('segBig'), w = $('segBigT'); w.innerHTML = [...String(t)].map((ch, i) => ch === ' ' ? ' ' : `<i style="animation-delay:${0.25 + i * 0.045}s">${esc(ch)}</i>`).join(''); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }
 /* ---------- professional extras on the stage ---------- */
 const LOOKS = { none: 'none', warm: 'saturate(1.15) sepia(.12) contrast(1.05) brightness(1.03)', vivid: 'saturate(1.4) contrast(1.1)', cinema: 'contrast(1.15) saturate(.88) brightness(.96)', bw: 'grayscale(1) contrast(1.12)' };
 const proOf = s => (s && s.pro) || {};
@@ -878,12 +905,13 @@ function recWire() {
   if (st && st.getAudioTracks().length) { REC.src = REC.ctx.createMediaStreamSource(st); REC.src.connect(REC.delay || REC.dst); }
 }
 const recLabel = () => { const sg = S && S.seg; return sg && sg.on && sg.text ? sg.text : ''; };
+const recPreach = t => /word|sermon|preach|message|ministration|teaching/i.test(t || '');
 const recSafe = t => String(t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 async function recOpenSeg() {
   const n = ++REC.n, label = recLabel(), ext = REC.mime.includes('mp4') ? 'mp4' : 'webm';
-  const prev = REC.files.length ? REC.files[REC.files.length - 1] : null;
-  const name = `${REC.base} - ${String(n).padStart(2, '0')}${label ? ' ' + recSafe(label) : ''}.${ext}`;
-  const seg = { n, label, name, t0: Date.now(), chunks: [], writer: null, q: Promise.resolve(), mr: null };
+  const same = REC.seg && REC.seg.label === label, k = same ? (REC.seg.k || 1) + 1 : 1;
+  const name = `${REC.base} - ${String(n).padStart(2, '0')}${label ? ' ' + recSafe(label) : ''}${k > 1 || (same && label) ? ' (part ' + k + ')' : ''}.${ext}`;
+  const seg = { n, k, label, name, t0: Date.now(), chunks: [], writer: null, q: Promise.resolve(), mr: null };
   try { const dir = await cfgGet('dir'); if (dir && (await dir.queryPermission({ mode: 'readwrite' })) === 'granted') { const fh = await dir.getFileHandle(name, { create: true }); seg.writer = await fh.createWritable(); seg.dirName = dir.name; } } catch (e) { seg.writer = null; }
   let at = [];
   if (REC.dst) at = REC.dst.stream.getAudioTracks();
@@ -948,7 +976,8 @@ async function recStart(m) {
       if (!REC.on || !REC.seg) return;
       recWire();
       const o = REC.opts || {}, max = Math.max(1, +o.mins || 10) * 60000, el = Date.now() - REC.seg.t0, lb = recLabel();
-      if (el >= max - 500) recRotate();
+      const timed = o.when === 'always' || recPreach(REC.seg.label);
+      if (timed && el >= max - 500) recRotate();
       else if (o.byPart !== false && lb && lb !== REC.seg.label && el > 20000) recRotate();
       else if (o.byPart !== false && lb && lb !== REC.seg.label) REC.seg.label = lb; // part changed right after a new file began: just rename the label for the next one
     }, 1000);
@@ -967,19 +996,19 @@ function recInitStage() {
     if (m.cmd === 'start') recStart(m);
     else if (m.cmd === 'stop') recStop();
     else if (m.cmd === 'delay') { if (REC.delay) REC.delay.delayTime.value = Math.max(0, Math.min(2.5, (+m.delay || 0) / 1000)); }
-    else if (m.cmd === 'opts') { if (REC.opts) Object.assign(REC.opts, { mins: m.mins, byPart: m.byPart }); }
+    else if (m.cmd === 'opts') { if (REC.opts) Object.assign(REC.opts, { mins: m.mins, byPart: m.byPart, when: m.when }); }
     else if (m.cmd === 'status') recStatus();
   });
   setInterval(() => { if (REC.on) recStatus(); }, 2000);
   addEventListener('beforeunload', e => { if (REC.on) { e.preventDefault(); e.returnValue = ''; } });
 }
 function recInitStudio() {
-  const saved = Object.assign({ mic: 'p1', delay: 300, mins: 10, byPart: true }, store.get('rec', {}));
+  const saved = Object.assign({ mic: 'p1', delay: 300, mins: 10, byPart: true, when: 'preach' }, store.get('rec', {}));
   let st = { on: false }, stAt = 0, target = 'tv';
   const fmt = s => { const h = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60; return (h ? h + ':' : '') + String(mm).padStart(h ? 2 : 1, '0') + ':' + String(ss).padStart(2, '0'); };
   const info = t => { $('recInfo').textContent = t || ''; };
-  $('recDl').value = saved.delay; $('recDlV').textContent = saved.delay; $('recMins').value = String(saved.mins); $('recByPart').checked = !!saved.byPart;
-  const keep = () => store.set('rec', { mic: $('recMic').value, delay: +$('recDl').value, mins: +$('recMins').value, byPart: $('recByPart').checked });
+  $('recDl').value = saved.delay; $('recDlV').textContent = saved.delay; $('recMins').value = String(saved.mins); $('recByPart').checked = !!saved.byPart; $('recWhen').value = saved.when === 'always' ? 'always' : 'preach';
+  const keep = () => store.set('rec', { mic: $('recMic').value, delay: +$('recDl').value, mins: +$('recMins').value, byPart: $('recByPart').checked, when: $('recWhen').value });
   const showDl = () => { const lap = !['p1', 'pcur'].includes($('recMic').value); $('recDlBox').hidden = !lap; };
   async function mics(ask) {
     const cur = store.get('rec', saved).mic || 'p1';
@@ -996,8 +1025,8 @@ function recInitStudio() {
   $('recMics').onclick = () => mics(true);
   $('recMic').onchange = () => { keep(); showDl(); };
   $('recDl').oninput = () => { $('recDlV').textContent = $('recDl').value; keep(); live && live.postMessage({ t: 'rec', cmd: 'delay', target, delay: +$('recDl').value }); };
-  const opts = () => { keep(); live && live.postMessage({ t: 'rec', cmd: 'opts', target, mins: +$('recMins').value, byPart: $('recByPart').checked }); };
-  $('recMins').onchange = opts; $('recByPart').onchange = opts;
+  const opts = () => { keep(); live && live.postMessage({ t: 'rec', cmd: 'opts', target, mins: +$('recMins').value, byPart: $('recByPart').checked, when: $('recWhen').value }); };
+  $('recMins').onchange = opts; $('recByPart').onchange = opts; $('recWhen').onchange = opts;
   const folderTxt = async () => { try { const d = await cfgGet('dir'); const perm = d ? await d.queryPermission({ mode: 'readwrite' }) : ''; $('recFolder').innerHTML = d ? `Saving into the folder <b>${esc(d.name)}</b>` + (perm === 'granted' ? '' : ' (press the button once to allow it again)') : 'No folder chosen: each part goes to <b>Downloads</b> (if the browser asks "download multiple files", press <b>Allow</b>).'; } catch (e) { } };
   folderTxt();
   $('recPick').onclick = async () => {
@@ -1023,7 +1052,7 @@ function recInitStudio() {
     const tvOpen = Date.now() - tvSeen < 6000;
     if (!tvOpen && !confirm('The TV window is not open, so this control page will record from its preview. Keep this page on screen (do not switch tabs) while recording. Continue?')) return;
     target = tvOpen ? 'tv' : 'preview'; st = { on: false }; keep();
-    live.postMessage({ t: 'rec', cmd: 'start', target, mic: $('recMic').value, delay: +$('recDl').value, mins: +$('recMins').value, byPart: $('recByPart').checked });
+    live.postMessage({ t: 'rec', cmd: 'start', target, mic: $('recMic').value, delay: +$('recDl').value, mins: +$('recMins').value, byPart: $('recByPart').checked, when: $('recWhen').value });
     info('Recording starts… every part is saved by itself.');
   };
 }
@@ -1063,7 +1092,7 @@ function studioInit() {
   document.querySelectorAll('#tallSeg button').forEach(b => b.onclick = () => { ST.cam.tall = b.dataset.t; changed(); });
   document.querySelectorAll('#rotSeg button').forEach(b => b.onclick = () => { ST.cam.rot = +b.dataset.r; changed(); });
   {
-    const SEGS = ['Opening prayer', 'Praise & worship', 'Worship', 'Prayer', 'Scripture reading', 'Testimonies', 'Offering', 'Tithes', 'Announcements', 'The Word', 'Altar call', 'Ministration', 'Thanksgiving', 'Benediction'];
+    const SEGS = ['Opening prayer', 'Praise & worship', 'Worship', 'Prayer', 'Scripture reading', 'Testimonies', 'Offering', 'Tithes', 'Announcements', 'Sermon', 'The Word', 'Altar call', 'Ministration', 'Thanksgiving', 'Benediction'];
     ST.seg = ST.seg || { text: '', on: false };
     $('segBtns').innerHTML = SEGS.map(t => `<button class="btn sm" data-seg="${esc(t)}">${esc(t)}</button>`).join('');
     const setSeg = t => { t = String(t || '').trim(); if (!t) return; ST.seg = { text: t, on: true }; changed(); };
