@@ -290,6 +290,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <div>
       <div class="card">
         <h3>📺 Program (what the TV and the stream show)</h3>
+        <div id="tvOld" hidden style="background:#fde68a;color:#3b2a06;border:1px solid #e9b949;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:700">⚠ The TV window is using an older version, so new items (like "Where we are in the service") won't show on it. Click once on the TV window and press <b>F5</b>, then click it again for full screen.</div>
         <div class="pv"><iframe id="pvFrame" title="Preview" allow="camera;microphone;autoplay;fullscreen"></iframe></div>
         <div class="seg" id="viewSeg" style="margin-top:10px"><button data-v="cam">🎥 Camera</button><button data-v="scripture">📖 Scripture full</button><button data-v="pip">🔲 Scripture + camera</button><button data-v="logo">⛪ Logo</button></div>
         <div class="pvbar">
@@ -448,7 +449,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227094106';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -504,7 +505,7 @@ function stageInit() {
   ['resize', 'loadedmetadata'].forEach(ev => $('vid').addEventListener(ev, tallCheck)); setInterval(tallCheck, 1500);
   if (QS.get('room')) remoteControl(QS.get('room'));
   // let the studio know this screen is open (the TV window, not the little preview)
-  setInterval(() => live && live.postMessage({ t: 'ping', preview: PREVIEW, cam: camStatus, slots: Object.values(slots).map(x => !!x.stream) }), 2000);
+  setInterval(() => live && live.postMessage({ t: 'ping', build: BUILD, preview: PREVIEW, cam: camStatus, slots: Object.values(slots).map(x => !!x.stream) }), 2000);
   // social media banner: slides in for 15 seconds every few minutes (all screens in step), or when "Show now" is pressed
   setInterval(() => { const sg = S && S.song; $('songT').classList.toggle('on', !!(sg && sg.title && Date.now() - sg.at < 9000)); }, 500);
   setInterval(() => { const so = S && S.soc; let on = false; if (so && so.text) { const now = Date.now(); if (so.at && now - so.at < 15000) on = true; else if (+so.every > 0 && now % (so.every * 60000) < 15000) on = true; } $('soc').classList.toggle('on', on); }, 500);
@@ -893,6 +894,7 @@ function studioInit() {
   if (live) live.onmessage = e => {
     const m = e.data || {};
     if (m.t === 'hello') send();
+    if (m.t === 'ping' && !m.preview) { const old = m.build !== BUILD; $('tvOld').hidden = !old; }
     if (m.t === 'ping') { if (!m.preview) tvSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); if (m.slots) { const k = JSON.stringify(m.slots); if (k !== JSON.stringify(slotLive)) { slotLive = m.slots; ST.camLive = m.slots; render(); sendDir(); } } }
   };
   // scripture from Scripture Live (same laptop)
