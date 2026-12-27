@@ -28,6 +28,10 @@ html.fill #stage{width:100vw;height:100vh;aspect-ratio:auto}
 html.hidecur #stage{cursor:none}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #vid{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .18s;transform-origin:50% 50%}
+#vidBg{position:absolute;left:-6%;top:-6%;width:112%;height:112%;object-fit:cover;filter:blur(3.5cqh) brightness(.5) saturate(1.2);opacity:0;transition:opacity .4s;pointer-events:none}
+#stage.tall #vid{object-fit:contain;background:transparent}
+#stage.tall:not(.v-full):not(.v-logo):not(.v-pip) #vidBg{opacity:1}
+#stage.tall.v-pip #vid{background:#000}
 #noCam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;background:radial-gradient(circle at 50% 40%,var(--deep),#000 75%);text-align:center}
 #noCam .orbit{position:relative;width:34cqh;height:34cqh;transform-style:preserve-3d;animation:hbBob 6s ease-in-out infinite;margin-bottom:2cqh}
 #noCam .orbit::before{content:"";position:absolute;inset:-7cqh;border-radius:50%;background:radial-gradient(circle,rgba(246,210,122,.45),transparent 65%);animation:hbGlow 4s ease-in-out infinite;transform:translateZ(-60px)}
@@ -252,6 +256,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 <!-- ========== STAGE: the picture for the TV and the live stream ========== -->
 <div id="stageWrap" class="role">
   <div id="stage">
+    <video id="vidBg" autoplay playsinline muted aria-hidden="true"></video>
     <video id="vid" autoplay playsinline muted></video>
     <div id="noCam" class="intro"><div class="fly"><div class="orbit"><div class="coin"><div class="face f"><img src="icon-512.png" alt=""></div><div class="edge" style="--z:-13"></div><div class="edge" style="--z:-12"></div><div class="edge" style="--z:-11"></div><div class="edge" style="--z:-10"></div><div class="edge" style="--z:-9"></div><div class="edge" style="--z:-8"></div><div class="edge" style="--z:-7"></div><div class="edge" style="--z:-6"></div><div class="edge" style="--z:-5"></div><div class="edge" style="--z:-4"></div><div class="edge" style="--z:-3"></div><div class="edge" style="--z:-2"></div><div class="edge" style="--z:-1"></div><div class="edge" style="--z:0"></div><div class="edge" style="--z:1"></div><div class="edge" style="--z:2"></div><div class="edge" style="--z:3"></div><div class="edge" style="--z:4"></div><div class="edge" style="--z:5"></div><div class="edge" style="--z:6"></div><div class="edge" style="--z:7"></div><div class="edge" style="--z:8"></div><div class="edge" style="--z:9"></div><div class="edge" style="--z:10"></div><div class="edge" style="--z:11"></div><div class="edge" style="--z:12"></div><div class="edge" style="--z:13"></div><div class="face b"><img src="icon-512.png" alt=""></div></div><div class="ring"></div><div class="ring r2"></div></div></div><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p><small id="camMsg"></small></div>
     <div id="liveDot">LIVE</div>
@@ -295,6 +300,17 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
           <div class="row" style="margin-top:6px"><input id="obsLink" readonly style="flex:1;font-size:12px"><button class="btn sm" id="copyObs">Copy</button></div>
           <div class="hint" style="margin-top:4px">Keep this control page open while streaming: OBS follows everything you do here. <span id="obsState"></span></div></div>
         <p class="hint">The TV window shows the preacher full screen with the scripture and announcements over the picture. Drag it to the TV (or projector), then double-click it for full screen. For Facebook or YouTube, capture that window in OBS Studio (see “How to go live” below).</p>
+      </div>
+
+      <div class="card" id="recCard">
+        <h3>⏺ Record the service (saved on this laptop)</h3>
+        <p class="hint">Records the camera picture with the sound from the mixer cord into one video file. The <b>TV window</b> does the recording, so keep it open (on the TV) until you stop.</p>
+        <div class="row"><label style="flex:1;display:grid;gap:4px;font-weight:700">Sound from<select id="recMic"><option value="">Default microphone</option></select></label><button class="btn sm" id="recMics">🎤 Find the mixer cord</button></div>
+        <label style="display:block;margin-top:10px;font-weight:700">Sound sync: sound <b id="recDlV">300</b> ms later<input type="range" id="recDl" min="0" max="1500" step="50" value="300" style="width:100%"></label>
+        <div class="hint">The phone picture arrives a little late over Wi-Fi. If lips move <i>after</i> the words, move the slider right; if before, move it left. You can change it while recording.</div>
+        <div class="row" style="margin-top:12px"><button class="btn big red" id="recBtn">⏺ Start recording</button><span id="recSt" style="font-weight:800"></span></div>
+        <div class="row" style="margin-top:8px"><button class="btn" id="recSave">⬇ Save the recording to this laptop</button></div>
+        <div class="hint" id="recInfo" style="margin-top:6px"></div>
       </div>
 
       <div class="card">
@@ -467,6 +483,8 @@ function stageInit() {
   let idle = 0; addEventListener('mousemove', () => { document.documentElement.classList.remove('hidecur'); clearTimeout(idle); idle = setTimeout(() => document.documentElement.classList.add('hidecur'), 2500); });
   if (live) live.onmessage = e => { const m = e.data || {}; if (m.t === 'state') applyState(m.s); };
   live && live.postMessage({ t: 'hello' });
+  recInitStage();
+  ['resize', 'loadedmetadata'].forEach(ev => $('vid').addEventListener(ev, tallCheck)); setInterval(tallCheck, 1500);
   if (QS.get('room')) remoteControl(QS.get('room'));
   // let the studio know this screen is open (the TV window, not the little preview)
   setInterval(() => live && live.postMessage({ t: 'ping', preview: PREVIEW, cam: camStatus, slots: Object.values(slots).map(x => !!x.stream) }), 2000);
@@ -634,17 +652,20 @@ let camStatus = 'none', camPeer = null, camRetry = 0, localStream = null, camCal
 function camMsg(t) { $('camMsg').textContent = t || ''; }
 function showVideo(stream) {
   const v = $('vid'); v.srcObject = stream; curVideo = stream; v.play().catch(() => { });
+  const bg = $('vidBg'); if (bg) { bg.srcObject = stream; bg.play().catch(() => { }); }
+  tallCheck();
   $('noCam').hidden = true; camStatus = 'live';
   stream.getVideoTracks().forEach(t => t.onended = () => { if (curVideo === stream) lostVideo('The camera stopped.'); });
 }
-function lostVideo(why) { $('vid').srcObject = null; curVideo = null; $('noCam').hidden = false; camMsg(why || ''); camStatus = 'waiting'; }
+function tallCheck() { const v = $('vid'); $('stage').classList.toggle('tall', !!(curVideo && v.videoWidth && v.videoHeight > v.videoWidth)); }
+function lostVideo(why) { $('vidBg') && ($('vidBg').srcObject = null); $('vid').srcObject = null; curVideo = null; $('noCam').hidden = false; camMsg(why || ''); camStatus = 'waiting'; }
 function stopCam() {
   clearTimeout(camRetry); camRetry = 0;
   if (camCall) { try { camCall.close(); } catch (e) { } camCall = null; }
   Object.values(slots).forEach(x => { clearTimeout(x.t); try { x.call && x.call.close(); } catch (e) { } }); slots = {};
   if (camPeer) { try { camPeer.destroy(); } catch (e) { } camPeer = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-  $('vid').srcObject = null; curVideo = null; $('noCam').hidden = false; camMsg(''); camStatus = 'none';
+  $('vidBg') && ($('vidBg').srcObject = null); $('vid').srcObject = null; curVideo = null; $('noCam').hidden = false; camMsg(''); camStatus = 'none'; tallCheck();
 }
 function applyCam(c) {
   const key = JSON.stringify([c.src, c.room, c.device, c.src === 'phone' ? (+c.count || 1) : 1]);
@@ -705,6 +726,132 @@ async function startPhone(room, count) {
   }
 }
 
+
+/* ---------- service recorder: the TV window records camera + mixer sound into IndexedDB ---------- */
+const REC = { mr: null, ctx: null, mic: null, delay: null, canvas: null, timer: 0, t0: 0, bytes: 0, err: '', note: '', mime: '', q: Promise.resolve(), done: false };
+function recDb() { return new Promise((ok, no) => { const r = indexedDB.open(P + '-tvrec', 1); r.onupgradeneeded = () => r.result.createObjectStore('c', { autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function recPut(b) { const d = await recDb(); return new Promise((ok, no) => { const t = d.transaction('c', 'readwrite'); t.objectStore('c').add(b); t.oncomplete = () => ok(); t.onerror = () => no(t.error); }); }
+async function recClear() { const d = await recDb(); return new Promise(ok => { const t = d.transaction('c', 'readwrite'); t.objectStore('c').clear(); t.oncomplete = () => ok(); t.onerror = () => ok(); }); }
+async function recAll() { const d = await recDb(); return new Promise((ok, no) => { const q = d.transaction('c', 'readonly').objectStore('c').getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => no(q.error); }); }
+const recMeta = { get() { try { return JSON.parse(localStorage.getItem(P + '-tvrec-meta') || 'null'); } catch (e) { return null; } }, set(m) { try { localStorage.setItem(P + '-tvrec-meta', JSON.stringify(m)); } catch (e) { } } };
+const recMe = () => PREVIEW ? 'preview' : 'tv';
+function recStatus() { live && live.postMessage({ t: 'recst', target: recMe(), on: !!(REC.mr && REC.mr.state === 'recording'), secs: REC.t0 ? Math.round((Date.now() - REC.t0) / 1000) : 0, mb: Math.round(REC.bytes / 1048576), err: REC.err, note: REC.note, done: REC.done }); }
+function recDraw() {
+  const c = REC.canvas; if (!c) return; const g = c.getContext('2d'), v = $('vid');
+  g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  if (curVideo && v.videoWidth) {
+    const cov = Math.max(c.width / v.videoWidth, c.height / v.videoHeight);
+    if (v.videoHeight > v.videoWidth) {
+      const w = v.videoWidth * cov * 1.1, h = v.videoHeight * cov * 1.1; g.save(); g.filter = 'blur(40px) brightness(.5)'; g.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h); g.restore();
+      const k = Math.min(c.width / v.videoWidth, c.height / v.videoHeight), w2 = v.videoWidth * k, h2 = v.videoHeight * k; g.drawImage(v, (c.width - w2) / 2, (c.height - h2) / 2, w2, h2);
+    } else { const w = v.videoWidth * cov, h = v.videoHeight * cov; g.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h); }
+  }
+}
+function recCleanup() {
+  clearInterval(REC.timer); REC.timer = 0; REC.canvas = null;
+  if (REC.mic) REC.mic.getTracks().forEach(t => t.stop()); REC.mic = null;
+  if (REC.ctx) { try { REC.ctx.close(); } catch (e) { } } REC.ctx = null; REC.delay = null; REC.mr = null; REC.t0 = 0;
+}
+async function recStart(m) {
+  if (REC.mr) return recStatus();
+  REC.err = ''; REC.note = ''; REC.bytes = 0; REC.done = false; REC.q = Promise.resolve();
+  try {
+    const c = REC.canvas = document.createElement('canvas'); c.width = 1920; c.height = 1080;
+    recDraw(); REC.timer = setInterval(recDraw, 33);
+    const vt = c.captureStream(30).getVideoTracks();
+    let at = null;
+    try {
+      REC.mic = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, m.mic ? { deviceId: { exact: m.mic } } : {}) });
+      at = REC.mic.getAudioTracks()[0];
+      try {
+        const ctx = REC.ctx = new AudioContext();
+        if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 1000))]);
+        if (ctx.state === 'running') {
+          const src = ctx.createMediaStreamSource(REC.mic), dl = REC.delay = ctx.createDelay(3), dst = ctx.createMediaStreamDestination();
+          dl.delayTime.value = Math.max(0, Math.min(2.5, (+m.delay || 0) / 1000)); src.connect(dl); dl.connect(dst); at = dst.stream.getAudioTracks()[0];
+        } else { REC.note = 'The sound is recorded without the sync delay. To use it: click once on the TV window, then stop and start again.'; try { ctx.close(); } catch (e) { } REC.ctx = null; }
+      } catch (e) { REC.note = 'The sound is recorded without the sync delay.'; }
+    } catch (e) { REC.note = 'No sound: ' + (e.name === 'NotAllowedError' ? 'please allow the microphone for this page.' : e.name === 'OverconstrainedError' || e.name === 'NotFoundError' ? 'the chosen sound input was not found (is the cord plugged in?).' : (e.message || e.name)) + ' Recording the picture only.'; }
+    const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    REC.mime = (window.MediaRecorder && types.find(t => MediaRecorder.isTypeSupported(t))) || '';
+    await recClear();
+    recMeta.set({ mime: REC.mime, started: Date.now(), ended: 0, saved: false });
+    const mr = REC.mr = new MediaRecorder(new MediaStream(vt.concat(at ? [at] : [])), Object.assign({ videoBitsPerSecond: 4000000, audioBitsPerSecond: 160000 }, REC.mime ? { mimeType: REC.mime } : {}));
+    mr.ondataavailable = e => { if (e.data && e.data.size) { REC.bytes += e.data.size; const b = e.data; REC.q = REC.q.then(() => recPut(b)).catch(err => { REC.err = 'Could not save part of the recording: ' + (err && err.message || err); }); } };
+    mr.onerror = e => { REC.err = 'Recording error: ' + ((e.error && e.error.message) || 'unknown'); };
+    mr.onstop = () => { const q = REC.q; recCleanup(); q.then(() => { const mt = recMeta.get() || {}; mt.ended = Date.now(); recMeta.set(mt); REC.done = true; recStatus(); }); };
+    mr.start(4000); REC.t0 = Date.now();
+  } catch (e) { REC.err = 'Could not start recording: ' + (e.message || e.name); recCleanup(); }
+  recStatus();
+}
+function recInitStage() {
+  if (!live) return;
+  live.addEventListener('message', e => {
+    const m = e.data || {}; if (m.t !== 'rec' || m.target !== recMe()) return;
+    if (m.cmd === 'start') recStart(m);
+    else if (m.cmd === 'stop') { if (REC.mr && REC.mr.state !== 'inactive') REC.mr.stop(); else recStatus(); }
+    else if (m.cmd === 'delay') { if (REC.delay) REC.delay.delayTime.value = Math.max(0, Math.min(2.5, (+m.delay || 0) / 1000)); }
+    else if (m.cmd === 'status') recStatus();
+  });
+  setInterval(() => { if (REC.mr) recStatus(); }, 2000);
+  addEventListener('beforeunload', e => { if (REC.mr && REC.mr.state === 'recording') { e.preventDefault(); e.returnValue = ''; } });
+}
+function recInitStudio() {
+  const saved = store.get('rec', { mic: '', delay: 300 });
+  let st = { on: false }, stAt = 0, target = 'tv';
+  const fmt = s => { const h = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60; return (h ? h + ':' : '') + String(mm).padStart(h ? 2 : 1, '0') + ':' + String(ss).padStart(2, '0'); };
+  const info = t => { $('recInfo').textContent = t || ''; };
+  $('recDl').value = saved.delay; $('recDlV').textContent = saved.delay;
+  const keep = () => store.set('rec', { mic: $('recMic').value, delay: +$('recDl').value });
+  async function mics(ask) {
+    try {
+      if (ask) { const x = await navigator.mediaDevices.getUserMedia({ audio: true }); x.getTracks().forEach(t => t.stop()); }
+      const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+      const cur = store.get('rec', saved).mic || '';
+      $('recMic').innerHTML = '<option value="">Default microphone</option>' + ds.map(d => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Sound input')}</option>`).join('');
+      $('recMic').value = cur; if ($('recMic').value !== cur) $('recMic').value = '';
+      if (ask) info(ds.length ? 'Choose the input your mixer cord is plugged into (often "Line In", "Microphone (USB Audio)" or the sound card\'s name).' : 'No sound inputs found. Is the cord plugged in?');
+    } catch (e) { info('Please allow the microphone (🔒 in the address bar) so the laptop can list its sound inputs.'); }
+  }
+  mics(false);
+  $('recMics').onclick = () => mics(true);
+  $('recMic').onchange = keep;
+  $('recDl').oninput = () => { $('recDlV').textContent = $('recDl').value; keep(); live && live.postMessage({ t: 'rec', cmd: 'delay', target, delay: +$('recDl').value }); };
+  live && live.addEventListener('message', e => { const m = e.data || {}; if (m.t === 'recst' && m.target === target) { st = m; stAt = Date.now(); draw(); } });
+  const isOn = () => st.on && Date.now() - stAt < 7000;
+  function draw() {
+    const on = isOn();
+    $('recBtn').textContent = on ? '⏹ Stop recording' : '⏺ Start recording';
+    $('recSt').innerHTML = on ? `<span style="color:#d11">● REC</span> ${fmt(st.secs || 0)} · ${st.mb || 0} MB` : (st.done ? '✓ Recording stopped. Press Save.' : '');
+    if (st.err) info(st.err); else if (st.note) info(st.note);
+  }
+  setInterval(draw, 1000);
+  $('recBtn').onclick = () => {
+    if (isOn()) { if (!confirm('Stop recording?')) return; live.postMessage({ t: 'rec', cmd: 'stop', target }); info('Stopping… then press Save.'); return; }
+    const mt = recMeta.get();
+    if (mt && mt.started && !mt.saved && !confirm('The last recording has not been saved to the laptop yet. Starting a new one will delete it. Continue?')) return;
+    const tvOpen = Date.now() - tvSeen < 6000;
+    if (!tvOpen && !confirm('The TV window is not open, so this control page will record from its preview. Keep this page on screen (do not switch tabs) while recording. Continue?')) return;
+    target = tvOpen ? 'tv' : 'preview'; st = { on: false }; keep();
+    live.postMessage({ t: 'rec', cmd: 'start', target, mic: $('recMic').value, delay: +$('recDl').value });
+    info('Starting… the TV window may ask to use the microphone: press Allow.');
+  };
+  $('recSave').onclick = async () => {
+    if (isOn() && !confirm('Recording is still running. Save what has been recorded so far?')) return;
+    try {
+      info('Preparing the video file…');
+      const parts = await recAll(), mt = recMeta.get() || {};
+      if (!parts.length) return info('There is no recording on this laptop yet.');
+      const type = (mt.mime || parts[0].type || 'video/webm').split(';')[0], ext = type.includes('mp4') ? 'mp4' : 'webm';
+      const d = new Date(mt.started || Date.now()), pad = n => String(n).padStart(2, '0');
+      const name = `${CHURCH} service ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`.replace(/[\\/:*?"<>|]/g, '');
+      const url = URL.createObjectURL(new Blob(parts, { type }));
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
+      if (!isOn()) { mt.saved = true; recMeta.set(mt); }
+      info('✓ Saved to the Downloads folder as "' + name + '". It stays here until you start a new recording.');
+    } catch (e) { info('Could not save: ' + (e.message || e)); }
+  };
+}
 /* ===================================================================== */
 /* =============================== STUDIO ============================== */
 /* ===================================================================== */
@@ -719,6 +866,7 @@ function studioInit() {
   if (!ST.ctl) ST.ctl = newRoom();
   store.set('state', ST);
   $('pvFrame').src = 'live.html?out=1&preview=1';
+  recInitStudio();
   if (live) live.onmessage = e => {
     const m = e.data || {};
     if (m.t === 'hello') send();
@@ -998,7 +1146,7 @@ function camInit() {
   $('camMic').onclick = () => { camMicOn = !camMicOn; camStream && camStream.getAudioTracks().forEach(t => t.enabled = camMicOn); $('camMic').textContent = camMicOn ? '🎤 Mic on' : '🔇 Mic off'; };
   $('camQ').onchange = () => { store.set('q', $('camQ').value); if (camStream) restartStream(); };
   $('camStop').onclick = camOff;
-  const rot = () => $('rotate').classList.toggle('show', !!camStream && innerHeight > innerWidth);
+  const rot = () => $('rotate').classList.remove('show');
   addEventListener('resize', rot); setInterval(rot, 2000);
 }
 function camState(t, liveOn) { $('camState').textContent = t; $('camState').className = liveOn ? 'live' : ''; }
