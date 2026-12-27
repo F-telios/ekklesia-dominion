@@ -282,6 +282,20 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .scr.op-glow .txt{text-shadow:0 0 28px rgba(246,210,122,.55),0 0 60px rgba(233,185,73,.3),0 4px 16px rgba(0,0,0,.75)}
 .scr.op-dust::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(3px 3px at 12% 88%,rgba(255,236,180,.9),transparent),radial-gradient(2px 2px at 32% 70%,rgba(255,255,255,.8),transparent),radial-gradient(3px 3px at 55% 92%,rgba(255,220,150,.9),transparent),radial-gradient(2px 2px at 78% 76%,rgba(255,255,255,.7),transparent),radial-gradient(4px 4px at 90% 95%,rgba(246,210,122,.8),transparent),radial-gradient(2px 2px at 5% 60%,rgba(255,255,255,.6),transparent);background-size:520px 520px;animation:dustUp 24s linear infinite}
 @keyframes dustUp{from{background-position:0 0}to{background-position:60px -520px}}
+.scr.op-tr-bounce .content.tr{animation:trBounce .9s cubic-bezier(.3,1.6,.5,1)}
+.scr.op-tr-unfold .content.tr{animation:trUnfold .8s cubic-bezier(.2,.9,.3,1)}
+.scr.op-tr-roll .content.tr{animation:trRoll .9s cubic-bezier(.2,.9,.3,1)}
+.scr.op-tr-left .content.tr{animation:trLeft .7s cubic-bezier(.2,.9,.3,1)}
+.scr.op-tr-right .content.tr{animation:trRight .7s cubic-bezier(.2,.9,.3,1)}
+.scr.op-tr-zoomout .content.tr{animation:trZoomOut .8s cubic-bezier(.2,.9,.3,1)}
+.scr.op-tr-cube{perspective:1800px}.scr.op-tr-cube .content.tr{animation:trCube 1s cubic-bezier(.2,.9,.3,1);transform-origin:50% 50% -400px}
+@keyframes trBounce{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:none}}
+@keyframes trUnfold{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes trRoll{from{transform:translateX(-60%) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes trLeft{from{transform:translateX(-140px);opacity:0}to{transform:none;opacity:1}}
+@keyframes trRight{from{transform:translateX(140px);opacity:0}to{transform:none;opacity:1}}
+@keyframes trZoomOut{from{transform:scale(1.6);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+@keyframes trCube{from{transform:rotateY(-90deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes trSpin{from{transform:rotate(-200deg) scale(.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes trFlip{from{transform:rotateX(-100deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes trTurn{from{transform:rotateY(110deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
@@ -518,7 +532,8 @@ body.screen{background:#000;overflow:hidden;cursor:none}
         <label>Reference <select id="oRef"><option value="top">At the top</option><option value="bottom">At the bottom</option><option value="hide">Hidden</option></select></label>
         <label>Verse numbers <select id="oNum"><option value="show">Show</option><option value="hide">Hide</option></select></label>
         <label>Church name below <select id="oFoot"><option value="show">Show</option><option value="hide">Hide</option></select></label>
-        <label>Change effect <select id="oTr"><option value="auto">🔄 Different every slide (automatic)</option><option value="fade">Fade</option><option value="slide">Slide up</option><option value="zoom">Zoom</option><option value="spin">↻ Spin in</option><option value="turn">↻ Turn (3D)</option><option value="flip">↻ Flip down (3D)</option><option value="swing">Swing in</option><option value="blur">Blur in</option><option value="drop">Drop in</option><option value="words">Word by word</option><option value="auto">🔄 Different every slide</option><option value="none">None</option></select></label>
+        <label>Change effect <select id="oTr"><option value="auto">🔄 Different every slide (automatic)</option><option value="fade">Fade</option><option value="slide">Slide up</option><option value="zoom">Zoom</option><option value="spin">↻ Spin in</option><option value="turn">↻ Turn (3D)</option><option value="flip">↻ Flip down (3D)</option><option value="swing">Swing in</option><option value="blur">Blur in</option><option value="drop">Drop in</option><option value="words">Word by word</option><option value="bounce">Bounce in</option><option value="unfold">Unfold</option><option value="roll">↻ Roll in</option><option value="cube">↻ Cube turn (3D)</option><option value="left">Slide from left</option><option value="right">Slide from right</option><option value="zoomout">Zoom down</option><option value="auto">🔄 Different every slide</option><option value="none">None</option></select></label>
+        <label>While a verse stays up <select id="oRep"><option value="15">play a new effect every 15 s</option><option value="30">every 30 s</option><option value="60">every minute</option><option value="off">keep still</option></select></label>
         <label>Holy names <select id="oHoly"><option value="gold">God, Jesus, Lord… in gold</option><option value="off">Same colour as the text</option></select></label>
         <label>Text glow <select id="oGlow"><option value="off">Off</option><option value="on">Soft golden glow</option></select></label>
         <label>Floating light <select id="oDust"><option value="on">On (gentle sparkles)</option><option value="off">Off</option></select></label>
@@ -2758,7 +2773,7 @@ function paint(el, st) {
   { const o = st.opts || {}; el.classList.add('op-col-' + (o.col || 'auto'), 'op-font-' + (o.font || 'classic'), 'op-sh-' + (o.shadow || 'soft'), 'op-ref-' + (o.ref || 'top'), 'op-tr-' + trPick(o.tr, st));
     if (o.glow === 'on') el.classList.add('op-glow'); if (o.dust !== 'off') el.classList.add('op-dust');
     if (o.num === 'hide') el.classList.add('op-nonum'); if (o.foot === 'hide') el.classList.add('op-nofoot'); if (o.up === 'upper') el.classList.add('op-up');
-    const k = JSON.stringify(st.slide || null); el._newSlide = content.dataset.k !== k; if (el._newSlide) { content.dataset.k = k; content.classList.remove('tr'); void content.offsetWidth; content.classList.add('tr'); } }
+    const k = JSON.stringify(st.slide || null) + '#' + (st.rep || 0); el._newSlide = content.dataset.k !== k; if (el._newSlide) { content.dataset.k = k; content.classList.remove('tr'); void content.offsetWidth; content.classList.add('tr'); } }
   if (!st.slide) { ref.innerHTML = ''; txt.innerHTML = ''; if (st.mode === 'text') el.classList.add('mode-logo'); return; }
   const sl = st.slide, kind = sl.kind || 'verse';
   if (kind === 'logo') { el.classList.add('mode-logo'); return; }
@@ -2813,10 +2828,10 @@ function holyNames(txt) {
 function wordByWord(txt) {
   let i = 0; textNodes(txt).forEach(n => { const parts = n.nodeValue.split(/(\s+)/); const frag = document.createDocumentFragment(); parts.forEach(p => { if (!p) return; if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p)); else { const sp = document.createElement('span'); sp.className = 'w'; sp.style.animationDelay = Math.min(i++ * 0.05, 3.5).toFixed(2) + 's'; sp.textContent = p; frag.appendChild(sp); } }); n.replaceWith(frag); });
 }
-const TR_ALL = ['spin', 'turn', 'words', 'flip', 'zoom', 'swing', 'slide', 'blur', 'drop', 'words', 'fade'];
+const TR_ALL = ['spin', 'turn', 'words', 'flip', 'bounce', 'cube', 'zoom', 'swing', 'unfold', 'roll', 'slide', 'blur', 'zoomout', 'drop', 'left', 'words', 'right', 'fade'];
 function trPick(tr, st) {
   if (tr && tr !== 'auto') return tr;
-  const k = JSON.stringify(st.slide || st.mode || ''); let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0;
+  const k = JSON.stringify(st.slide || st.mode || '') + '#' + (st.rep || 0); let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0;
   return TR_ALL[Math.abs(h) % TR_ALL.length];
 }
 function slideAt(i) { const sl = S.slides[i]; return !sl ? null : S.kind === 'verse' ? (S.passage ? { kind: 'verse', ref: slideRef(S.passage, sl), verses: sl, ver: S.passage.ver, ver2: S.passage.ver2 } : null) : sl; }
@@ -2829,7 +2844,7 @@ function effTheme() {
 }
 function state() {
   const slide = slideAt(S.idx);
-  return { theme: effTheme(), size: S.size, mode: S.mode, slide, flyer: S.flyer || 'fill', next: slideAt(S.idx + 1), timer: S.timer || null, opts: S.opts || {}, head: S.head || null };
+  return { rep: S.rep || 0, theme: effTheme(), size: S.size, mode: S.mode, slide, flyer: S.flyer || 'fill', next: slideAt(S.idx + 1), timer: S.timer || null, opts: S.opts || {}, head: S.head || null };
 }
 
 /* ================= PROJECTOR MODE ================= */
@@ -3053,6 +3068,13 @@ function initControl() {
   try { S.autoEvery = localStorage.getItem(location.pathname + '-autolook') || 'slide'; } catch (e) { S.autoEvery = 'slide'; }
   $('autoEvery').value = S.autoEvery; $('autoBox').hidden = S.theme !== 'auto';
   $('autoEvery').onchange = () => { S.autoEvery = $('autoEvery').value; try { localStorage.setItem(location.pathname + '-autolook', S.autoEvery); } catch (e) { } autoAt = Date.now(); };
+  { let rk = '', ra = Date.now();
+    setInterval(() => {
+      const sl = slideAt(S.idx), sec = +((S.opts && S.opts.rep) || 15), key = S.mode + '|' + JSON.stringify(sl);
+      if (key !== rk) { rk = key; ra = Date.now(); S.rep = 0; return; }
+      if (!(sec > 0) || S.mode !== 'text' || !sl || !['verse', 'lyrics', 'points'].includes(sl.kind || 'verse')) return;
+      if (Date.now() - ra >= sec * 1000) { ra = Date.now(); S.rep = (S.rep || 0) + 1; broadcast(); }
+    }, 1000); }
   setInterval(() => { const ev = +S.autoEvery; if (S.theme === 'auto' && ev > 0 && Date.now() - autoAt >= ev * 1000) { autoAt = Date.now(); autoI++; broadcast(); } }, 1000);
   const reshow = async () => { if (S.kind === 'verse' && S.passage) { const v = S.slides[S.idx] && S.slides[S.idx][0].n; await showRef(S.passage.ref); const j = S.slides.findIndex(sl => sl.some(x => x.n === v)); if (j > 0) go(j); } };
   $('ver').onchange = () => { S.ver = $('ver').value; save(); if (S.ver !== 'KJV') status((S.ver === 'WEB' ? 'World English Bible' : 'American Standard Version') + ': each book loads from the internet the first time, then works offline.'); reshow(); };
@@ -3061,7 +3083,7 @@ function initControl() {
   S.flyer = (() => { try { return localStorage.getItem(location.pathname + ':flyer') || 'fill'; } catch (e) { return 'fill'; } })(); $('flyer').value = S.flyer;
   $('setBtn').onclick = () => { const d = document.querySelector('.moreset'); d.open = !d.open; };
   $('setClose').onclick = () => { document.querySelector('.moreset').open = false; };
-  const OPTS = { oCol: 'col', oFont: 'font', oAlign: 'align', oShadow: 'shadow', oRef: 'ref', oNum: 'num', oFoot: 'foot', oTr: 'tr', oUp: 'up', oHoly: 'holy', oGlow: 'glow', oDust: 'dust' };
+  const OPTS = { oCol: 'col', oFont: 'font', oAlign: 'align', oShadow: 'shadow', oRef: 'ref', oNum: 'num', oFoot: 'foot', oTr: 'tr', oUp: 'up', oHoly: 'holy', oGlow: 'glow', oDust: 'dust', oRep: 'rep' };
   S.opts = (() => { try { return JSON.parse(localStorage.getItem(location.pathname + ':opts') || '{}'); } catch (e) { return {}; } })();
   if (!S.opts.tr) $('oTr').value = 'auto';
   Object.entries(OPTS).forEach(([id, k]) => { if (S.opts[k]) $(id).value = S.opts[k]; $(id).onchange = () => { S.opts[k] = $(id).value; try { localStorage.setItem(location.pathname + ':opts', JSON.stringify(S.opts)); } catch (e) { } broadcast(); }; });
