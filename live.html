@@ -533,7 +533,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227100418';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227101835';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -589,6 +589,7 @@ function stageInit() {
   ['resize', 'loadedmetadata'].forEach(ev => $('vid').addEventListener(ev, tallCheck)); setInterval(tallCheck, 1500);
   if (QS.get('room')) remoteControl(QS.get('room'));
   // let the studio know this screen is open (the TV window, not the little preview)
+  setInterval(() => live && !PREVIEW && live.postMessage({ t: 'snd', s: slotSound() }), 700);
   setInterval(() => live && live.postMessage({ t: 'ping', build: BUILD, preview: PREVIEW, cam: camStatus, slots: Object.values(slots).map(x => !!x.stream) }), 2000);
   // social media banner: slides in for 15 seconds every few minutes (all screens in step), or when "Show now" is pressed
   setInterval(() => { const sg = S && S.song; $('songT').classList.toggle('on', !!(sg && sg.title && Date.now() - sg.at < 9000)); }, 500);
@@ -757,6 +758,22 @@ setInterval(() => afTick(false), 500);
 let rsT = 0; function restartCrawls() { clearTimeout(rsT); rsT = setTimeout(() => { crawlScr(); crawlAnn(); }, 150); }
 
 
+/* ---------- sound meter for each phone camera (shown on the control page) ---------- */
+let mtrCtx = null; const mtr = new Map();
+function slotSound() {
+  return Object.values(slots).sort((a, b) => a.n - b.n).map(sl => {
+    const st = sl.stream; if (!st) return null;
+    const at = st.getAudioTracks().find(t => t.readyState === 'live'); if (!at) return -1;
+    try {
+      if (!mtrCtx) mtrCtx = new AudioContext();
+      if (mtrCtx.state !== 'running') { mtrCtx.resume().catch(() => { }); return -2; }
+      let m = mtr.get(sl.n);
+      if (!m || m.st !== st) { try { m && m.src.disconnect(); } catch (e) { } const src = mtrCtx.createMediaStreamSource(st), an = mtrCtx.createAnalyser(); an.fftSize = 1024; src.connect(an); m = { st, src, an, buf: new Float32Array(1024) }; mtr.set(sl.n, m); }
+      m.an.getFloatTimeDomainData(m.buf); let sum = 0; for (const v of m.buf) sum += v * v;
+      return Math.min(1, Math.sqrt(sum / m.buf.length) * 6);
+    } catch (e) { return -2; }
+  });
+}
 /* ---------- service part: big animated title when it changes ---------- */
 let segLast = null, segT = 0;
 function segShow(t) { const b = $('segBig'), w = $('segBigT'); w.innerHTML = [...String(t)].map((ch, i) => ch === ' ' ? ' ' : `<i style="animation-delay:${0.25 + i * 0.045}s">${esc(ch)}</i>`).join(''); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }
@@ -1074,6 +1091,7 @@ function studioInit() {
   if (live) live.onmessage = e => {
     const m = e.data || {};
     if (m.t === 'hello') send();
+    if (m.t === 'snd') { slotSnd = m.s || []; sndAt = Date.now(); sndDraw(); }
     if (m.t === 'ping' && !m.preview) { const old = m.build !== BUILD; $('tvOld').hidden = !old; }
     if (m.t === 'ping') { if (!m.preview) tvSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); if (m.slots) { const k = JSON.stringify(m.slots); if (k !== JSON.stringify(slotLive)) { slotLive = m.slots; ST.camLive = m.slots; render(); sendDir(); } } }
   };
@@ -1178,7 +1196,17 @@ function studioInit() {
 }
 function newRoom() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(6)); r.forEach(x => s += a[x % a.length]); return s; }
 const camUrl = n => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?cam=' + slotRoom(ST.cam.room, n || qrSlot);
-let qrSlot = 1, slotLive = [], dirSeen = 0;
+let qrSlot = 1, slotLive = [], dirSeen = 0, slotSnd = [], sndAt = 0;
+function sndHtml(i) {
+  if (Date.now() - sndAt > 5000) return '';
+  const v = slotSnd[i - 1];
+  if (v == null) return '';
+  if (v === -1) return '<span class="snd" style="color:#a33;font-size:12px;font-weight:700">🔇 no sound from this phone</span>';
+  if (v === -2) return '<span class="snd" style="font-size:12px;color:#8a7a64">🎤 sound: click once on the TV window to measure</span>';
+  const bars = Math.round(v * 10), col = v > .85 ? '#c0392b' : v > .08 ? '#2e7d4f' : '#b9a98f';
+  return `<span class="snd" style="font-size:12px;font-weight:800;color:${col}">🎤 ${v > .02 ? 'SOUND' : 'silent'} <span style="letter-spacing:-1px">${'▮'.repeat(bars)}<span style="opacity:.25">${'▮'.repeat(10 - bars)}</span></span></span>`;
+}
+function sndDraw() { document.querySelectorAll('#slotList [data-snd]').forEach(el => { el.innerHTML = sndHtml(+el.dataset.snd); }); }
 const dirUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?director=' + ST.ctl;
 let saveT = 0;
 function changed(soft) { render(); send(); clearTimeout(saveT); saveT = setTimeout(() => store.set('state', ST), soft ? 400 : 0); }
@@ -1236,7 +1264,7 @@ function render() {
   $('roomCode').textContent = slotRoom(ST.cam.room, qrSlot).toUpperCase(); $('camLink').textContent = camUrl();
   $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('Church camera ' + qrSlot + ' link (open on the camera phone): ' + camUrl());
   document.querySelectorAll('#camCount button').forEach(b => b.classList.toggle('on', +b.dataset.n === (+ST.cam.count || 1)));
-  { const n = +ST.cam.count || 1; let h = ''; for (let i = 1; i <= n; i++) { const on = (+ST.cam.active || 1) === i, lv = !!slotLive[i - 1]; h += `<div class="row" style="padding:6px 8px;border:1px solid ${on ? 'var(--ok)' : 'var(--line)'};border-radius:10px;background:${on ? '#eef8f1' : '#fff'}"><b style="font-size:13px">📷 Camera ${i}</b><span class="hint" style="margin:0">${lv ? '🟢 live' : '⚪ waiting'}${on ? ' · ON AIR' : ''}</span><span class="grow"></span><button class="btn sm" data-qr="${i}">QR</button><button class="btn sm ${on ? 'on' : 'gold'}" data-take="${i}">${on ? 'On air' : '▶ Take'}</button></div>`; } $('slotList').innerHTML = h; $('slotList').hidden = n < 2 && false; }
+  { const n = +ST.cam.count || 1; let h = ''; for (let i = 1; i <= n; i++) { const on = (+ST.cam.active || 1) === i, lv = !!slotLive[i - 1]; h += `<div class="row" style="padding:6px 8px;border:1px solid ${on ? 'var(--ok)' : 'var(--line)'};border-radius:10px;background:${on ? '#eef8f1' : '#fff'}"><b style="font-size:13px">📷 Camera ${i}</b><span class="hint" style="margin:0">${lv ? '🟢 live' : '⚪ waiting'}${on ? ' · ON AIR' : ''}</span><span data-snd="${i}">${sndHtml(i)}</span><span class="grow"></span><button class="btn sm" data-qr="${i}">QR</button><button class="btn sm ${on ? 'on' : 'gold'}" data-take="${i}">${on ? 'On air' : '▶ Take'}</button></div>`; } $('slotList').innerHTML = h; $('slotList').hidden = n < 2 && false; }
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (ST.view || 'cam')));
   $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
   document.querySelectorAll('#tallSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (ST.cam.tall === 'fit' ? 'fit' : 'fill')));
