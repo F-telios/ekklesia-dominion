@@ -533,7 +533,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227101835';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227103027';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -768,7 +768,7 @@ function slotSound() {
       if (!mtrCtx) mtrCtx = new AudioContext();
       if (mtrCtx.state !== 'running') { mtrCtx.resume().catch(() => { }); return -2; }
       let m = mtr.get(sl.n);
-      if (!m || m.st !== st) { try { m && m.src.disconnect(); } catch (e) { } const src = mtrCtx.createMediaStreamSource(st), an = mtrCtx.createAnalyser(); an.fftSize = 1024; src.connect(an); m = { st, src, an, buf: new Float32Array(1024) }; mtr.set(sl.n, m); }
+      if (!m || m.st !== st) { try { m && m.src.disconnect(); m && m.el && (m.el.srcObject = null); } catch (e) { } const el = new Audio(); el.srcObject = st; el.volume = 0; el.play().catch(() => { }); const src = mtrCtx.createMediaStreamSource(st), an = mtrCtx.createAnalyser(); an.fftSize = 1024; src.connect(an); m = { st, src, an, el, buf: new Float32Array(1024) }; mtr.set(sl.n, m); }
       m.an.getFloatTimeDomainData(m.buf); let sum = 0; for (const v of m.buf) sum += v * v;
       return Math.min(1, Math.sqrt(sum / m.buf.length) * 6);
     } catch (e) { return -2; }
@@ -930,9 +930,10 @@ async function recOpenSeg() {
   const name = `${REC.base} - ${String(n).padStart(2, '0')}${label ? ' ' + recSafe(label) : ''}${k > 1 || (same && label) ? ' (part ' + k + ')' : ''}.${ext}`;
   const seg = { n, k, label, name, t0: Date.now(), chunks: [], writer: null, q: Promise.resolve(), mr: null };
   try { const dir = await cfgGet('dir'); if (dir && (await dir.queryPermission({ mode: 'readwrite' })) === 'granted') { const fh = await dir.getFileHandle(name, { create: true }); seg.writer = await fh.createWritable(); seg.dirName = dir.name; } } catch (e) { seg.writer = null; }
-  let at = [];
+  let at = []; const sst = recSoundStream();
   if (REC.dst) at = REC.dst.stream.getAudioTracks();
-  else { const st = recSoundStream(); if (st) at = st.getAudioTracks().filter(t => t.readyState === 'live').slice(0, 1); }
+  else if (sst) at = sst.getAudioTracks().filter(t => t.readyState === 'live').slice(0, 1);
+  seg.sst = REC.dst ? null : sst;
   const mr = seg.mr = new MediaRecorder(new MediaStream(REC.vt.concat(at)), Object.assign({ videoBitsPerSecond: 3500000, audioBitsPerSecond: 160000 }, REC.mime ? { mimeType: REC.mime } : {}));
   mr.ondataavailable = e => { if (!e.data || !e.data.size) return; REC.bytes += e.data.size; const d = e.data; if (seg.writer) seg.q = seg.q.then(() => seg.writer.write(d)).catch(err => { REC.err = 'Could not write to the folder: ' + (err && err.message || err); seg.writer = null; seg.chunks.push(d); }); else seg.chunks.push(d); };
   mr.onerror = e => { REC.err = 'Recording error: ' + ((e.error && e.error.message) || 'unknown'); };
@@ -973,7 +974,7 @@ async function recStart(m) {
       try { REC.mic = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, m.mic ? { deviceId: { exact: m.mic } } : {}) }); }
       catch (e) { REC.note = 'No laptop sound: ' + (e.name === 'NotAllowedError' ? 'please allow the microphone for this page.' : 'the chosen input was not found.') + ' Recording the picture only.'; }
     }
-    try {
+    if (laptop) try {
       const ctx = REC.ctx = new AudioContext();
       if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 1000))]);
       if (ctx.state === 'running') {
@@ -993,6 +994,7 @@ async function recStart(m) {
       if (!REC.on || !REC.seg) return;
       recWire();
       const o = REC.opts || {}, max = Math.max(1, +o.mins || 10) * 60000, el = Date.now() - REC.seg.t0, lb = recLabel();
+      if (!REC.dst && REC.seg.sst !== recSoundStream() && recSoundStream() && el > 3000) { recRotate(); return; } // the sound phone reconnected: carry on in a new part with its new sound
       const timed = o.when === 'always' || recPreach(REC.seg.label);
       if (timed && el >= max - 500) recRotate();
       else if (o.byPart !== false && lb && lb !== REC.seg.label && el > 20000) recRotate();
