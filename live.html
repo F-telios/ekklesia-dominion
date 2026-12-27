@@ -308,6 +308,11 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 #camMsg2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,420px);text-align:center;font-size:15px;line-height:1.5;background:rgba(0,0,0,.65);padding:18px;border-radius:14px}
 #camMsg2 h2{margin:0 0 6px;font-size:19px;color:var(--gold2)}
 #rotate{display:none}
+#camLvl{position:absolute;left:12px;right:12px;top:64px;z-index:3;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:12px;font-weight:800;font-size:13px;color:#fff}
+#camLvl .bar{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+#camLvl .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ecc71,#f1c40f 70%,#e74c3c);transition:width .1s}
+#camLvl small{display:block;font-weight:600;font-size:11px;opacity:.85}
+#camAud{max-width:46vw}
 @media (orientation:portrait){#rotate.show{display:block;position:absolute;top:70px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-weight:800;font-size:13px;padding:7px 12px;border-radius:99px;white-space:nowrap}}
 </style>
 </head>
@@ -527,13 +532,15 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <button id="camFlip" hidden>🔄 Switch camera</button>
     <button id="camMic" hidden>🎤 Mic on</button>
     <select id="camQ"><option value="720">720p (smooth)</option><option value="1080">1080p (sharp)</option></select>
+    <select id="camAud" hidden title="Sound input"></select>
     <button id="camStop" hidden>■ Stop</button>
   </div>
+  <div id="camLvl" hidden><span>🎤</span><div style="flex:1"><div class="bar"><i id="camLvlI"></i></div><small id="camLvlT">Sound level</small></div></div>
 </div>
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227103027';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227113044';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -1424,7 +1431,8 @@ function camInit() {
 function camState(t, liveOn) { $('camState').textContent = t; $('camState').className = liveOn ? 'live' : ''; }
 async function getStream() {
   const h = +$('camQ').value, w = h === 1080 ? 1920 : 1280;
-  return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const aud = store.get('aud', ''), ac = Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, aud ? { deviceId: { ideal: aud } } : {});
+  return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30 } }, audio: ac });
 }
 async function camOn(room) {
   $('camStart').disabled = true; camState('STARTING');
@@ -1433,7 +1441,7 @@ async function camOn(room) {
   camStream.getAudioTracks().forEach(t => t.enabled = camMicOn);
   $('camVid').srcObject = camStream; $('camMsg2').hidden = true;
   $('camStart').hidden = true; $('camFlip').hidden = false; $('camMic').hidden = false; $('camStop').hidden = false;
-  keepAwake();
+  keepAwake(); audList(); audMeter();
   try { await loadScript(PEERJS); } catch (e) { camState('NO INTERNET'); return; }
   openPeer(room);
 }
@@ -1496,13 +1504,52 @@ async function flip() {
   catch (e) { camFacing = camFacing === 'environment' ? 'user' : 'environment'; try { await swapTracks(await getStream()); } catch (x) { } }
 }
 async function restartStream() { try { camStream.getVideoTracks().forEach(t => t.stop()); await swapTracks(await getStream()); } catch (e) { } }
+// ---- phone: choose the sound input (mixer cord) and show its level ----
+async function audList() {
+  try {
+    const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+    const cur = camStream && camStream.getAudioTracks()[0] ? (camStream.getAudioTracks()[0].getSettings().deviceId || '') : '';
+    const sel = $('camAud');
+    sel.innerHTML = ds.map((d, i) => `<option value="${esc(d.deviceId)}">🎤 ${esc(d.label || ('Sound input ' + (i + 1)))}</option>`).join('');
+    if (cur) sel.value = cur;
+    sel.hidden = ds.length < 2;
+    // first time: prefer a cord / USB input if the phone lists one
+    if (!store.get('aud', '') && !store.get('audPicked', false)) {
+      const ext = ds.find(d => /usb|headset|wired|line|external|aux|jack|3\.5|adapter|interface|mixer/i.test(d.label || ''));
+      if (ext && ext.deviceId !== cur) { store.set('aud', ext.deviceId); store.set('audPicked', true); await audSwap(); return; }
+    }
+    sel.onchange = async () => { store.set('aud', sel.value); store.set('audPicked', true); await audSwap(); };
+  } catch (e) { }
+}
+async function audSwap() {
+  try { camStream && camStream.getTracks().forEach(t => t.stop()); await swapTracks(await getStream()); audMeter(); audList(); } catch (e) { $('camLvlT').textContent = 'Could not use that sound input: ' + (e.message || e.name); }
+}
+let audCtx = null, audAn = null, audSrcSt = null, audTimer = 0, audLoud = 0;
+function audMeter() {
+  try {
+    if (!camStream || !camStream.getAudioTracks().length) { $('camLvl').hidden = false; $('camLvlT').textContent = 'No microphone: allow the microphone for this page'; return; }
+    if (!audCtx) audCtx = new AudioContext();
+    audCtx.resume().catch(() => { });
+    if (audSrcSt !== camStream) { const src = audCtx.createMediaStreamSource(camStream); audAn = audCtx.createAnalyser(); audAn.fftSize = 1024; src.connect(audAn); audSrcSt = camStream; }
+    $('camLvl').hidden = false;
+    const buf = new Float32Array(1024);
+    clearInterval(audTimer);
+    audTimer = setInterval(() => {
+      if (!audAn) return; audAn.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v;
+      const lv = Math.min(1, Math.sqrt(sum / buf.length) * 6); $('camLvlI').style.width = Math.round(lv * 100) + '%';
+      if (lv > 0.03) audLoud = Date.now();
+      const lab = (camStream.getAudioTracks()[0] || {}).label || 'microphone';
+      $('camLvlT').textContent = Date.now() - audLoud < 4000 ? 'Sound coming in from: ' + lab : 'Silent from "' + lab + '". If the cord is plugged in and music is playing, choose another input above, or the cord needs a mic (TRRS / USB-C) adapter.';
+    }, 120);
+  } catch (e) { }
+}
 function camOff() {
   calls.forEach(c => { try { c.close(); } catch (e) { } }); calls.clear();
   if (camPeerP) { try { camPeerP.destroy(); } catch (e) { } camPeerP = null; }
   camStream && camStream.getTracks().forEach(t => t.stop()); camStream = null; $('camVid').srcObject = null;
   try { wake && wake.release(); } catch (e) { } wake = null;
   $('camStart').hidden = false; $('camStart').disabled = false; $('camFlip').hidden = true; $('camMic').hidden = true; $('camStop').hidden = true;
-  $('camMsg2').hidden = false; $('camMsg2').innerHTML = '<h2>Camera stopped</h2>Tap Start camera to go live again.'; camState('OFF');
+  $('camMsg2').hidden = false; $('camMsg2').innerHTML = '<h2>Camera stopped</h2>Tap Start camera to go live again.'; camState('OFF'); clearInterval(audTimer); $('camLvl').hidden = true; $('camAud').hidden = true;
 }
 
 /* ===================================================================== */
