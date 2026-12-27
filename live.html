@@ -375,7 +375,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
           <label class="opt"><input type="checkbox" id="camMirror"> Mirror</label>
         </div>
         <div style="margin-top:10px"><b style="font-size:13px">Phone held upright:</b>
-          <div class="seg" id="tallSeg" style="margin-top:6px"><button data-t="fit">Whole picture (soft sides)</button><button data-t="fill">Fill the screen (zoom in)</button></div></div>
+          <div class="seg" id="tallSeg" style="margin-top:6px"><button data-t="fill">Fill the screen</button><button data-t="fit">Whole picture (soft sides)</button></div></div>
         <div style="margin-top:10px"><b style="font-size:13px">Picture turned the wrong way?</b> <span class="hint">(phone's auto-rotate off)</span>
           <div class="seg" id="rotSeg" style="margin-top:6px"><button data-r="0">Normal</button><button data-r="90">↻ Turn right</button><button data-r="270">↺ Turn left</button><button data-r="180">⟲ Upside down</button></div></div>
         <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
@@ -664,7 +664,7 @@ function showVideo(stream) {
   $('noCam').hidden = true; camStatus = 'live';
   stream.getVideoTracks().forEach(t => t.onended = () => { if (curVideo === stream) lostVideo('The camera stopped.'); });
 }
-const tallFill = () => !!(S && S.cam && S.cam.tall === 'fill');
+const tallFill = () => !(S && S.cam && S.cam.tall === 'fit');
 const camRot = () => { const r = ((+(S && S.cam && S.cam.rot) || 0) % 360 + 360) % 360; return [0, 90, 180, 270].includes(r) ? r : 0; };
 function vidShape() { const v = $('vid'), q = camRot() % 180 === 90; return { w: q ? v.videoHeight : v.videoWidth, h: q ? v.videoWidth : v.videoHeight }; }
 function tallCheck() { const v = $('vid'), sh = vidShape(); $('stage').classList.toggle('tall', !!(curVideo && v.videoWidth && sh.h > sh.w) && !tallFill()); }
@@ -1013,7 +1013,7 @@ function render() {
   { const n = +ST.cam.count || 1; let h = ''; for (let i = 1; i <= n; i++) { const on = (+ST.cam.active || 1) === i, lv = !!slotLive[i - 1]; h += `<div class="row" style="padding:6px 8px;border:1px solid ${on ? 'var(--ok)' : 'var(--line)'};border-radius:10px;background:${on ? '#eef8f1' : '#fff'}"><b style="font-size:13px">📷 Camera ${i}</b><span class="hint" style="margin:0">${lv ? '🟢 live' : '⚪ waiting'}${on ? ' · ON AIR' : ''}</span><span class="grow"></span><button class="btn sm" data-qr="${i}">QR</button><button class="btn sm ${on ? 'on' : 'gold'}" data-take="${i}">${on ? 'On air' : '▶ Take'}</button></div>`; } $('slotList').innerHTML = h; $('slotList').hidden = n < 2 && false; }
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (ST.view || 'cam')));
   $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
-  document.querySelectorAll('#tallSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (ST.cam.tall || 'fit')));
+  document.querySelectorAll('#tallSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (ST.cam.tall === 'fit' ? 'fit' : 'fill')));
   document.querySelectorAll('#rotSeg button').forEach(b => b.classList.toggle('on', +b.dataset.r === (+ST.cam.rot || 0)));
   $('follow').checked = ST.follow;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === ST.scr.style));
