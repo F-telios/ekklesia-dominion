@@ -162,6 +162,44 @@ html.hidecur #stage{cursor:none}
 #ann .clock{flex:none;display:flex;align-items:center;padding:0 1.4cqw;font-weight:800;font-size:calc(2.6cqh * var(--as));background:rgba(0,0,0,.35)}
 #liveDot{position:absolute;top:3.6cqh;left:2.6cqw;display:none;align-items:center;gap:.6cqw;background:var(--red);color:#fff;font-weight:900;font-size:2cqh;letter-spacing:.2cqh;padding:.6cqh 1cqw;border-radius:.6cqh}
 #liveDot.on{display:flex}
+/* ---- professional extras ---- */
+#stage[data-look=warm] #vid{filter:saturate(1.15) sepia(.12) contrast(1.05) brightness(1.03)}
+#stage[data-look=vivid] #vid{filter:saturate(1.4) contrast(1.1)}
+#stage[data-look=cinema] #vid{filter:contrast(1.15) saturate(.88) brightness(.96)}
+#stage[data-look=bw] #vid{filter:grayscale(1) contrast(1.12)}
+#vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%);opacity:0;transition:opacity .5s;z-index:1}
+#stage[data-look=cinema] #vign{opacity:1}
+#bugLoc{position:absolute;right:2.6cqw;top:14.5cqh;text-align:right;font-weight:800;font-size:1.9cqh;letter-spacing:.2cqh;text-transform:uppercase;color:#fff;text-shadow:0 .2cqh 1cqh rgba(0,0,0,.9);opacity:0;transition:opacity .5s;pointer-events:none;line-height:1.4}
+#bugLoc.on{opacity:1}#bugLoc i{font-style:normal;color:var(--gold2)}
+#stage.half #bugLoc{top:17cqh}
+#give{position:absolute;right:2.6cqw;bottom:13cqh;min-width:30cqw;background:linear-gradient(160deg,rgba(28,17,8,.95),rgba(58,34,16,.92));border:.3cqh solid var(--gold);border-radius:2cqh;padding:1.8cqh 2.4cqw;color:#fff;box-shadow:0 1.5cqh 5cqh rgba(0,0,0,.55);transform:translateX(130%);transition:transform .7s cubic-bezier(.2,.8,.2,1);z-index:5}
+#give.on{transform:none}
+#give small{display:block;font-size:1.8cqh;letter-spacing:.35cqh;font-weight:900;color:var(--gold2)}
+#give b{display:block;font-size:6cqh;font-weight:900;letter-spacing:.4cqh;margin:.4cqh 0}
+#give span{display:block;font-size:2.4cqh;font-weight:700;opacity:.92}
+#give em{display:block;font-style:normal;font-size:2cqh;color:var(--gold2);margin-top:.6cqh}
+#scene{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--band),#0b0603 75%)}
+#scene.on{display:flex;animation:scIn .8s ease}
+@keyframes scIn{from{opacity:0}to{opacity:1}}
+#scene::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent,rgba(233,185,73,.16),transparent 30%,rgba(233,185,73,.1),transparent 60%);animation:scSpin 18s linear infinite}
+@keyframes scSpin{to{transform:rotate(360deg)}}
+#scene>*{position:relative}
+#scene img{width:22cqh;height:22cqh;border-radius:50%;background:#fff;box-shadow:0 0 6cqh rgba(233,185,73,.55);animation:scPulse 3s ease-in-out infinite}
+@keyframes scPulse{50%{transform:scale(1.06);box-shadow:0 0 10cqh rgba(233,185,73,.8)}}
+#scene .sct{font-size:7cqh;font-weight:900;letter-spacing:.3cqh;margin-top:4cqh;text-transform:uppercase;max-width:86cqw}
+#scene .scc{font-size:13cqh;font-weight:900;color:var(--gold2);letter-spacing:.6cqh;margin-top:2cqh;font-variant-numeric:tabular-nums}
+#scene .scs{font-size:3cqh;font-weight:700;opacity:.85;margin-top:2cqh;max-width:80cqw}
+#scene .scn{font-size:2.4cqh;letter-spacing:.5cqh;color:var(--gold);font-weight:900;margin-top:1.5cqh;text-transform:uppercase}
+#sting{position:absolute;inset:0;z-index:19;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0}
+#sting.go{animation:stFade .9s ease}
+#sting::before{content:"";position:absolute;top:-20%;bottom:-20%;width:160%;left:-180%;background:linear-gradient(100deg,transparent,var(--gold) 20%,var(--gold2) 50%,var(--gold) 80%,transparent);transform:skewX(-18deg)}
+#sting.go::before{animation:stSweep .9s cubic-bezier(.6,0,.4,1)}
+#sting img{width:18cqh;height:18cqh;border-radius:50%;background:#fff;opacity:0;transform:scale(.4)}
+#sting.go img{animation:stLogo .9s ease}
+@keyframes stFade{0%,100%{opacity:1}}
+@keyframes stSweep{from{left:-180%}to{left:120%}}
+@keyframes stLogo{0%{opacity:0;transform:scale(.4)}40%,60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
+
 #segTag{position:absolute;left:2.6cqw;top:3.6cqh;display:flex;align-items:center;gap:1cqw;padding:1cqh 2.2cqw 1cqh 1.4cqw;border-radius:1.4cqh;background:linear-gradient(90deg,rgba(20,10,3,.92),rgba(20,10,3,.75));border-left:.6cqh solid var(--gold);box-shadow:0 1cqh 4cqh rgba(0,0,0,.45);color:#fff;transform:translateX(-130%);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .3s;z-index:4}
 #segTag.on{transform:none}#segTag small{font-size:1.7cqh;letter-spacing:.3cqh;color:var(--gold2);font-weight:800}#segTag b{font-size:3.2cqh;font-weight:900;letter-spacing:.1cqh;text-transform:uppercase}
 #stage.live-on #segTag{top:9cqh}#stage:has(#songT.on) #segTag,#stage.af-on #segTag{opacity:0}
@@ -263,6 +301,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <video id="vidBg" autoplay playsinline muted aria-hidden="true"></video>
     <video id="vid" autoplay playsinline muted></video>
     <div id="noCam" class="intro"><div class="fly"><div class="orbit"><div class="coin"><div class="face f"><img src="icon-512.png" alt=""></div><div class="edge" style="--z:-13"></div><div class="edge" style="--z:-12"></div><div class="edge" style="--z:-11"></div><div class="edge" style="--z:-10"></div><div class="edge" style="--z:-9"></div><div class="edge" style="--z:-8"></div><div class="edge" style="--z:-7"></div><div class="edge" style="--z:-6"></div><div class="edge" style="--z:-5"></div><div class="edge" style="--z:-4"></div><div class="edge" style="--z:-3"></div><div class="edge" style="--z:-2"></div><div class="edge" style="--z:-1"></div><div class="edge" style="--z:0"></div><div class="edge" style="--z:1"></div><div class="edge" style="--z:2"></div><div class="edge" style="--z:3"></div><div class="edge" style="--z:4"></div><div class="edge" style="--z:5"></div><div class="edge" style="--z:6"></div><div class="edge" style="--z:7"></div><div class="edge" style="--z:8"></div><div class="edge" style="--z:9"></div><div class="edge" style="--z:10"></div><div class="edge" style="--z:11"></div><div class="edge" style="--z:12"></div><div class="edge" style="--z:13"></div><div class="face b"><img src="icon-512.png" alt=""></div></div><div class="ring"></div><div class="ring r2"></div></div></div><h2>The Ekklesia Dominion</h2><p>Heralding the dominion of Christ through the Ekklesia</p><small id="camMsg"></small></div>
+    <div id="vign"></div>
     <div id="liveDot">LIVE</div>
     <div id="segTag"><small>NOW</small><b id="segTxt"></b></div>
     <div id="songT"><span class="ic">🎵</span><span><small>NOW SINGING</small><b id="songTxt"></b></span></div>
@@ -270,6 +309,10 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
     <div id="nameStrip" class="lt"><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
     <div id="scr" class="lt"><div class="tag"><span>📖</span><span id="scrRef"></span><span id="scrPage" style="margin-left:auto;opacity:.6;font-size:.75em"></span></div><div class="body"><div class="track" id="scrTrack"></div></div></div>
+    <div id="bugLoc"></div>
+    <div id="give"><small>✦ GIVE · MOBILE MONEY</small><b id="giveNum"></b><span id="giveName"></span><em id="giveNote"></em></div>
+    <div id="sting"><img src="icon-192.png" alt=""></div>
+    <div id="scene"><img src="icon-512.png" alt=""><div class="sct" id="scT"></div><div class="scc" id="scC"></div><div class="scs" id="scS"></div><div class="scn">The Ekklesia Dominion</div></div>
     <div id="annFull"><div class="afBlur"></div><img class="afImg" alt=""><div class="afText"><div class="afHead"><img src="icon-192.png" alt=""><span>ANNOUNCEMENTS</span></div><h2 id="afTitle"></h2><p id="afBody"></p></div><div class="afDots" id="afDots"></div></div>
     <div id="ann"><div class="tag">ANNOUNCEMENTS</div><div class="body"><div class="track" id="annTrack"></div></div><div class="clock" id="clock"></div></div>
   </div>
@@ -314,6 +357,24 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <div class="row" id="segBtns" style="flex-wrap:wrap;gap:6px"></div>
         <div class="row" style="margin-top:8px"><input id="segIn" placeholder="Or type your own, e.g. Special number by the choir" style="flex:1"><button class="btn sm gold" id="segGo">Show</button></div>
         <div class="hint" id="segNow" style="margin-top:6px"></div>
+      </div>
+
+      <div class="card" id="proCard">
+        <h3>✨ Professional look</h3>
+        <b style="font-size:13px">Full screens</b>
+        <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px"><button class="btn sm" id="scSoon">⏳ Starting soon</button><label class="hint">service starts at <input type="time" id="scAt" style="width:auto"></label><button class="btn sm" id="scEnd">🙏 Thank-you screen</button><button class="btn sm red" id="scOff">✕ Back to live</button></div>
+        <div class="row" style="margin-top:6px"><input id="scSoonT" placeholder="Starting soon title" style="flex:1"><input id="scEndT" placeholder="Thank-you title" style="flex:1"></div>
+        <input id="scSub" placeholder="Line under it, e.g. Follow us on Facebook &amp; YouTube: The Ekklesia Dominion" style="width:100%;margin-top:6px">
+        <b style="font-size:13px;display:block;margin-top:12px">Give card (Mobile Money)<span class="grow"></span></b>
+        <div class="row" style="margin-top:6px"><input id="gvNum" placeholder="MoMo number" style="flex:1"><input id="gvName" placeholder="Account name" style="flex:1.4"></div>
+        <div class="row" style="margin-top:6px"><input id="gvNote" placeholder="Note, e.g. Reference: Tithe / Offering" style="flex:1"><button class="btn sm gold" id="gvBtn">Show</button></div>
+        <b style="font-size:13px;display:block;margin-top:12px">Picture look</b>
+        <div class="seg" id="lookSeg" style="margin-top:6px"><button data-l="none">Natural</button><button data-l="warm">Warm</button><button data-l="vivid">Vivid</button><button data-l="cinema">Cinematic</button><button data-l="bw">Black &amp; white</button></div>
+        <b style="font-size:13px;display:block;margin-top:12px">When switching cameras</b>
+        <div class="seg" id="trSeg" style="margin-top:6px"><button data-t="fade">Quick fade</button><button data-t="sting">Gold logo sweep</button></div>
+        <b style="font-size:13px;display:block;margin-top:12px">Location &amp; date under the logo</b>
+        <div class="row" style="margin-top:6px"><input id="locIn" placeholder="e.g. Live from Airport Ridge, Takoradi" style="flex:1"><label class="opt"><input type="checkbox" id="locDate"> Date</label><button class="btn sm" id="locBtn">Show</button></div>
+        <div class="hint" style="margin-top:8px">The picture look also goes into the recording.</div>
       </div>
 
       <div class="card" id="recCard">
@@ -449,7 +510,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227094106';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227094604';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -588,6 +649,7 @@ function applyState(s) {
   $('socTxt').textContent = (s.soc && s.soc.text) || '';
   $('songTxt').textContent = (s.song && s.song.title) || '';
   { const sg = s.seg || {}; $('segTxt').textContent = sg.text || ''; $('segTag').classList.toggle('on', !!(sg.on && sg.text)); }
+  proApply(s);
   { const zm = s.zoom || {}, hw = Math.max(1, +zm.hw || 1), z = Math.max(1, +zm.z || 1), d = Math.max(1, z / hw), lim = (1 - 1 / d) / 2 * 100;
     const tx = Math.max(-1, Math.min(1, +zm.x || 0)) * lim, ty = Math.max(-1, Math.min(1, +zm.y || 0)) * lim;
     const rt = camRot(); $('vid').classList.toggle('r90', rt % 180 === 90); $('vidBg') && $('vidBg').classList.toggle('r90', rt % 180 === 90); $('vidBg') && ($('vidBg').style.transform = rt ? `rotate(${rt}deg)` : '');
@@ -668,6 +730,33 @@ function afTick(force) {
 setInterval(() => afTick(false), 500);
 let rsT = 0; function restartCrawls() { clearTimeout(rsT); rsT = setTimeout(() => { crawlScr(); crawlAnn(); }, 150); }
 
+
+/* ---------- professional extras on the stage ---------- */
+const LOOKS = { none: 'none', warm: 'saturate(1.15) sepia(.12) contrast(1.05) brightness(1.03)', vivid: 'saturate(1.4) contrast(1.1)', cinema: 'contrast(1.15) saturate(.88) brightness(.96)', bw: 'grayscale(1) contrast(1.12)' };
+const proOf = s => (s && s.pro) || {};
+function proApply(s) {
+  const pr = proOf(s), stage = $('stage'), g = pr.give || {};
+  stage.dataset.look = LOOKS[pr.look] ? pr.look : 'none';
+  $('giveNum').textContent = g.num || ''; $('giveName').textContent = g.name || ''; $('giveNote').textContent = g.note || ''; $('giveNote').hidden = !g.note;
+  $('give').classList.toggle('on', !!(g.on && g.num));
+  $('scT').textContent = pr.scene === 'end' ? (pr.endTitle || 'Thank you for worshipping with us') : (pr.soonTitle || 'Service starts soon');
+  $('scS').textContent = pr.sub || ''; $('scS').hidden = !pr.sub;
+  $('scene').classList.toggle('on', pr.scene === 'soon' || pr.scene === 'end');
+  proTick();
+}
+function proTick() {
+  const pr = proOf(S);
+  if (pr.scene === 'soon') {
+    let t = '';
+    if (pr.soonAt) { const [h, m] = pr.soonAt.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); let left = Math.round((d - Date.now()) / 1000); if (left < -3600) { d.setDate(d.getDate() + 1); left = Math.round((d - Date.now()) / 1000); } t = left > 0 ? (left >= 3600 ? Math.floor(left / 3600) + ':' : '') + String(Math.floor(left / 60) % 60).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'STARTING NOW'; }
+    $('scC').textContent = t; $('scC').hidden = !t;
+  } else $('scC').hidden = true;
+  const on = !!(pr.locOn && (pr.loc || pr.date));
+  if (on) { const dt = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); $('bugLoc').innerHTML = (pr.loc ? esc(pr.loc) : '') + (pr.date ? (pr.loc ? '<br>' : '') + '<i>' + esc(dt) + '</i>' : ''); }
+  $('bugLoc').classList.toggle('on', on);
+}
+setInterval(proTick, 1000);
+function proSting() { const st = $('sting'); st.classList.remove('go'); void st.offsetWidth; st.classList.add('go'); }
 /* ---------- camera feed on the stage ---------- */
 let camStatus = 'none', camPeer = null, camRetry = 0, localStream = null, camCall = null;
 function camMsg(t) { $('camMsg').textContent = t || ''; }
@@ -711,9 +800,9 @@ async function startLocal(device) {
 const slotRoom = (room, n) => n > 1 ? room + '-' + n : room;
 let slots = {}, activeSlot = 1;
 function showSlot(n, msg) {
-  activeSlot = n; const sl = slots[n];
-  const v = $('vid'); v.style.opacity = 0;
-  setTimeout(() => { if (sl && sl.stream) { showVideo(sl.stream); camMsg(''); } else lostVideo(msg || ('Waiting for camera ' + n + '… open its link on the phone and tap Start camera.')); v.style.opacity = 1; }, 180);
+  activeSlot = n; const sl = slots[n], sweep = proOf(S).trans === 'sting';
+  const v = $('vid'); if (sweep) proSting(); else v.style.opacity = 0;
+  setTimeout(() => { if (sl && sl.stream) { showVideo(sl.stream); camMsg(''); } else lostVideo(msg || ('Waiting for camera ' + n + '… open its link on the phone and tap Start camera.')); v.style.opacity = 1; }, sweep ? 420 : 180);
 }
 async function startPhone(room, count) {
   camStatus = 'waiting'; camMsg('Waiting for the phone… open the camera link on the phone and tap Start camera.');
@@ -765,7 +854,8 @@ function recDraw() {
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   if (curVideo && v.videoWidth) {
     const rt = camRot(), sh = vidShape();
-    const put = (k, blur) => { g.save(); if (blur) g.filter = 'blur(40px) brightness(.5)'; g.translate(c.width / 2, c.height / 2); g.rotate(rt * Math.PI / 180); const w = v.videoWidth * k, h = v.videoHeight * k; g.drawImage(v, -w / 2, -h / 2, w, h); g.restore(); };
+    const lk = LOOKS[proOf(S).look] || 'none';
+    const put = (k, blur) => { g.save(); g.filter = blur ? 'blur(40px) brightness(.5)' : lk; g.translate(c.width / 2, c.height / 2); g.rotate(rt * Math.PI / 180); const w = v.videoWidth * k, h = v.videoHeight * k; g.drawImage(v, -w / 2, -h / 2, w, h); g.restore(); };
     const cov = Math.max(c.width / sh.w, c.height / sh.h);
     if (sh.h > sh.w && !tallFill()) { put(cov * 1.1, true); put(Math.min(c.width / sh.w, c.height / sh.h), false); }
     else put(cov, false);
@@ -921,6 +1011,27 @@ function studioInit() {
     $('segIn').onkeydown = e => { if (e.key === 'Enter') $('segGo').click(); };
     $('segHide').onclick = () => { ST.seg = Object.assign({}, ST.seg, { on: false }); changed(); };
   }
+  {
+    const dflt = { scene: '', soonAt: '', soonTitle: 'Service starts soon', endTitle: 'Thank you for worshipping with us', sub: '', give: { on: false, num: '', name: '', note: '' }, look: 'none', trans: 'fade', loc: P === 'icc' ? 'Live from Elmina' : 'Live from Airport Ridge, Takoradi', locOn: false, date: true };
+    ST.pro = Object.assign(dflt, ST.pro || {}); ST.pro.give = Object.assign(dflt.give, ST.pro.give || {});
+    const pr = ST.pro, upd = () => changed();
+    $('scAt').value = pr.soonAt || ''; $('scSoonT').value = pr.soonTitle; $('scEndT').value = pr.endTitle; $('scSub').value = pr.sub;
+    $('gvNum').value = pr.give.num; $('gvName').value = pr.give.name; $('gvNote').value = pr.give.note;
+    $('locIn').value = pr.loc; $('locDate').checked = !!pr.date;
+    const texts = () => { pr.soonAt = $('scAt').value; pr.soonTitle = $('scSoonT').value; pr.endTitle = $('scEndT').value; pr.sub = $('scSub').value; };
+    ['scAt', 'scSoonT', 'scEndT', 'scSub'].forEach(id => $(id).oninput = () => { texts(); upd(); });
+    $('scSoon').onclick = () => { texts(); pr.scene = 'soon'; upd(); };
+    $('scEnd').onclick = () => { texts(); pr.scene = 'end'; upd(); };
+    $('scOff').onclick = () => { pr.scene = ''; upd(); };
+    const gv = () => { pr.give.num = $('gvNum').value.trim(); pr.give.name = $('gvName').value.trim(); pr.give.note = $('gvNote').value.trim(); };
+    ['gvNum', 'gvName', 'gvNote'].forEach(id => $(id).oninput = () => { gv(); upd(); });
+    $('gvBtn').onclick = () => { gv(); if (!pr.give.on && !pr.give.num) { $('gvNum').focus(); return; } pr.give.on = !pr.give.on; upd(); };
+    document.querySelectorAll('#lookSeg button').forEach(b => b.onclick = () => { pr.look = b.dataset.l; upd(); });
+    document.querySelectorAll('#trSeg button').forEach(b => b.onclick = () => { pr.trans = b.dataset.t; upd(); });
+    $('locIn').oninput = () => { pr.loc = $('locIn').value; upd(); };
+    $('locDate').onchange = () => { pr.date = $('locDate').checked; upd(); };
+    $('locBtn').onclick = () => { pr.loc = $('locIn').value; pr.locOn = !pr.locOn; upd(); };
+  }
   // scripture
   $('follow').onchange = () => { ST.follow = $('follow').checked; changed(); };
   $('refGo').onclick = typedRef; $('refIn').onkeydown = e => { if (e.key === 'Enter') typedRef(); };
@@ -1040,6 +1151,7 @@ function render() {
   $('camSound').checked = ST.cam.sound; $('camMirror').checked = ST.cam.mirror;
   document.querySelectorAll('#tallSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (ST.cam.tall === 'fit' ? 'fit' : 'fill')));
   document.querySelectorAll('#rotSeg button').forEach(b => b.classList.toggle('on', +b.dataset.r === (+ST.cam.rot || 0)));
+  { const pr = ST.pro || {}; ['scSoon', 'scEnd'].forEach(id => $(id).classList.toggle('on', pr.scene === (id === 'scSoon' ? 'soon' : 'end'))); $('gvBtn').textContent = pr.give && pr.give.on ? 'Hide' : 'Show'; $('gvBtn').className = 'btn sm ' + (pr.give && pr.give.on ? 'on' : 'gold'); document.querySelectorAll('#lookSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === (pr.look || 'none'))); document.querySelectorAll('#trSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (pr.trans || 'fade'))); $('locBtn').textContent = pr.locOn ? 'Hide' : 'Show'; $('locBtn').className = 'btn sm' + (pr.locOn ? ' on' : ''); }
   { const sg = ST.seg || {}; document.querySelectorAll('#segBtns button').forEach(b => b.classList.toggle('on', !!(sg.on && b.dataset.seg === sg.text))); $('segNow').innerHTML = sg.on && sg.text ? '<b>On screen:</b> NOW · ' + esc(sg.text.toUpperCase()) : 'Nothing showing.'; $('segHide').hidden = !(sg.on && sg.text); }
   $('follow').checked = ST.follow;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === ST.scr.style));
