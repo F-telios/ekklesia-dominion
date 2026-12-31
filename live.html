@@ -594,7 +594,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231200000';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231210000';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -1214,7 +1214,7 @@ function mvInitStudio() {
 /* ---------- voice announcements: the laptop reads typed words, or plays your own recorded voice ---------- */
 const VA_MSG = 'Hello, and welcome to ' + CHURCH + '. This is our {service}. Church starts in {minutes}.';
 const VA_ZERO = 'It is time. Our {service} is starting now. Please take your seats.';
-const VA_TX = {"fr": {"msg": "Bonjour, et bienvenue à The Ekklesia Dominion. Voici notre {service}. Le culte commence dans {minutes}.", "zero": "C'est l'heure. Notre {service} commence maintenant. Veuillez vous asseoir."}, "tw": {"msg": "Akwaaba! Yɛma mo akwaaba ba The Ekklesia Dominion. Ɛnnɛ yɛreyɛ yɛn {service}. Asɔre bɛhyɛ aseɛ wɔ {minutes} mu.", "zero": "Berɛ no aso. Yɛn {service} rehyɛ aseɛ seesei. Yɛsrɛ mo, montena ase."}, "fa": {"msg": "Akwaaba! Yɛma hom akwaaba ba The Ekklesia Dominion. Ndɛ yɛreyɛ hɛn {service}. Asɔr bɛhyɛ ase wɔ {minutes} mu.", "zero": "Ber no aso. Hɛn {service} refi ase seseiara. Yɛsrɛ hom, hom ntsena ase."}};
+const VA_TX = {"fr": {"msg": "Bonjour, et bienvenue à The Ekklesia Dominion. Voici notre {service}. Le culte commence dans {minutes}.", "zero": "C'est l'heure. Notre {service} commence maintenant. Veuillez vous asseoir."}, "tw": {"msg": "Akwaaba! Yɛma mo akwaaba ba The Ekklesia Dominion. Ɛnnɛ yɛreyɛ yɛn {service}. Asɔre bɛhyɛ aseɛ wɔ {minutes} mu.", "zero": "Berɛ no aso. Yɛn {service} rehyɛ aseɛ seesei. Yɛsrɛ mo, montena ase."}, "fa": {"msg": "Akwaaba, yɛma hom akwaaba ba The Ekklesia Dominion. Ndɛ yɛreyɛ hɛn {service}. Asɔr no bɛhyɛ ase wɔ {minutes} mu.", "zero": "Ber no aso, hɛn {service} refi ase seseiara. Yɛsrɛ hom, hom ntsena ase."}};
 const VA_LANG = {
   en: { name: 'English', flag: '🇬🇧' },
   fr: { name: 'Français', flag: '🇫🇷', eve: 'veillée de nuit du 31 décembre', svc: d => 'culte du ' + ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][d] },
@@ -1225,6 +1225,9 @@ const VA = { cfg: null, clips: [], run: 0, busy: false, ctx: null, node: null, r
 function vaInit() {
   const c = VA.cfg = Object.assign({ msg: VA_MSG, zero: VA_ZERO, svc: '', slots: [30, 15, 10, 5], auto: false, target: 0, fired: [], voice: '', rate: 0.9, vol: 1, chime: true, twice: false, show: true, langs: ['en'], tx: {} }, store.get('va', {}));
   ['fr', 'tw', 'fa'].forEach(l => { c.tx[l] = Object.assign({ svc: '' }, VA_TX[l], c.tx[l] || {}); });
+  // the Fante wording was improved: bring an untouched older copy up to date
+  if (/^Akwaaba! Yɛma hom akwaaba ba The Ekklesia Dominion\. Ndɛ yɛreyɛ hɛn \{service\}\. Asɔr bɛhyɛ ase wɔ \{minutes\} mu\.$/.test(c.tx.fa.msg)) c.tx.fa.msg = VA_TX.fa.msg;
+  if (/^Ber no aso\. Hɛn \{service\} refi ase seseiara\./.test(c.tx.fa.zero)) c.tx.fa.zero = VA_TX.fa.zero;
   const langs = () => { const a = ['en', 'fr', 'tw', 'fa'].filter(l => c.langs.includes(l)); return a.length ? a : ['en']; };
   const keep = () => store.set('va', c), sleep = ms => new Promise(r => setTimeout(r, ms));
   const say = (t, err) => { $('vaSt').textContent = t || ''; $('vaSt').className = 'status' + (err ? ' err' : ''); const b = $('vaToast'); b.textContent = (err ? '⚠ ' : '') + (t || ''); b.style.borderColor = err ? '#ff6b57' : ''; b.hidden = !t; clearTimeout(VA.toastT); if (t && !VA.busy) VA.toastT = setTimeout(() => { b.hidden = true; }, err ? 9000 : 3500); };
@@ -1256,7 +1259,7 @@ function vaInit() {
   const pickVoice = () => { const vs = voices(); return vs.find(v => v.voiceURI === c.voice) || vs.slice().sort((a, b) => rank(a) - rank(b))[0] || null; };
   /* the page's own voices: common sentences are ready-made files; other words are made on this laptop by a helper (downloaded once per language) */
   const slug = t => t.toLowerCase().replace(/ɛ/g, 'e').replace(/ɔ/g, 'o').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), made = new Map(); let winBad = false, jobN = 0; const helpers = {}, jobs = new Map();
-  const eng = () => /^k:/.test(c.voice) ? c.voice.slice(2) : 'af_heart', dirOf = l => l === 'en' ? 'en-' + eng() : l === 'tw' ? 'tw-asante' : l, winVoice = l => l === 'en' && c.voice && !/^k:/.test(c.voice) && !winBad;
+  const eng = () => /^k:/.test(c.voice) ? c.voice.slice(2) : 'af_heart', dirOf = l => l === 'en' ? 'en-' + eng() : l === 'tw' ? 'tw-asante' : l === 'fa' ? 'fa-fante' : l, winVoice = l => l === 'en' && c.voice && !/^k:/.test(c.voice) && !winBad;
   /* each language is one small file (about 1 MB): downloaded once, kept on this laptop, and carried on from where it stopped if the internet drops */
   const PACKV = '3', packs = {}, packSt = {};
   const openPack = u => { const dv = new DataView(u.buffer, u.byteOffset); if (u.length < 8 || String.fromCharCode(...u.subarray(0, 4)) !== 'EKDV') throw new Error('bad file'); const h = dv.getUint32(4, true), idx = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + h))), m = new Map(); let end = 0; for (const k in idx) { const a = 8 + h + idx[k][0]; end = Math.max(end, a + idx[k][1]); m.set(k, u.subarray(a, a + idx[k][1])); } if (end > u.length) throw new Error('short file'); return m; };
@@ -1387,7 +1390,7 @@ function vaInit() {
   function drawTx() {
     $('vaLangs').innerHTML = Object.keys(VA_LANG).map(l => `<button class="btn sm" data-l="${l}"></button>`).join(''); getPacks(); langLabels();
     const o = langs().filter(l => l !== 'en');
-    $('vaTx').innerHTML = o.map(l => `<div style="border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:8px"><div class="row"><b style="font-size:13px;flex:1">${VA_LANG[l].name}${l === 'fa' ? ' <span class="hint">general Akan voice; for true Fante, record a Fante speaker in part 3</span>' : ''}</b>${l === 'fa' ? '' : `<button class="btn sm" data-tr="${l}">🌍 Translate my English</button>`}<button class="btn sm" data-orig="${l}">↺ Original</button></div><textarea data-tx="${l}.msg" style="margin-top:6px;min-height:70px">${esc(c.tx[l].msg)}</textarea><input data-tx="${l}.zero" value="${esc(c.tx[l].zero)}" style="width:100%;margin-top:6px" title="When the service starts"><input data-tx="${l}.svc" value="${esc(c.tx[l].svc)}" placeholder="Service name (now: ${esc(svc(l))})" style="width:100%;margin-top:6px"></div>`).join('');
+    $('vaTx').innerHTML = o.map(l => `<div style="border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:8px"><div class="row"><b style="font-size:13px;flex:1">${VA_LANG[l].name}${l === 'fa' ? ' <span class="hint">a Fante woman reads the ready messages; your own words use a general Akan voice</span>' : ''}</b>${l === 'fa' ? '' : `<button class="btn sm" data-tr="${l}">🌍 Translate my English</button>`}<button class="btn sm" data-orig="${l}">↺ Original</button></div><textarea data-tx="${l}.msg" style="margin-top:6px;min-height:70px">${esc(c.tx[l].msg)}</textarea><input data-tx="${l}.zero" value="${esc(c.tx[l].zero)}" style="width:100%;margin-top:6px" title="When the service starts"><input data-tx="${l}.svc" value="${esc(c.tx[l].svc)}" placeholder="Service name (now: ${esc(svc(l))})" style="width:100%;margin-top:6px"></div>`).join('');
     $('vaMsg').hidden = !langs().includes('en') && !o.some(l => l !== 'fa'); $('vaOtherTr').hidden = !o.some(l => l !== 'fa');
     $('vaOtherTx').innerHTML = o.map(l => `<input data-ox="${l}" placeholder="${VA_LANG[l].name}${l === 'fa' ? ' (type it here: there is no automatic Fante translation yet)' : ' (filled in by Translate, or type it)'}">`).join('');
   }
