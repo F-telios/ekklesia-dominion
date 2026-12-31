@@ -591,7 +591,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231170000';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231171500';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -1238,12 +1238,12 @@ function vaInit() {
   const pickVoice = () => { const vs = voices(); return vs.find(v => v.voiceURI === c.voice) || vs.slice().sort((a, b) => rank(a) - rank(b))[0] || null; };
   /* the page's own natural voice: common sentences are ready-made files; anything else is made on this laptop (a 60 MB download the first time only) */
   const TTS = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm', TTSV = 'en_GB-jenny_dioco-medium';
-  const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), made = new Map(); let bank = null, tts = null, winBad = false;
+  const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), made = new Map(), loading = new Map(); let bank = null, tts = null, winBad = false;
   const getBank = async () => { if (!bank) { try { bank = new Set(await (await fetch('voice/index.json')).json()); } catch (e) { return new Set(); } } return bank; };
   const ready = async t => {   // sound for one sentence without a download, or null
-    const k = slug(t); if (made.has(k)) return made.get(k);
-    if ((await getBank()).has(k)) { try { const q = await fetch('voice/' + k + '.mp3'); if (q.ok) { const b = await q.blob(); made.set(k, b); return b; } } catch (e) { } }
-    return null;
+    const k = slug(t); if (made.has(k)) return made.get(k); if (loading.has(k)) return loading.get(k);
+    const job = (async () => { if ((await getBank()).has(k)) { try { const q = await fetch('voice/' + k + '.mp3'); if (q.ok) { const b = await q.blob(); made.set(k, b); return b; } } catch (e) { } } return null; })();
+    loading.set(k, job); const b = await job; loading.delete(k); return b;
   };
   const hasNatural = async () => { try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('piper'); await d.getFileHandle(TTSV + '.onnx'); return !!store.get('ttsOk', false); } catch (e) { return false; } };
   const natural = async (t, tell) => {
@@ -1305,7 +1305,8 @@ function vaInit() {
   async function announce(items) {
     VA.stop(); const run = VA.run; VA.busy = true; let bad = ''; MV.duck(true);
     try {
-      if (c.chime) await chime(run);
+      // load every sentence while the bell rings, so there are no gaps
+      const pre = Promise.all(items.filter(x => x.text).flatMap(x => split(x.text)).map(ready)); if (c.chime) await chime(run); await Promise.race([pre, sleep(6000)]);
       for (const it of items) {
         if (run !== VA.run) return;
         const words = it.clip ? it.clip.cap : it.text; tv(words); say(it.clip ? '🔊 Playing: ' + it.clip.name : '🔊 Reading: ' + it.text);
