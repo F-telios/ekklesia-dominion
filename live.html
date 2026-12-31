@@ -597,6 +597,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231210000';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const ICE = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }] } };
 const QS = new URLSearchParams(location.search);
 const ROLE = QS.has('cam') ? 'cam' : QS.has('out') ? 'out' : QS.has('director') ? 'dir' : 'studio';
 const PREVIEW = QS.has('preview');
@@ -667,7 +668,7 @@ function remoteControl(code) {
   let conn = null, t = 0;
   const again = ms => { clearTimeout(t); t = setTimeout(go, ms || 4000); };
   loadScript(PEERJS).then(() => {
-    const peer = new Peer({ debug: 0 });
+    const peer = new Peer(Object.assign({ debug: 0 }, ICE));
     peer.on('open', go);
     peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
     peer.on('error', e => { if (e.type === 'peer-unavailable') { if (!S || !S.cam || !S.cam.room) camMsg('Waiting for the Live Production page on the laptop…'); again(5000); } else again(6000); });
@@ -923,7 +924,7 @@ async function startPhone(room, count) {
   try { await loadScript(PEERJS); } catch (e) { camStatus = 'error'; camMsg('No internet: the phone camera needs the internet to connect.'); return; }
   const myKey = camKey, n = Math.max(1, Math.min(4, +count || 1));
   slots = {}; for (let i = 1; i <= n; i++) slots[i] = { n: i, id: peerId(slotRoom(room, i)), stream: null, call: null, t: 0 };
-  const peer = camPeer = new Peer({ debug: 0 });
+  const peer = camPeer = new Peer(Object.assign({ debug: 0 }, ICE));
   const bySlotId = id => Object.values(slots).find(x => x.id === id);
   const retry = (sl, ms = 4000) => { if (camKey !== myKey || !sl) return; clearTimeout(sl.t); sl.t = setTimeout(() => { if (camKey === myKey && !sl.stream) dial(sl); }, ms); };
   const gone = (sl, why) => { sl.stream = null; if (sl.n === activeSlot) lostVideo(why); retry(sl, 1500); };
@@ -1667,7 +1668,7 @@ function directorCmd(m) {
 }
 function ctlServer() {
   loadScript(PEERJS).then(() => {
-    const peer = window.__studioPeer = new Peer(P + '-ctl-' + ST.ctl, { debug: 0 });
+    const peer = window.__studioPeer = new Peer(P + '-ctl-' + ST.ctl, Object.assign({ debug: 0 }, ICE));
     peer.on('connection', c => {
       c.on('open', () => { ctlConns.add(c); c.send({ t: 'state', s: ST }); });
       c.on('data', m => { if (m && m.t === 'hello') c.send({ t: 'state', s: ST }); if (m && m.t === 'ping') { obsSeen = Date.now(); if (m.cam === 'live') camLive = Date.now(); } if (m && m.t === 'dir') { dirSeen = Date.now(); c.director = true; directorCmd(m); } });
@@ -2011,7 +2012,7 @@ function dirInit() {
     const lv = document.querySelector('[data-c=live]'); lv.style.background = S2.live ? '#c0392b' : '#fff8e8'; lv.style.color = S2.live ? '#fff' : '#1c1108';
   };
   loadScript(PEERJS).then(() => {
-    const peer = new Peer({ debug: 0 });
+    const peer = new Peer(Object.assign({ debug: 0 }, ICE));
     const dial = () => { conn = peer.connect(P + '-ctl-' + String(QS.get('director')).toLowerCase()); conn.on('open', () => { st('CONNECTED', true); conn.send({ t: 'dir', c: 'hello' }); conn.send({ t: 'hello' }); }); conn.on('data', m => { if (m && m.t === 'state') { S2 = m.s; draw(); } }); conn.on('close', () => { st('RECONNECTING'); clearTimeout(t); t = setTimeout(dial, 2500); }); };
     peer.on('open', dial);
     peer.on('error', e => { st(e.type === 'peer-unavailable' ? 'LAPTOP NOT FOUND' : 'RECONNECTING'); clearTimeout(t); t = setTimeout(() => peer.open && dial(), 4000); });
