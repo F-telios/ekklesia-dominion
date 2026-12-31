@@ -398,22 +398,25 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
       <div class="card" id="vaCard">
         <h3>🔊 Voice announcements<span class="grow"></span><button class="btn sm red" id="vaStop">⏹ Stop talking</button></h3>
         <div class="row"><label style="font-weight:700;font-size:13px">Service starts at <input type="time" id="vaAt" style="width:auto"></label><input id="vaSvc" placeholder="Service name, e.g. Sunday service" style="flex:1"></div>
+        <div class="row" style="margin-top:12px"><b style="font-size:13px">Languages</b><div class="row" id="vaLangs" style="gap:6px;margin:0"></div></div>
+        <div class="row"><b style="font-size:13px">Reader (English)</b><select id="vaVoice" style="flex:1"></select><button class="btn sm" id="vaTry">▶ Hear it</button></div>
         <div style="margin-top:12px"><b style="font-size:13px">1. Type it, and the system reads it</b></div>
         <textarea id="vaMsg" style="margin-top:6px;min-height:84px"></textarea>
         <p class="hint" style="margin-top:2px"><b>{minutes}</b> becomes the time left (e.g. "15 minutes") and <b>{service}</b> becomes the service name.</p>
-        <div class="row"><button class="btn sm gold" id="vaRead">▶ Read it now</button><button class="btn sm" id="vaReset">↺ Put back the original words</button></div>
+        <div id="vaTx"></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm gold" id="vaRead">▶ Read it now</button><button class="btn sm" id="vaReset">↺ Put back the original words</button></div>
         <div class="now" style="margin-top:12px"><b>Read it automatically</b>, before the service:
           <div class="row" id="vaSlots" style="margin-top:6px;gap:6px"></div>
           <input id="vaZero" style="width:100%;margin-top:8px" placeholder="What to say when the service starts">
           <div class="row" style="margin-top:8px"><button class="btn" id="vaAuto"></button><span id="vaNext" style="font-weight:700;flex:1"></span></div></div>
         <div style="margin-top:14px"><b style="font-size:13px">2. Any other announcement</b></div>
-        <div class="row" style="margin-top:6px"><input id="vaOther" placeholder="e.g. Please switch off your phones" style="flex:1"><button class="btn sm gold" id="vaOtherGo">▶ Read</button></div>
+        <div class="row" style="margin-top:6px"><input id="vaOther" placeholder="e.g. Please switch off your phones" style="flex:1"><button class="btn sm" id="vaOtherTr" hidden>🌍 Translate</button><button class="btn sm gold" id="vaOtherGo">▶ Read</button></div>
+        <div id="vaOtherTx" style="display:grid;gap:6px;margin-top:6px"></div>
         <div style="margin-top:14px"><b style="font-size:13px">3. Your own voice</b></div>
         <div class="row" style="margin-top:6px"><button class="btn red" id="vaRec">⏺ Record my voice</button><button class="btn" id="vaPick">📁 Add a sound file</button><input type="file" id="vaFile" accept="audio/*" hidden><span id="vaRecT" style="font-weight:800;font-size:13px"></span></div>
         <div id="vaClips" style="display:grid;gap:8px;margin-top:8px"></div>
         <p class="hint">Pick a time for a recording and it plays by itself then, <b>instead of</b> the typed reading.</p>
         <details style="margin-top:10px"><summary style="font-weight:700;font-size:13px;cursor:pointer">Voice settings</summary>
-          <div class="row" style="margin-top:8px"><select id="vaVoice" style="flex:1"></select></div>
           <div class="row"><span style="font-size:13px;font-weight:700;width:70px">Speed</span><input type="range" id="vaRate" min="0.6" max="1.3" step="0.05"><span id="vaRateV" style="font-size:12px;width:34px"></span></div>
           <div class="row"><span style="font-size:13px;font-weight:700;width:70px">Volume</span><input type="range" id="vaVol" min="0.1" max="1" step="0.05"><span id="vaVolV" style="font-size:12px;width:34px"></span></div>
           <div class="row"><label class="opt"><input type="checkbox" id="vaChime"> Bell sound first</label><label class="opt"><input type="checkbox" id="vaTwice"> Say it twice</label><label class="opt"><input type="checkbox" id="vaShow"> Show the words on the TV</label></div></details>
@@ -591,7 +594,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231171500';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231180000';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -1211,21 +1214,36 @@ function mvInitStudio() {
 /* ---------- voice announcements: the laptop reads typed words, or plays your own recorded voice ---------- */
 const VA_MSG = 'Hello, and welcome to ' + CHURCH + '. This is our {service}. Church starts in {minutes}.';
 const VA_ZERO = 'It is time. Our {service} is starting now. Please take your seats.';
+const VA_TX = {"fr": {"msg": "Bonjour, et bienvenue à The Ekklesia Dominion. Voici notre {service}. Le culte commence dans {minutes}.", "zero": "C'est l'heure. Notre {service} commence maintenant. Veuillez vous asseoir."}, "tw": {"msg": "Akwaaba! Yɛma mo akwaaba ba The Ekklesia Dominion. Ɛnnɛ yɛreyɛ yɛn {service}. Asɔre bɛhyɛ aseɛ wɔ {minutes} mu.", "zero": "Berɛ no aso. Yɛn {service} rehyɛ aseɛ seesei. Yɛsrɛ mo, montena ase."}, "fa": {"msg": "Akwaaba! Yɛma hom akwaaba ba The Ekklesia Dominion. Ndɛ yɛreyɛ hɛn {service}. Asɔr bɛhyɛ ase wɔ {minutes} mu.", "zero": "Ber no aso. Hɛn {service} refi ase seseiara. Yɛsrɛ hom, hom ntsena ase."}};
+const VA_LANG = {
+  en: { name: 'English', flag: '🇬🇧' },
+  fr: { name: 'Français', flag: '🇫🇷', eve: 'veillée de nuit du 31 décembre', svc: d => 'culte du ' + ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][d] },
+  tw: { name: 'Twi', flag: '🇬🇭', eve: 'afe awieɛ anadwo asɔre', svc: d => ['Kwasiada', 'Dwoada', 'Benada', 'Wukuada', 'Yawoada', 'Fiada', 'Memeneda'][d] + ' asɔre' },
+  fa: { name: 'Fante', flag: '🇬🇭', eve: 'afe ewiei anafua asɔr', svc: d => ['Kwesida', 'Dwowda', 'Benada', 'Wukuda', 'Yawda', 'Fida', 'Memenda'][d] + ' asɔr' }
+};
 const VA = { cfg: null, clips: [], run: 0, busy: false, ctx: null, node: null, rec: null, unlocked: false, stop() { }, retime() { } };
 function vaInit() {
-  const c = VA.cfg = Object.assign({ msg: VA_MSG, zero: VA_ZERO, svc: '', slots: [30, 15, 10, 5], auto: false, target: 0, fired: [], voice: '', rate: 0.9, vol: 1, chime: true, twice: false, show: true }, store.get('va', {}));
+  const c = VA.cfg = Object.assign({ msg: VA_MSG, zero: VA_ZERO, svc: '', slots: [30, 15, 10, 5], auto: false, target: 0, fired: [], voice: '', rate: 0.9, vol: 1, chime: true, twice: false, show: true, langs: ['en'], tx: {} }, store.get('va', {}));
+  ['fr', 'tw', 'fa'].forEach(l => { c.tx[l] = Object.assign({ svc: '' }, VA_TX[l], c.tx[l] || {}); });
+  const langs = () => { const a = ['en', 'fr', 'tw', 'fa'].filter(l => c.langs.includes(l)); return a.length ? a : ['en']; };
   const keep = () => store.set('va', c), sleep = ms => new Promise(r => setTimeout(r, ms));
   const say = (t, err) => { $('vaSt').textContent = t || ''; $('vaSt').className = 'status' + (err ? ' err' : ''); const b = $('vaToast'); b.textContent = (err ? '⚠ ' : '') + (t || ''); b.style.borderColor = err ? '#ff6b57' : ''; b.hidden = !t; clearTimeout(VA.toastT); if (t && !VA.busy) VA.toastT = setTimeout(() => { b.hidden = true; }, err ? 9000 : 3500); };
   const needTime = () => { say('Set the time the service starts first (the box at the top of Voice announcements).', true); const f = $('vaAt'); f.scrollIntoView({ block: 'center' }); f.focus(); f.style.outline = '3px solid #c0392b'; setTimeout(() => { f.style.outline = ''; }, 5000); };
   const SLOTS = [60, 45, 30, 20, 15, 10, 5, 2, 0], GRACE = 90000;
-  const mins = n => n + (n === 1 ? ' minute' : ' minutes');
-  const left = n => n < 60 ? mins(n) : Math.floor(n / 60) + (n < 120 ? ' hour' : ' hours') + (n % 60 ? ' and ' + mins(n % 60) : '');
+  const UN = {"tw": ["", "baako", "mmienu", "mmiɛnsa", "nnan", "nnum", "nsia", "nson", "nwɔtwe", "nkron", "du", "dubaako", "dummienu", "dummiɛnsa", "dunan", "dunum", "dunsia", "dunson", "dunwɔtwe", "dunkron"], "fa": ["", "kor", "ebien", "ebiasa", "anan", "enum", "esia", "esuon", "awɔtwe", "akron", "du", "dubiako", "duebien", "duebiasa", "duanan", "duenum", "duesia", "duesuon", "duawɔtwe", "duakron"]}, TN = {"tw": {"2": "aduonu", "3": "aduasa", "4": "aduanan", "5": "aduonum"}, "fa": {"2": "eduonu", "3": "eduasa", "4": "eduanan", "5": "eduonum"}};
+  const num = (n, l) => n < 20 ? UN[l][n] : TN[l][Math.floor(n / 10)] + (n % 10 ? ' ' + UN[l][n % 10] : '');
+  const mins = (n, l) => l === 'tw' || l === 'fa' ? 'simma ' + num(n, l) : n + (n === 1 ? ' minute' : ' minutes');
+  const hrs = (h, l) => l === 'tw' ? 'dɔnhwere ' + num(Math.min(99, h), l) : l === 'fa' ? 'dɔnhwer ' + num(Math.min(99, h), l) : l === 'fr' ? h + (h > 1 ? ' heures' : ' heure') : h + (h > 1 ? ' hours' : ' hour');
+  const left = (n, l) => { if (n < 60) return mins(n, l); n = Math.round(n / 5) * 5; return hrs(Math.floor(n / 60), l) + (n % 60 ? { fr: ' et ', tw: ' ne ', fa: ' na ' }[l] || ' and ' : '') + (n % 60 ? mins(n % 60, l) : ''); };
   const hm = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const today = () => { const d = new Date(); return d.getDate() === 31 && d.getMonth() === 11 ? '31st all-night service' : d.toLocaleDateString('en-GB', { weekday: 'long' }) + ' service'; };
-  const svc = () => c.svc.trim() || today();
+  const svc = l => { if (!l || l === 'en') return c.svc.trim() || today(); const d = new Date(), g = VA_LANG[l]; return c.tx[l].svc.trim() || (d.getDate() === 31 && d.getMonth() === 11 ? g.eve : g.svc(d.getDay())); };
   // the next time the clock shows the service time
   const nextAt = () => { const v = $('vaAt').value; if (!v) return 0; const [h, m] = v.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); if (d.getTime() < Date.now() - GRACE) d.setDate(d.getDate() + 1); return d.getTime(); };
-  const fill = (t, n) => t.replace(/\{service\}/gi, svc()).replace(/\{minutes\}(\s+minutes?\b)?/gi, n == null ? '' : left(n));
+  const fill = (t, n, l) => t.replace(/\{service\}/gi, svc(l)).replace(/\{minutes\}(\s+minutes?\b)?/gi, n == null ? '' : left(n, l));
+  // what to say, once in each chosen language
+  const main = n => langs().map(l => ({ lang: l, text: fill(l === 'en' ? c.msg : c.tx[l].msg, n, l) })).filter(x => x.text.trim());
+  const zero = () => langs().map(l => ({ lang: l, text: fill((l === 'en' ? c.zero : c.tx[l].zero) || (l === 'en' ? VA_ZERO : VA_TX[l].zero), 0, l) }));
   /* --- sound --- */
   const ctx = async () => { VA.ctx = VA.ctx || new AudioContext(); if (VA.ctx.state !== 'running') await Promise.race([VA.ctx.resume().catch(() => { }), sleep(800)]); return VA.ctx; };
   async function chime(run) {
@@ -1236,40 +1254,46 @@ function vaInit() {
   const voices = () => 'speechSynthesis' in window ? speechSynthesis.getVoices() : [];
   const rank = v => (/^en[-_](NG|GH|KE|ZA|TZ)/i.test(v.lang) ? 0 : /^en[-_]GB/i.test(v.lang) ? 1 : /^en/i.test(v.lang) ? 2 : 9) - (/natural/i.test(v.name) ? 3 : 0);
   const pickVoice = () => { const vs = voices(); return vs.find(v => v.voiceURI === c.voice) || vs.slice().sort((a, b) => rank(a) - rank(b))[0] || null; };
-  /* the page's own natural voice: common sentences are ready-made files; anything else is made on this laptop (a 60 MB download the first time only) */
-  const TTS = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm', TTSV = 'en_GB-jenny_dioco-medium';
-  const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), made = new Map(), loading = new Map(); let bank = null, tts = null, winBad = false;
-  const getBank = async () => { if (!bank) { try { bank = new Set(await (await fetch('voice/index.json')).json()); } catch (e) { return new Set(); } } return bank; };
-  const ready = async t => {   // sound for one sentence without a download, or null
-    const k = slug(t); if (made.has(k)) return made.get(k); if (loading.has(k)) return loading.get(k);
-    const job = (async () => { if ((await getBank()).has(k)) { try { const q = await fetch('voice/' + k + '.mp3'); if (q.ok) { const b = await q.blob(); made.set(k, b); return b; } } catch (e) { } } return null; })();
-    loading.set(k, job); const b = await job; loading.delete(k); return b;
+  /* the page's own voices: common sentences are ready-made files; other words are made on this laptop by a helper (downloaded once per language) */
+  const slug = t => t.toLowerCase().replace(/ɛ/g, 'e').replace(/ɔ/g, 'o').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), made = new Map(), loading = new Map(); let bank = null, winBad = false, jobN = 0; const helpers = {}, jobs = new Map();
+  const eng = () => /^k:/.test(c.voice) ? c.voice.slice(2) : 'af_heart', dirOf = l => l === 'en' ? 'en-' + eng() : l, winVoice = l => l === 'en' && c.voice && !/^k:/.test(c.voice) && !winBad;
+  const getBank = async () => { if (!bank) { try { const j = await (await fetch('voice/index.json')).json(); bank = {}; Object.keys(j).forEach(k => { bank[k] = new Set(j[k]); }); } catch (e) { bank = null; return {}; } } return bank; };
+  const ready = async (t, l) => {   // sound for one sentence without the helper, or null
+    const d = dirOf(l), k = d + '/' + slug(t); if (made.has(k)) return made.get(k); if (loading.has(k)) return loading.get(k);
+    const job = (async () => { const b = (await getBank())[d]; if (b && b.has(slug(t))) { try { const q = await fetch('voice/' + k + '.mp3'); if (q.ok) { const x = await q.blob(); made.set(k, x); return x; } } catch (e) { } } return null; })();
+    loading.set(k, job); const x = await job; loading.delete(k); return x;
   };
-  const hasNatural = async () => { try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('piper'); await d.getFileHandle(TTSV + '.onnx'); return !!store.get('ttsOk', false); } catch (e) { return false; } };
-  const natural = async (t, tell) => {
-    const k = slug(t); if (made.has(k)) return made.get(k);
-    tts = tts || import(TTS).catch(e => { tts = null; throw e; }); const m = await tts;
-    const b = await m.predict({ text: t.replace(/ekklesia/gi, 'Ecclesia'), voiceId: TTSV }, g => { if (tell && g && g.total > 1e6 && g.loaded < g.total) say('Getting the voice ready, first time only: ' + Math.round(g.loaded / g.total * 100) + '%'); });
-    store.set('ttsOk', true); made.set(k, b); return b;
+  const HELP = `
+    let kok, vit, aka; const wav = (a, sr) => { const b = new DataView(new ArrayBuffer(44 + a.length * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + a.length * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, a.length * 2, true); let p = 0; for (const x of a) p = Math.max(p, Math.abs(x)); const g = p > 0 ? .9 / p : 1; for (let i = 0; i < a.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, a[i] * g)) * 32767, true); return new Blob([b], { type: 'audio/wav' }); };
+    onmessage = async e => { const { id, text, lang, voice } = e.data; const big = {}; const prog = g => { if (g && g.total > 1e6 && g.loaded) postMessage({ id, p: Math.min(99, Math.round(g.loaded / g.total * 100)) }); };
+      try { let out;
+        if (lang === 'en') { kok = kok || (async () => { const m = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js'); return m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'wasm', progress_callback: prog }); })(); const k = await kok.catch(x => { kok = null; throw x; }); const a = await k.generate(text, { voice, speed: .88 }); out = wav(a.audio, a.sampling_rate); }
+        else if (lang === 'fr') { vit = vit || import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm'); const m = await vit.catch(x => { vit = null; throw x; }); const f = { text, voiceId: 'fr_FR-siwis-medium' }; try { out = await m.predict(f, prog); } catch (x) { await new Promise(z => setTimeout(z, 1500)); out = await m.predict(f); } }
+        else { aka = aka || (async () => { const m = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1'); return { m, k: await m.VitsModel.from_pretrained('onnx-community/mms-tts-aka-ONNX', { dtype: 'fp32', device: 'wasm', progress_callback: prog }) }; })(); const { m, k } = await aka.catch(x => { aka = null; throw x; }); const V = {"a": 0, "ʼ": 1, "t": 2, "-": 3, "n": 4, "_": 6, "3": 7, " ": 8, "p": 9, "m": 10, "á": 11, "w": 12, "y": 13, "ɛ": 14, "f": 15, "o": 16, "g": 17, "u": 18, "k": 19, "h": 20, "l": 21, "s": 22, "2": 23, "e": 24, "r": 25, "i": 26, "ɔ": 27, "d": 28, "b": 29}, ids = [0]; for (const ch of text.toLowerCase().replace(/\\s+/g, ' ').trim()) if (ch in V) ids.push(V[ch], 0); const n = ids.length, I = (a) => new m.Tensor('int64', a, [1, n]); const a = await k({ input_ids: I(BigInt64Array.from(ids.map(BigInt))), attention_mask: I(new BigInt64Array(n).fill(1n)) }); out = wav(a.waveform.data, 16000); }
+        postMessage({ id, out }); } catch (x) { postMessage({ id, err: String(x && x.message || x) }); } };`;
+  const natural = (t, l, tell) => {
+    const k = dirOf(l) + '/' + slug(t); if (made.has(k)) return Promise.resolve(made.get(k));
+    const hk = l === 'fa' ? 'tw' : l; let helper = helpers[hk]; if (!helper) { helper = helpers[hk] = new Worker(URL.createObjectURL(new Blob([HELP], { type: 'text/javascript' })), { type: 'module' }); helper.onmessage = e => { const j = jobs.get(e.data.id); if (!j) return; if ('p' in e.data) return j.p(e.data.p); jobs.delete(e.data.id); e.data.err ? (console.warn('voice', e.data.err), j.no(new Error(e.data.err))) : j.ok(e.data.out); }; helper.onerror = () => { jobs.forEach((j, id) => { if (j.hk === hk) { jobs.delete(id); j.no(new Error('voice helper')); } }); delete helpers[hk]; }; }
+    const spoken = l === 'tw' || l === 'fa' ? t.replace(/the ekklesia dominion/gi, 'di eklisia dominiɔn').replace(/ekklesia/gi, 'eklisia') : l === 'fr' ? t.replace(/the ekklesia dominion/gi, 'Zi Eklésia Dominionne') : t.replace(/ekklesia/gi, 'Ecclesia');
+    return new Promise((ok, no) => { const id = ++jobN; jobs.set(id, { hk, ok, no, p: n => tell && say('Getting the ' + VA_LANG[l].name + ' voice, first time only: ' + n + '%') }); helper.postMessage({ id, text: spoken, lang: l, voice: eng() }); }).then(b => { b.slow = l === 'tw' || l === 'fa' ? .87 : l === 'fr' ? .92 : 1; made.set(k, b); return b; });
   };
   const playBlob = (b, run) => new Promise(ok => {
     if (run !== VA.run) return ok(true);
     const a = VA.audio = new Audio(URL.createObjectURL(b)); let d = 0; const end = r => { if (!d) { d = 1; URL.revokeObjectURL(a.src); ok(r); } };
-    a.volume = c.vol; a.playbackRate = Math.max(.6, Math.min(1.5, c.rate / .9)); a.onended = () => end(true); a.onerror = () => end(false); a.onpause = () => { if (run !== VA.run) end(true); }; a.play().catch(() => end(false));
+    a.volume = c.vol; a.playbackRate = Math.max(.6, Math.min(1.5, c.rate / .9 * (b.slow || 1))); a.onended = () => end(true); a.onerror = () => { console.warn('voice play error', a.error && a.error.message, b.size, b.type); end(false); }; a.onpause = () => { if (run !== VA.run) end(true); }; a.play().catch(e => { console.warn('voice play', e.name, e.message); end(false); });
   });
   const split = text => (text.match(/[^.!?\n]+[.!?]*/g) || [text]).map(x => x.trim()).filter(x => /[a-z0-9]/i.test(x));
   // get the sounds for the automatic times beforehand, so nothing depends on the internet at that moment
   async function prepare() {
-    if (c.voice && !winBad) return; const all = new Set();
-    slotList().forEach(n => split(n ? fill(c.msg, n) : fill(c.zero || VA_ZERO, 0)).forEach(x => all.add(x)));
-    try { let n = 0; for (const x of all) { n++; if (await ready(x)) continue; if (!VA.busy) say('Preparing the voice: ' + n + ' of ' + all.size + '…'); await natural(x, !VA.busy); } if (!VA.busy) say('✓ The voice is ready for the automatic times.'); }
+    const all = new Map(); slotList().forEach(n => (n ? main(n) : zero()).forEach(it => split(it.text).forEach(x => all.set(it.lang + x, [x, it.lang]))));
+    try { let n = 0; for (const [x, l] of all.values()) { n++; if (winVoice(l) || await ready(x, l)) continue; if (!VA.busy) say('Preparing the voice: ' + n + ' of ' + all.size + '…'); await natural(x, l, !VA.busy); } if (!VA.busy) say('✓ The voice is ready for the automatic times.'); }
     catch (e) { if (!VA.busy) say('The voice for your own words could not be prepared. Check the internet, then turn automatic off and on again.', true); }
   }
   let prepT = 0; const prepSoon = () => { if (!c.auto) return; clearTimeout(prepT); prepT = setTimeout(prepare, 2500); };
   function drawVoices() {
-    const vs = voices().filter(v => /^en/i.test(v.lang)).sort((a, b) => rank(a) - rank(b)), cur = pickVoice();
-    $('vaVoice').innerHTML = '<option value="">⭐ Natural voice (recommended)</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)}${v.localService ? '' : ' (needs internet)'}</option>`).join('');
-    $('vaVoice').value = c.voice && cur && cur.voiceURI === c.voice ? c.voice : '';
+    const vs = voices().filter(v => /^en/i.test(v.lang)).sort((a, b) => rank(a) - rank(b));
+    $('vaVoice').innerHTML = '<option value="">🌿 Grace: warm and soothing (woman)</option><option value="k:af_nicole">🌙 Hope: very soft and calm (woman)</option><option value="k:bm_george">🕊️ George: gentle (man)</option>' + (vs.length ? '<optgroup label="Windows voices">' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join('') + '</optgroup>' : '');
+    $('vaVoice').value = c.voice; if ($('vaVoice').value !== c.voice) $('vaVoice').value = '';
   }
   // one sentence at a time (long readings get cut off by the browser otherwise)
   const speakOne = (t, run) => new Promise(ok => {
@@ -1280,17 +1304,16 @@ function vaInit() {
     u.onstart = () => { began = true; }; u.onend = () => { const ok = began && Date.now() - t0 > 150; if (!ok && run === VA.run) winBad = true; end(ok || run !== VA.run); };   // some laptops 'finish' at once without a sound
     u.onerror = e => end(e.error === 'interrupted' || e.error === 'canceled'); speechSynthesis.speak(u);
   });
-  async function sayPart(t, run) {
-    if (c.voice && !winBad && 'speechSynthesis' in window) { if (await speakOne(t, run)) return true; }
+  async function sayPart(t, l, run) {
+    if (winVoice(l) && 'speechSynthesis' in window && await speakOne(t, run)) return true;
     if (run !== VA.run) return true;
-    let b = await ready(t);
-    if (!b && !(await hasNatural()) && !winBad && voices().length) { if (await speakOne(t, run)) { natural(t).catch(() => { }); return true; } }   // use the Windows voice this once while the natural one downloads
-    if (!b) { try { say('Getting the voice ready…'); b = await natural(t, true); if (run === VA.run) say('🔊 Reading: ' + t); } catch (e) { return false; } }
+    let b = await ready(t, l);
+    if (!b) { try { say('Getting the voice ready…'); b = await natural(t, l, true); if (run === VA.run) say('🔊 Reading: ' + t); } catch (e) { console.warn('voice', e.message); return false; } }
     return playBlob(b, run);
   }
-  async function speak(text, run) {
-    let good = true; for (const p of split(text)) { if (run !== VA.run) return true; good = await sayPart(p, run) && good; await sleep(220); }
-    return good;
+  async function speak(text, l, run) {
+    const ps = split(text); for (let i = 0; i < ps.length; i++) { if (run !== VA.run) return true; if (!await sayPart(ps[i], l, run)) return false; await sleep(320); }
+    return true;
   }
   async function playClip(cl, run) {
     const a = await ctx(); if (a.state !== 'running') return false;
@@ -1306,13 +1329,13 @@ function vaInit() {
     VA.stop(); const run = VA.run; VA.busy = true; let bad = ''; MV.duck(true);
     try {
       // load every sentence while the bell rings, so there are no gaps
-      const pre = Promise.all(items.filter(x => x.text).flatMap(x => split(x.text)).map(ready)); if (c.chime) await chime(run); await Promise.race([pre, sleep(6000)]);
+      const pre = Promise.all(items.filter(x => x.text).flatMap(x => split(x.text).map(y => ready(y, x.lang || 'en')))); if (c.chime) await chime(run); await Promise.race([pre, sleep(6000)]);
       for (const it of items) {
         if (run !== VA.run) return;
         const words = it.clip ? it.clip.cap : it.text; tv(words); say(it.clip ? '🔊 Playing: ' + it.clip.name : '🔊 Reading: ' + it.text);
         for (let k = 0; k < (c.twice && !it.clip ? 2 : 1); k++) {
-          const ok = it.clip ? await playClip(it.clip, run) : await speak(it.text, run);
-          if (!ok && run === VA.run) { bad = it.clip ? 'The sound is blocked. Click once anywhere on this page, then try again.' : 'It could not be read aloud. The first time you use your own words, the voice needs the internet (60 MB). Check the connection and try again, or use Record my voice.'; break; }
+          const ok = it.clip ? await playClip(it.clip, run) : await speak(it.text, it.lang || 'en', run);
+          if (!ok && run === VA.run) { bad = !it.clip && it.lang && it.lang !== 'en' ? VA_LANG[it.lang].name + ' could not be read. The first time you use your own words in it, its voice needs the internet (60 to 115 MB). Try again with a good connection.' : it.clip ? 'The sound is blocked. Click once anywhere on this page, then try again.' : 'It could not be read aloud. The first time you use your own words in a language, its voice needs the internet (60 to 115 MB). Check the connection and try again, or use Record my voice.'; break; }
         }
       }
       await sleep(900);
@@ -1321,15 +1344,52 @@ function vaInit() {
     VA.busy = false; MV.duck(false); tv(''); say(bad || '✓ Done', !!bad);
   }
   const need = t => /\{minutes\}/i.test(t);
-  $('vaRead').onclick = () => {
-    const at = nextAt(), t = c.msg.trim(); if (!t) return $('vaMsg').focus();
-    if (need(t) && !at) return needTime();
-    announce([{ text: fill(t, at ? Math.max(0, Math.ceil((at - Date.now()) / 60000)) : null) }]);
+  const minsLeft = at => at ? Math.max(0, Math.ceil((at - Date.now()) / 60000)) : null;
+  $('vaRead').onclick = () => { const at = nextAt(), src = langs().map(l => l === 'en' ? c.msg : c.tx[l].msg); if (!src.join('').trim()) return $('vaMsg').focus(); if (src.some(need) && !at) return needTime(); announce(main(minsLeft(at))); };
+  $('vaTry').onclick = () => announce([{ lang: 'en', text: 'Hello, and welcome to ' + CHURCH + '. God bless you.' }]);
+  /* --- English to French and Twi --- */
+  const fixTwi = t => t.replace(/[ԑε]/g, 'ɛ').replace(/[ԐΕ]/g, 'Ɛ').replace(/[ͻ]/g, 'ɔ').replace(/[Ͻ]/g, 'Ɔ');
+  async function translate(text, l) {
+    const marks = text.match(/\{\w+\}/g) || []; let out = '';
+    if (l === 'fr') { const j = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'translate', to: 'fr', text }) })).json(); if (!j.ok) throw new Error(j.error); out = j.data.text; }
+    else { for (const part of split(text)) { const j = await (await fetch('https://api.mymemory.translated.net/get?langpair=en%7Cak-GH&q=' + encodeURIComponent(part))).json(); if (+j.responseStatus !== 200) throw new Error('limit'); out += (out ? ' ' : '') + fixTwi(j.responseData.translatedText); } }
+    let i = 0; out = out.replace(/\{[^}]*\}/g, () => marks[i++] || ''); if (i < marks.length) throw new Error('marks');
+    return l === 'tw' ? out.replace(/\b(simma|sima|miniti)\s+(?=\{minutes\})/gi, '') : out;
+  }
+  const google = (t, l) => 'https://translate.google.com/?sl=en&op=translate&tl=' + (l === 'fr' ? 'fr' : 'ak') + '&text=' + encodeURIComponent(t);
+  const noTr = (l, t) => { say(VA_LANG[l].name + ' could not be translated automatically just now. Google Translate is opening in a new tab: copy the words from there into the ' + VA_LANG[l].name + ' box.', true); window.open(google(t, l), '_blank', 'noopener'); };
+  function drawTx() {
+    $('vaLangs').innerHTML = Object.keys(VA_LANG).map(l => `<button class="btn sm${langs().includes(l) ? ' on' : ''}" data-l="${l}">${langs().includes(l) ? '✓ ' : ''}${VA_LANG[l].name}</button>`).join('');
+    const o = langs().filter(l => l !== 'en');
+    $('vaTx').innerHTML = o.map(l => `<div style="border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:8px"><div class="row"><b style="font-size:13px;flex:1">${VA_LANG[l].name}</b>${l === 'fa' ? '' : `<button class="btn sm" data-tr="${l}">🌍 Translate my English</button>`}<button class="btn sm" data-orig="${l}">↺ Original</button></div><textarea data-tx="${l}.msg" style="margin-top:6px;min-height:70px">${esc(c.tx[l].msg)}</textarea><input data-tx="${l}.zero" value="${esc(c.tx[l].zero)}" style="width:100%;margin-top:6px" title="When the service starts"><input data-tx="${l}.svc" value="${esc(c.tx[l].svc)}" placeholder="Service name (now: ${esc(svc(l))})" style="width:100%;margin-top:6px"></div>`).join('');
+    $('vaMsg').hidden = !langs().includes('en') && !o.some(l => l !== 'fa'); $('vaOtherTr').hidden = !o.some(l => l !== 'fa');
+    $('vaOtherTx').innerHTML = o.map(l => `<input data-ox="${l}" placeholder="${VA_LANG[l].name}${l === 'fa' ? ' (type it here: there is no automatic Fante translation yet)' : ' (filled in by Translate, or type it)'}">`).join('');
+  }
+  $('vaLangs').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; const l = b.dataset.l, a = langs(); c.langs = a.includes(l) ? a.filter(x => x !== l) : a.concat(l); if (!c.langs.length) c.langs = ['en']; keep(); drawTx(); prepSoon(); };
+  $('vaTx').oninput = e => { const k = e.target.dataset.tx; if (!k) return; const [l, f] = k.split('.'); c.tx[l][f] = e.target.value; keep(); prepSoon(); };
+  $('vaTx').onclick = async e => {
+    const o = e.target.closest('[data-orig]'), b = e.target.closest('[data-tr]');
+    if (o) { Object.assign(c.tx[o.dataset.orig], VA_TX[o.dataset.orig]); keep(); drawTx(); prepSoon(); }
+    if (b) { const l = b.dataset.tr; if (!c.msg.trim()) return $('vaMsg').focus(); if (c.msg.trim() === VA_MSG) { c.tx[l].msg = VA_TX[l].msg; keep(); drawTx(); return say('✓ Your English is the original message, so its ' + VA_LANG[l].name + ' version is used.'); } b.disabled = true; b.textContent = 'Translating…'; try { c.tx[l].msg = await translate(c.msg.trim(), l); keep(); drawTx(); prepSoon(); say('✓ Translated. Please read it over before you use it.'); } catch (x) { drawTx(); noTr(l, c.msg.trim()); } }
   };
-  $('vaOtherGo').onclick = () => { const t = $('vaOther').value.trim(); if (!t) return $('vaOther').focus(); const at = nextAt(); if (need(t) && !at) return needTime(); announce([{ text: fill(t, at ? Math.ceil((at - Date.now()) / 60000) : null) }]); };
+  const oBox = l => document.querySelector(`[data-ox="${l}"]`); let oFrom = '';
+  async function trOther() {
+    const t = $('vaOther').value.trim(); if (!t) { $('vaOther').focus(); return false; }
+    for (const l of langs().filter(x => x === 'fr' || x === 'tw')) { const b = oBox(l); if (b.value.trim() && oFrom === t) continue; if (b.value.trim() && b.dataset.own) continue; say('Translating to ' + VA_LANG[l].name + '…'); try { b.value = await translate(t, l); } catch (x) { noTr(l, t); return false; } }
+    oFrom = t; return true;
+  }
+  $('vaOtherTx').oninput = e => { e.target.dataset.own = e.target.value.trim() ? 1 : ''; };
+  $('vaOther').oninput = () => langs().forEach(l => { const b = l !== 'en' && oBox(l); if (b && !b.dataset.own) b.value = ''; });
+  $('vaOtherTr').onclick = async () => { if (await trOther()) say('✓ Translated. Please read it over, then press Read.'); };
+  $('vaOtherGo').onclick = async () => {
+    const at = nextAt(); if (!$('vaOther').value.trim() && !langs().some(l => l !== 'en' && oBox(l).value.trim())) return $('vaOther').focus();
+    if ($('vaOther').value.trim() && langs().some(l => l === 'fr' || l === 'tw') && !await trOther()) return;
+    const it = langs().map(l => ({ lang: l, text: (l === 'en' ? $('vaOther').value : oBox(l).value).trim() })).filter(x => x.text); if (!it.length) return; if (it.some(x => need(x.text)) && !at) return needTime();
+    announce(it.map(x => ({ lang: x.lang, text: fill(x.text, minsLeft(at), x.lang) })));
+  };
   $('vaOther').onkeydown = e => { if (e.key === 'Enter') $('vaOtherGo').click(); };
   $('vaStop').onclick = () => VA.stop();
-  $('vaReset').onclick = () => { c.msg = VA_MSG; c.zero = VA_ZERO; $('vaMsg').value = c.msg; $('vaZero').value = c.zero; keep(); };
+  $('vaReset').onclick = () => { c.msg = VA_MSG; c.zero = VA_ZERO; $('vaMsg').value = c.msg; $('vaZero').value = c.zero; keep(); prepSoon(); };
   /* --- automatic --- */
   const slotList = () => SLOTS.filter(n => c.slots.includes(n) || VA.clips.some(x => x.when === n));   // most minutes first
   function drawAuto() {
@@ -1358,7 +1418,7 @@ function vaInit() {
         if (due != null && !VA.busy && !(VA.rec && VA.rec.state === 'recording')) {
           c.fired.push(due); keep();
           const own = VA.clips.filter(x => x.when === due);
-          announce(own.length ? own.map(clip => ({ clip })) : [{ text: due ? fill(c.msg, due) : fill(c.zero || VA_ZERO, 0) }]);
+          announce(own.length ? own.map(clip => ({ clip })) : due ? main(due) : zero());
         }
       }
     }
@@ -1397,7 +1457,7 @@ function vaInit() {
   $('vaMsg').value = c.msg; $('vaZero').value = c.zero; $('vaSvc').value = c.svc; $('vaSvc').placeholder = 'Service name (now: ' + today() + ')';
   $('vaMsg').oninput = () => { c.msg = $('vaMsg').value; keep(); prepSoon(); }; $('vaZero').oninput = () => { c.zero = $('vaZero').value; keep(); prepSoon(); }; $('vaSvc').oninput = () => { c.svc = $('vaSvc').value; keep(); prepSoon(); };
   getBank(); if (c.auto) prepSoon();
-  $('vaVoice').onchange = () => { c.voice = $('vaVoice').value; keep(); };
+  $('vaVoice').onchange = () => { c.voice = $('vaVoice').value; winBad = false; keep(); prepSoon(); }; drawTx();
   [['vaRate', 'rate'], ['vaVol', 'vol']].forEach(([id, k]) => { const v = () => { $(id + 'V').textContent = Math.round(c[k] * 100) + '%'; }; $(id).value = c[k]; v(); $(id).oninput = () => { c[k] = +$(id).value; keep(); v(); }; });
   [['vaChime', 'chime'], ['vaTwice', 'twice'], ['vaShow', 'show']].forEach(([id, k]) => { $(id).checked = c[k]; $(id).onchange = () => { c[k] = $(id).checked; keep(); }; });
   drawVoices(); if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', drawVoices);
