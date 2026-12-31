@@ -1878,7 +1878,7 @@ setInterval(() => { if (ROLE === 'cam' && camStream && camRoom && !calls.size &&
 document.addEventListener('visibilitychange', () => { if (ROLE === 'cam' && document.visibilityState === 'visible' && camStream && camRoom && !calls.size) { try { camPeerP && camPeerP.destroy(); } catch (e) { } peerOpenedAt = 0; openPeer(camRoom); } });
 function openPeer(room) {
   camState('CONNECTING'); camRoom = room;
-  const peer = camPeerP = new Peer(peerId(room), { debug: 0 });
+  const peer = camPeerP = new Peer(peerId(room), Object.assign({ debug: 0 }, ICE));
   peer.on('open', () => { peerOpenedAt = Date.now(); updateCount(); });
   peer.on('connection', conn => {
     if (conn.metadata && conn.metadata.ctl) {   // the laptop's control page: zoom only, no picture
