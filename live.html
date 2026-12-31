@@ -457,7 +457,8 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
       <div class="card" id="recCard">
         <h3>⏺ Record the service (saved on this laptop)</h3>
         <p class="hint">Records the programme in parts of up to 10 minutes. Each part is saved on the laptop by itself as soon as it ends. The <b>TV window</b> does the recording, so keep it open until you stop.</p>
-        <div class="row"><button class="btn sm" id="recPick">📁 Choose the folder for the videos</button><span class="hint" id="recFolder"></span></div>
+        <div class="seg" id="recWhatSeg" style="margin-bottom:8px"><button data-w="video">🎬 Picture and sound</button><button data-w="audio">🎙️ Sound only</button></div>
+        <div class="row"><button class="btn sm" id="recPick">📁 Choose the folder for the recordings</button><span class="hint" id="recFolder"></span></div>
         <div class="row" style="margin-top:8px"><label style="flex:1;display:grid;gap:4px;font-weight:700">Sound from<select id="recMic"></select></label><button class="btn sm" id="recMics">🎤 List laptop inputs</button></div>
         <div id="recDlBox"><label style="display:block;margin-top:10px;font-weight:700">Sound sync (laptop input only): sound <b id="recDlV">300</b> ms later<input type="range" id="recDl" min="0" max="1500" step="50" value="300" style="width:100%"></label></div>
         <div class="row" style="margin-top:10px"><label style="font-weight:700">New file every <select id="recMins" style="width:auto"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
@@ -994,7 +995,7 @@ const recLabel = () => { const sg = S && S.seg; return sg && sg.on && sg.text ? 
 const recPreach = t => /word|sermon|preach|message|ministration|teaching/i.test(t || '');
 const recSafe = t => String(t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 async function recOpenSeg() {
-  const n = ++REC.n, label = recLabel(), ext = REC.mime.includes('mp4') ? 'mp4' : 'webm';
+  const n = ++REC.n, label = recLabel(), ext = REC.audio ? (REC.mime.includes('mp4') ? 'm4a' : 'webm') : (REC.mime.includes('mp4') ? 'mp4' : 'webm');
   const same = REC.seg && REC.seg.label === label, k = same ? (REC.seg.k || 1) + 1 : 1;
   const name = `${REC.base} - ${String(n).padStart(2, '0')}${label ? ' ' + recSafe(label) : ''}${k > 1 || (same && label) ? ' (part ' + k + ')' : ''}.${ext}`;
   const seg = { n, k, label, name, t0: Date.now(), chunks: [], writer: null, q: Promise.resolve(), mr: null };
@@ -1003,7 +1004,8 @@ async function recOpenSeg() {
   if (REC.dst) at = REC.dst.stream.getAudioTracks();
   else if (sst) at = sst.getAudioTracks().filter(t => t.readyState === 'live').slice(0, 1);
   seg.sst = REC.dst ? null : sst;
-  const mr = seg.mr = new MediaRecorder(new MediaStream(REC.vt.concat(at)), Object.assign({ videoBitsPerSecond: 3500000, audioBitsPerSecond: 160000 }, REC.mime ? { mimeType: REC.mime } : {}));
+  if (REC.audio && !at.length) REC.note = 'Sound only: no sound is reaching the recorder yet. Check the cord and the Sound from choice.';
+  const mr = seg.mr = new MediaRecorder(new MediaStream(REC.vt.concat(at)), Object.assign(REC.audio ? { audioBitsPerSecond: 160000 } : { videoBitsPerSecond: 3500000, audioBitsPerSecond: 160000 }, REC.mime ? { mimeType: REC.mime } : {}));
   mr.ondataavailable = e => { if (!e.data || !e.data.size) return; REC.bytes += e.data.size; const d = e.data; if (seg.writer) seg.q = seg.q.then(() => seg.writer.write(d)).catch(err => { REC.err = 'Could not write to the folder: ' + (err && err.message || err); seg.writer = null; seg.chunks.push(d); }); else seg.chunks.push(d); };
   mr.onerror = e => { REC.err = 'Recording error: ' + ((e.error && e.error.message) || 'unknown'); };
   mr.onstop = () => recCloseSeg(seg);
@@ -1015,7 +1017,7 @@ async function recCloseSeg(seg) {
   let where = '';
   if (seg.writer) { try { await seg.writer.close(); where = 'folder'; } catch (e) { REC.err = 'Could not finish the file: ' + e.message; } }
   if (!where && seg.chunks.length) {
-    const url = URL.createObjectURL(new Blob(seg.chunks, { type: (REC.mime || 'video/webm').split(';')[0] }));
+    const url = URL.createObjectURL(new Blob(seg.chunks, { type: (REC.mime || (REC.audio ? 'audio/webm' : 'video/webm')).split(';')[0] }));
     const a = document.createElement('a'); a.href = url; a.download = seg.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 300000); where = 'downloads';
   }
   seg.chunks = [];
@@ -1033,15 +1035,14 @@ function recCleanup() {
 }
 async function recStart(m) {
   if (REC.on) return recStatus();
-  REC.err = ''; REC.note = ''; REC.bytes = 0; REC.n = 0; REC.files = []; REC.opts = m; REC.seg = null;
+  REC.err = ''; REC.note = ''; REC.bytes = 0; REC.n = 0; REC.files = []; REC.opts = m; REC.seg = null; REC.audio = m.what === 'audio';
   try {
-    const c = REC.canvas = document.createElement('canvas'); c.width = 1920; c.height = 1080;
-    recDraw(); REC.timer = setInterval(recDraw, 33);
-    REC.vt = c.captureStream(30).getVideoTracks();
+    if (REC.audio) REC.vt = [];
+    else { const c = REC.canvas = document.createElement('canvas'); c.width = 1920; c.height = 1080; recDraw(); REC.timer = setInterval(recDraw, 33); REC.vt = c.captureStream(30).getVideoTracks(); }
     const laptop = m.mic !== 'p1' && m.mic !== 'pcur';
     if (laptop) {
       try { REC.mic = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, m.mic ? { deviceId: { exact: m.mic } } : {}) }); }
-      catch (e) { REC.note = 'No laptop sound: ' + (e.name === 'NotAllowedError' ? 'please allow the microphone for this page.' : 'the chosen input was not found.') + ' Recording the picture only.'; }
+      catch (e) { REC.note = 'No laptop sound: ' + (e.name === 'NotAllowedError' ? 'please allow the microphone for this page.' : 'the chosen input was not found.') + ' ' + (REC.audio ? '' : 'Recording the picture only.'); }
     }
     if (laptop) try {
       const ctx = REC.ctx = new AudioContext();
@@ -1053,7 +1054,7 @@ async function recStart(m) {
       } else { try { ctx.close(); } catch (e) { } REC.ctx = null; if (laptop) REC.note = REC.note || 'Sound recorded without the sync delay (click once on the TV window, then stop and start again to use it).'; }
     } catch (e) { REC.ctx = null; }
     if (!laptop && !(recSoundStream() && recSoundStream().getAudioTracks().length)) REC.note = 'No sound is coming from the phone yet. On the camera phone, allow the microphone and make sure the mixer cord is plugged in.';
-    const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    const types = REC.audio ? ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'] : ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
     REC.mime = (window.MediaRecorder && types.find(t => MediaRecorder.isTypeSupported(t))) || '';
     const d = new Date(), pad = x => String(x).padStart(2, '0');
     REC.base = recSafe(`${CHURCH} ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}${pad(d.getMinutes())}`);
@@ -1091,13 +1092,16 @@ function recInitStage() {
   addEventListener('beforeunload', e => { if (REC.on) { e.preventDefault(); e.returnValue = ''; } });
 }
 function recInitStudio() {
-  const saved = Object.assign({ mic: 'p1', delay: 300, mins: 10, byPart: true, when: 'preach' }, store.get('rec', {}));
+  const saved = Object.assign({ mic: 'p1', delay: 300, mins: 10, byPart: true, when: 'preach', what: 'video' }, store.get('rec', {}));
+  let recWhat = saved.what === 'audio' ? 'audio' : 'video';
   let st = { on: false }, stAt = 0, target = 'tv';
   const fmt = s => { const h = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60; return (h ? h + ':' : '') + String(mm).padStart(h ? 2 : 1, '0') + ':' + String(ss).padStart(2, '0'); };
   const info = t => { $('recInfo').textContent = t || ''; };
   $('recDl').value = saved.delay; $('recDlV').textContent = saved.delay; $('recMins').value = String(saved.mins); $('recByPart').checked = !!saved.byPart; $('recWhen').value = saved.when === 'always' ? 'always' : 'preach';
-  const keep = () => store.set('rec', { mic: $('recMic').value, delay: +$('recDl').value, mins: +$('recMins').value, byPart: $('recByPart').checked, when: $('recWhen').value });
-  const showDl = () => { const lap = !['p1', 'pcur'].includes($('recMic').value); $('recDlBox').hidden = !lap; };
+  const keep = () => store.set('rec', { mic: $('recMic').value, delay: +$('recDl').value, mins: +$('recMins').value, byPart: $('recByPart').checked, when: $('recWhen').value, what: recWhat });
+  const whatDraw = () => { document.querySelectorAll('#recWhatSeg button').forEach(b => b.classList.toggle('on', b.dataset.w === recWhat)); $('recBtn').dataset.what = recWhat; showDl && showDl(); };
+  document.querySelectorAll('#recWhatSeg button').forEach(b => b.onclick = () => { if (isOn && isOn()) return info('Stop the recording first to change between picture and sound only.'); recWhat = b.dataset.w; keep(); whatDraw(); });
+  const showDl = () => { const lap = !['p1', 'pcur'].includes($('recMic').value); $('recDlBox').hidden = !lap || recWhat === 'audio'; };
   async function mics(ask) {
     const cur = store.get('rec', saved).mic || 'p1';
     let ds = [];
@@ -1109,7 +1113,7 @@ function recInitStudio() {
     $('recMic').value = cur; if ($('recMic').value !== cur) $('recMic').value = 'p1';
     showDl();
   }
-  mics(false);
+  mics(false); setTimeout(whatDraw, 0);
   $('recMics').onclick = () => mics(true);
   $('recMic').onchange = () => { keep(); showDl(); };
   $('recDl').oninput = () => { $('recDlV').textContent = $('recDl').value; keep(); live && live.postMessage({ t: 'rec', cmd: 'delay', target, delay: +$('recDl').value }); };
@@ -1127,7 +1131,7 @@ function recInitStudio() {
   const isOn = () => st.on && Date.now() - stAt < 7000;
   function draw() {
     const on = isOn();
-    $('recBtn').textContent = on ? '⏹ Stop recording' : '⏺ Start recording';
+    $('recBtn').textContent = on ? '⏹ Stop recording' : (recWhat === 'audio' ? '⏺ Start sound recording' : '⏺ Start recording');
     $('recSt').innerHTML = on ? `<span style="color:#d11">● REC</span> ${fmt(st.secs || 0)} · part ${st.part || 1}${st.label ? ' (' + esc(st.label) + ')' : ''} ${fmt(st.partSecs || 0)}` : '';
     const fl = (st.files || []).map(f => `✓ ${esc(f.name)} <span class="hint">(${f.mins} min, ${f.where === 'folder' ? 'in the folder' : 'in Downloads'})</span>`).join('<br>');
     $('recFiles').innerHTML = fl ? '<b>Saved parts:</b><br>' + fl : '';
@@ -1140,8 +1144,8 @@ function recInitStudio() {
     const tvOpen = Date.now() - tvSeen < 6000;
     if (!tvOpen && !confirm('The TV window is not open, so this control page will record from its preview. Keep this page on screen (do not switch tabs) while recording. Continue?')) return;
     target = tvOpen ? 'tv' : 'preview'; st = { on: false }; keep();
-    live.postMessage({ t: 'rec', cmd: 'start', target, mic: $('recMic').value, delay: +$('recDl').value, mins: +$('recMins').value, byPart: $('recByPart').checked, when: $('recWhen').value });
-    info('Recording starts… every part is saved by itself.');
+    live.postMessage({ t: 'rec', cmd: 'start', target, what: recWhat, mic: $('recMic').value, delay: recWhat === 'audio' ? 0 : +$('recDl').value, mins: +$('recMins').value, byPart: $('recByPart').checked, when: $('recWhen').value });
+    info(recWhat === 'audio' ? 'Sound recording starts… every part is saved by itself as a sound file.' : 'Recording starts… every part is saved by itself.');
   };
 }
 /* ---------- church videos & pictures on the TV ---------- */
