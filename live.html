@@ -459,7 +459,8 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <p class="hint">Records the programme in parts of up to 10 minutes. Each part is saved on the laptop by itself as soon as it ends. The <b>TV window</b> does the recording, so keep it open until you stop.</p>
         <div class="seg" id="recWhatSeg" style="margin-bottom:8px"><button data-w="video">🎬 Picture and sound</button><button data-w="audio">🎙️ Sound only</button></div>
         <div class="row"><button class="btn sm" id="recPick">📁 Choose the folder for the recordings</button><span class="hint" id="recFolder"></span></div>
-        <div class="row" style="margin-top:8px"><label style="flex:1;display:grid;gap:4px;font-weight:700">Sound from<select id="recMic"></select></label><button class="btn sm" id="recMics">🎤 List laptop inputs</button></div>
+        <div class="row" style="margin-top:8px"><label style="flex:1;display:grid;gap:4px;font-weight:700">Sound from<select id="recMic"></select></label><button class="btn sm" id="recMics">🎤 List laptop inputs</button><button class="btn sm" id="recTest">🔊 Test sound</button></div>
+        <div id="recMeter" hidden style="margin-top:8px"><div style="height:14px;border-radius:7px;background:rgba(127,127,127,.25);overflow:hidden"><i id="recMeterBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#2ecc71,#f1c40f 70%,#e74c3c);transition:width .08s"></i></div><div class="hint" id="recMeterT" style="margin-top:4px"></div></div>
         <div id="recDlBox"><label style="display:block;margin-top:10px;font-weight:700">Sound sync (laptop input only): sound <b id="recDlV">300</b> ms later<input type="range" id="recDl" min="0" max="1500" step="50" value="300" style="width:100%"></label></div>
         <div class="row" style="margin-top:10px"><label style="font-weight:700">New file every <select id="recMins" style="width:auto"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
           <label style="font-weight:700">cut into parts <select id="recWhen" style="width:auto"><option value="preach">only while preaching</option><option value="always">throughout the service</option></select></label>
@@ -1115,6 +1116,30 @@ function recInitStudio() {
   }
   mics(false); setTimeout(whatDraw, 0);
   $('recMics').onclick = () => mics(true);
+  let tst = null;
+  const tstStop = () => { if (!tst) return; clearInterval(tst.iv); clearTimeout(tst.to); tst.st.getTracks().forEach(t => t.stop()); try { tst.ctx.close(); } catch (e) { } tst = null; $('recTest').textContent = '🔊 Test sound'; $('recMeter').hidden = true; };
+  $('recTest').onclick = async () => {
+    if (tst) return tstStop();
+    const v = $('recMic').value;
+    if (v === 'p1' || v === 'pcur') return info('This tests the laptop inputs. Choose a 💻 Laptop input in "Sound from" first (the phone has its own sound bar on its camera page).');
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, v ? { deviceId: { exact: v } } : {}) });
+      const ctx = new AudioContext(); await ctx.resume().catch(() => { });
+      const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(st).connect(an);
+      const buf = new Float32Array(1024); let peak = 0, heard = false;
+      const name = (st.getAudioTracks()[0] && st.getAudioTracks()[0].label) || 'laptop input';
+      tst = { st, ctx, iv: 0, to: 0 };
+      $('recMeter').hidden = false; $('recTest').textContent = '⏹ Stop test';
+      tst.iv = setInterval(() => {
+        an.getFloatTimeDomainData(buf); let m = 0; for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i]));
+        peak = Math.max(m, peak * 0.9); const db = 20 * Math.log10(peak + 1e-6), pct = Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+        $('recMeterBar').style.width = pct + '%'; if (db > -45) heard = true;
+        $('recMeterT').textContent = 'Listening to ' + name + ': ' + (db > -3 ? 'TOO LOUD, turn the mixer output down' : db > -45 ? 'sound is coming in ✓' : heard ? 'quiet now…' : 'no sound yet: play something on the mixer or speak into a mic');
+      }, 80);
+      tst.to = setTimeout(tstStop, 60000);
+    } catch (e) { info(e.name === 'NotAllowedError' ? 'Please allow the microphone (🔒 in the address bar), then press Test sound again.' : 'Could not open that input: ' + (e.message || e.name)); }
+  };
+  $('recMic').addEventListener('change', () => { if (tst) { tstStop(); $('recTest').click(); } });
   $('recMic').onchange = () => { keep(); showDl(); };
   $('recDl').oninput = () => { $('recDlV').textContent = $('recDl').value; keep(); live && live.postMessage({ t: 'rec', cmd: 'delay', target, delay: +$('recDl').value }); };
   const opts = () => { keep(); live && live.postMessage({ t: 'rec', cmd: 'opts', target, mins: +$('recMins').value, byPart: $('recByPart').checked, when: $('recWhen').value }); };
