@@ -1938,7 +1938,9 @@ async function audList() {
     const sel = $('camAud');
     sel.innerHTML = ds.map((d, i) => `<option value="${esc(d.deviceId)}">🎤 ${esc(d.label || ('Sound input ' + (i + 1)))}</option>`).join('');
     if (cur) sel.value = cur;
-    sel.hidden = ds.length < 2;
+    if (ds.length === 1) sel.innerHTML += '<option disabled>(Plug in the headset or mixer cord to see it here)</option>';
+    sel.hidden = ds.length < 1;
+    if (!window.__audDevWatch && navigator.mediaDevices) { window.__audDevWatch = 1; navigator.mediaDevices.addEventListener('devicechange', () => setTimeout(audList, 600)); }
     const bs = $('camBoost'); bs.hidden = false; bs.value = store.get('boost', 'auto'); bs.onchange = async () => { store.set('boost', bs.value); await audSwap(); };
     // first time: prefer a cord / USB input if the phone lists one
     if (!store.get('aud', '') && !store.get('audPicked', false)) {
