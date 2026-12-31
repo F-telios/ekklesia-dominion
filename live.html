@@ -415,7 +415,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <div style="margin-top:14px"><b style="font-size:13px">3. Your own voice</b></div>
         <div class="row" style="margin-top:6px"><button class="btn red" id="vaRec">⏺ Record my voice</button><button class="btn" id="vaPick">📁 Add a sound file</button><input type="file" id="vaFile" accept="audio/*" hidden><span id="vaRecT" style="font-weight:800;font-size:13px"></span></div>
         <div id="vaClips" style="display:grid;gap:8px;margin-top:8px"></div>
-        <p class="hint">Pick a time for a recording and it plays by itself then, <b>instead of</b> the typed reading.</p>
+        <p class="hint">Pick a time for a recording and it plays by itself then. Choose whether it replaces the whole reading or only one language, for example a Fante speaker for the Fante part.</p>
         <details style="margin-top:10px"><summary style="font-weight:700;font-size:13px;cursor:pointer">Voice settings</summary>
           <div class="row"><span style="font-size:13px;font-weight:700;width:70px">Speed</span><input type="range" id="vaRate" min="0.6" max="1.3" step="0.05"><span id="vaRateV" style="font-size:12px;width:34px"></span></div>
           <div class="row"><span style="font-size:13px;font-weight:700;width:70px">Volume</span><input type="range" id="vaVol" min="0.1" max="1" step="0.05"><span id="vaVolV" style="font-size:12px;width:34px"></span></div>
@@ -594,7 +594,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231190000';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231200000';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -1256,7 +1256,7 @@ function vaInit() {
   const pickVoice = () => { const vs = voices(); return vs.find(v => v.voiceURI === c.voice) || vs.slice().sort((a, b) => rank(a) - rank(b))[0] || null; };
   /* the page's own voices: common sentences are ready-made files; other words are made on this laptop by a helper (downloaded once per language) */
   const slug = t => t.toLowerCase().replace(/ɛ/g, 'e').replace(/ɔ/g, 'o').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), made = new Map(); let winBad = false, jobN = 0; const helpers = {}, jobs = new Map();
-  const eng = () => /^k:/.test(c.voice) ? c.voice.slice(2) : 'af_heart', dirOf = l => l === 'en' ? 'en-' + eng() : l, winVoice = l => l === 'en' && c.voice && !/^k:/.test(c.voice) && !winBad;
+  const eng = () => /^k:/.test(c.voice) ? c.voice.slice(2) : 'af_heart', dirOf = l => l === 'en' ? 'en-' + eng() : l === 'tw' ? 'tw-asante' : l, winVoice = l => l === 'en' && c.voice && !/^k:/.test(c.voice) && !winBad;
   /* each language is one small file (about 1 MB): downloaded once, kept on this laptop, and carried on from where it stopped if the internet drops */
   const PACKV = '3', packs = {}, packSt = {};
   const openPack = u => { const dv = new DataView(u.buffer, u.byteOffset); if (u.length < 8 || String.fromCharCode(...u.subarray(0, 4)) !== 'EKDV') throw new Error('bad file'); const h = dv.getUint32(4, true), idx = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + h))), m = new Map(); let end = 0; for (const k in idx) { const a = 8 + h + idx[k][0]; end = Math.max(end, a + idx[k][1]); m.set(k, u.subarray(a, a + idx[k][1])); } if (end > u.length) throw new Error('short file'); return m; };
@@ -1387,7 +1387,7 @@ function vaInit() {
   function drawTx() {
     $('vaLangs').innerHTML = Object.keys(VA_LANG).map(l => `<button class="btn sm" data-l="${l}"></button>`).join(''); getPacks(); langLabels();
     const o = langs().filter(l => l !== 'en');
-    $('vaTx').innerHTML = o.map(l => `<div style="border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:8px"><div class="row"><b style="font-size:13px;flex:1">${VA_LANG[l].name}</b>${l === 'fa' ? '' : `<button class="btn sm" data-tr="${l}">🌍 Translate my English</button>`}<button class="btn sm" data-orig="${l}">↺ Original</button></div><textarea data-tx="${l}.msg" style="margin-top:6px;min-height:70px">${esc(c.tx[l].msg)}</textarea><input data-tx="${l}.zero" value="${esc(c.tx[l].zero)}" style="width:100%;margin-top:6px" title="When the service starts"><input data-tx="${l}.svc" value="${esc(c.tx[l].svc)}" placeholder="Service name (now: ${esc(svc(l))})" style="width:100%;margin-top:6px"></div>`).join('');
+    $('vaTx').innerHTML = o.map(l => `<div style="border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:8px"><div class="row"><b style="font-size:13px;flex:1">${VA_LANG[l].name}${l === 'fa' ? ' <span class="hint">general Akan voice; for true Fante, record a Fante speaker in part 3</span>' : ''}</b>${l === 'fa' ? '' : `<button class="btn sm" data-tr="${l}">🌍 Translate my English</button>`}<button class="btn sm" data-orig="${l}">↺ Original</button></div><textarea data-tx="${l}.msg" style="margin-top:6px;min-height:70px">${esc(c.tx[l].msg)}</textarea><input data-tx="${l}.zero" value="${esc(c.tx[l].zero)}" style="width:100%;margin-top:6px" title="When the service starts"><input data-tx="${l}.svc" value="${esc(c.tx[l].svc)}" placeholder="Service name (now: ${esc(svc(l))})" style="width:100%;margin-top:6px"></div>`).join('');
     $('vaMsg').hidden = !langs().includes('en') && !o.some(l => l !== 'fa'); $('vaOtherTr').hidden = !o.some(l => l !== 'fa');
     $('vaOtherTx').innerHTML = o.map(l => `<input data-ox="${l}" placeholder="${VA_LANG[l].name}${l === 'fa' ? ' (type it here: there is no automatic Fante translation yet)' : ' (filled in by Translate, or type it)'}">`).join('');
   }
@@ -1444,7 +1444,10 @@ function vaInit() {
         if (due != null && !VA.busy && !(VA.rec && VA.rec.state === 'recording')) {
           c.fired.push(due); keep();
           const own = VA.clips.filter(x => x.when === due);
-          announce(own.length ? own.map(clip => ({ clip })) : due ? main(due) : zero(), true);
+          const whole = own.filter(x => !x.lang), part = own.filter(x => x.lang), typed = due ? main(due) : zero();
+          const list = typed.filter(t => c.slots.includes(due) || part.some(x => x.lang === t.lang)).flatMap(t => { const p = part.filter(x => x.lang === t.lang); return p.length ? p.map(clip => ({ clip })) : [t]; });
+          part.filter(x => !typed.some(t => t.lang === x.lang)).forEach(clip => list.push({ clip }));
+          announce(whole.length ? whole.map(clip => ({ clip })) : list, true);
         }
       }
     }
@@ -1459,7 +1462,7 @@ function vaInit() {
   const saveClips = () => cfgSet('vaClips', VA.clips).catch(() => say('Could not save the recording on this laptop.', true));
   function drawClips() {
     $('vaClips').innerHTML = VA.clips.map((x, i) => `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px" data-i="${i}"><div class="row"><button class="btn sm gold" data-a="play">▶ Play</button><input data-f="name" value="${esc(x.name)}" style="flex:1" aria-label="Name"><button class="btn sm" data-a="del" title="Delete">🗑</button></div>
-      <div class="row" style="margin:0"><select data-f="when" aria-label="When to play"><option value="">Only when I press Play</option>${SLOTS.map(n => `<option value="${n}"${x.when === n ? ' selected' : ''}>${n ? left(n) + ' before' : 'When the service starts'}</option>`).join('')}</select><input data-f="cap" value="${esc(x.cap)}" placeholder="Words on the TV (optional)" style="flex:1"></div></div>`).join('') || '<div class="hint">No recordings yet.</div>';
+      <div class="row" style="margin:0"><select data-f="when" aria-label="When to play"><option value="">Only when I press Play</option>${SLOTS.map(n => `<option value="${n}"${x.when === n ? ' selected' : ''}>${n ? left(n) + ' before' : 'When the service starts'}</option>`).join('')}</select><select data-f="lang" aria-label="What it replaces"><option value="">Replaces the whole reading</option>${Object.keys(VA_LANG).map(l => `<option value="${l}"${x.lang === l ? ' selected' : ''}>Replaces only the ${VA_LANG[l].name}</option>`).join('')}</select><input data-f="cap" value="${esc(x.cap)}" placeholder="Words on the TV (optional)" style="flex:1"></div></div>`).join('') || '<div class="hint">No recordings yet.</div>';
   }
   $('vaClips').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.closest('[data-i]').dataset.i, x = VA.clips[i]; if (b.dataset.a === 'play') announce([{ clip: x }]); else if (confirm('Delete "' + x.name + '"?')) { VA.clips.splice(i, 1); saveClips(); drawClips(); drawAuto(); } };
   $('vaClips').onchange = e => { const f = e.target.dataset.f; if (!f) return; const x = VA.clips[+e.target.closest('[data-i]').dataset.i], v = e.target.value; x[f] = f === 'when' ? (v === '' ? null : +v) : v.trim(); saveClips(); drawAuto(); };
