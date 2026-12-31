@@ -1192,6 +1192,20 @@ td .pwho{gap:8px}
           <button class="btn gold" id="vSave">Add video</button>
           <p class="err" id="vErr"></p>
         </div>
+        <div class="card" id="buCard">
+          <h3>⚡ Upload a whole folder</h3>
+          <p class="mute">Choose a folder from this computer. The app finds the pictures, videos and sound recordings in it and uploads several at the same time. Files already sent from this computer are skipped, so you can stop and carry on later.</p>
+          <div class="row"><button class="btn gold" id="buPick">📁 Choose a folder</button><input type="file" id="buDir" webkitdirectory multiple hidden></div>
+          <div id="buBox" hidden>
+            <div class="row" style="margin:10px 0"><label class="check"><input type="checkbox" class="buT" value="photo" checked> Pictures</label><label class="check"><input type="checkbox" class="buT" value="video" checked> Videos</label><label class="check"><input type="checkbox" class="buT" value="audio" checked> Sound recordings</label></div>
+            <div id="buList" class="scroll" style="max-height:300px;overflow:auto"></div>
+            <div class="form2"><label>Preacher (videos and recordings)<input id="buBy" list="preachers" placeholder="e.g. Apostle Frederick Narlobie"></label><label>Words on the pictures<input id="buCap" placeholder="e.g. Church service"></label></div>
+            <p id="buSum" style="font-weight:700"></p>
+            <div class="bar" id="buBar" hidden><i id="buFill"></i></div>
+            <div class="row"><button class="btn gold" id="buGo">⚡ Upload</button><button class="btn" id="buStop" hidden>⏸ Stop</button></div>
+            <p class="mute" id="buNow"></p><p class="err" id="buErr" style="white-space:pre-line"></p>
+          </div>
+        </div>
         <div class="card">
           <h3>Upload video files</h3>
           <p class="mute">Choose one or more video files from this computer or phone (MP4 or MOV, up to 200 MB each). Hold <b>Ctrl</b> to pick several at once. They are saved in your Google Drive and play inside the members' app. Keep this page open until all are done.</p>
@@ -2756,9 +2770,12 @@ function slideshow(boxId, dotsId, w) {
   shows[boxId] = { key, t: setInterval(() => go(i + 1), 6000) };
   if (dots) dots.onclick = e => { const k = [...dots.children].indexOf(e.target); if (k >= 0) go(k); };
 }
+let galN = 12;   // a few pictures at a time saves members' data
 function renderGallery() {
   const g = $('gallery'); if (!g) return;
-  g.innerHTML = photoList().map(p => `<button class="gph" data-ph="${esc(p.file)}" data-cap="${esc(p.caption)}" style="background-image:url('${pic(p.file, 600)}')"><span>${esc(p.caption)}</span></button>`).join('');
+  const all = photoList(), some = all.slice(0, galN);
+  g.innerHTML = some.map(p => `<button class="gph" data-ph="${esc(p.file)}" data-cap="${esc(p.caption)}" style="background-image:url('${pic(p.file, 600)}')"><span>${esc(p.caption)}</span></button>`).join('') + (all.length > galN ? `<button class="btn" id="galMore" style="grid-column:1/-1">Show more pictures (${all.length - galN})</button>` : '');
+  if ($('galMore')) $('galMore').onclick = () => { galN += 24; renderGallery(); };
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-ph]'); if (!g) return;
@@ -3769,6 +3786,66 @@ $('fvSave').onclick = async () => {
   loadAdminMedia();
 };
 
+/* ---------- a whole folder at once: pictures, videos and recordings, several at a time ---------- */
+{
+  const MAX = 200 * 1048576, AT_ONCE = 4, HEIC = 'https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
+  const kindOf = n => /\.(jpe?g|png|webp|heic|heif)$/i.test(n) ? 'photo' : /\.(mp4|mov|m4v)$/i.test(n) ? 'video' : /\.(mp3|m4a|wav|aac|ogg|oga|opus|amr)$/i.test(n) ? 'audio' : '';
+  const mb = n => !n ? '0 MB' : n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
+  const key = f => f.name + '|' + f.size; let done = new Set(store.get('buDone', [])), items = [], off = new Set(), run = null, heic = null;
+  const title = f => f.name.replace(/(\.[a-z0-9]{2,4})+$/i, '').replace(/^\d{1,2}\s*[-_.]\s*/, '').replace(/_/g, ' ').trim() || f.name;
+  const day = f => { const m = f.name.match(/(20\d\d)-(\d\d)-(\d\d)/); return m ? m[0] : ymd(new Date(f.lastModified)); };
+  const types = () => new Set([...document.querySelectorAll('.buT:checked')].map(x => x.value));
+  const pick = () => { const t = types(); return items.filter(x => t.has(x.k) && !off.has(x.dir) && !x.big && !done.has(key(x.f))); };
+  function sum() {
+    const p = pick(), t = types(), seen = items.filter(x => t.has(x.k) && !off.has(x.dir)), big = seen.filter(x => x.big).length, dn = seen.filter(x => done.has(key(x.f))).length;
+    $('buSum').textContent = p.length + ' files to upload, ' + mb(p.reduce((a, x) => a + (x.k === 'photo' ? Math.min(x.f.size, 5e5) : x.f.size), 0)) + (dn ? ' · ' + dn + ' already sent' : '') + (big ? ' · ' + big + ' too big (over 200 MB)' : '');
+    $('buGo').disabled = !p.length;
+  }
+  function draw() {
+    const t = types(), g = new Map(); items.filter(x => t.has(x.k)).forEach(x => { if (!g.has(x.dir)) g.set(x.dir, []); g.get(x.dir).push(x); });
+    $('buList').innerHTML = [...g].map(([d, xs]) => { const n = k => xs.filter(x => x.k === k).length, w = [[n('photo'), 'pictures'], [n('video'), 'videos'], [n('audio'), 'recordings']].filter(x => x[0]).map(x => x.join(' ')).join(', '); return `<label class="check" style="display:flex;gap:8px;padding:5px 0"><input type="checkbox" data-d="${esc(d)}" ${off.has(d) ? '' : 'checked'}><span><b>${esc(d)}</b> <span class="mute">${w} · ${mb(xs.reduce((a, x) => a + x.f.size, 0))}</span></span></label>`; }).join('') || '<p class="empty">No pictures, videos or recordings found.</p>';
+    sum();
+  }
+  $('buPick').onclick = () => $('buDir').click();
+  $('buDir').onchange = () => {
+    const seen = new Set(); off = new Set();
+    items = [...$('buDir').files].map(f => ({ f, k: kindOf(f.name), dir: (f.webkitRelativePath || f.name).split('/').slice(0, -1).join(' / ') || 'Files', big: f.size > MAX })).filter(x => { if (!x.k || seen.has(key(x.f))) return false; seen.add(key(x.f)); if (x.k === 'photo') x.big = false; return true; });
+    $('buBox').hidden = false; $('buErr').textContent = ''; $('buNow').textContent = ''; draw();
+  };
+  $('buList').onchange = e => { const d = e.target.dataset.d; if (d == null) return; e.target.checked ? off.delete(d) : off.add(d); sum(); };
+  document.querySelectorAll('.buT').forEach(x => x.onchange = draw);
+  async function photoData(f) {
+    if (!/\.hei[cf]$/i.test(f.name)) return shrink(f);
+    try { return await shrink(f); } catch (e) { }   // some computers open iPhone pictures by themselves
+    if (!heic) heic = new Promise((ok, no) => { const s = document.createElement('script'); s.src = HEIC; s.onload = ok; s.onerror = () => { heic = null; no(new Error('iPhone pictures need the internet to be converted.')); }; document.head.appendChild(s); });
+    await heic; return shrink(await HeicTo({ blob: f, type: 'image/jpeg', quality: 0.85 }));
+  }
+  $('buStop').onclick = () => { if (run) { run.stop = true; $('buStop').textContent = 'Finishing the current files…'; } };
+  $('buGo').onclick = async () => {
+    const q = pick(), size = x => x.k === 'photo' ? Math.min(x.f.size, 5e5) : x.f.size, all = q.reduce((a, x) => a + size(x), 0), me = run = { stop: false }, prog = new Map(), t0 = Date.now(); let fin = 0, ok = 0; const bad = [];
+    q.sort((a, b) => ({ audio: 0, photo: 1, video: 2 }[a.k] - { audio: 0, photo: 1, video: 2 }[b.k]) || a.f.size - b.f.size);   // quick ones first, so members see something soon
+    $('buGo').hidden = true; $('buStop').hidden = false; $('buStop').textContent = '⏸ Stop'; $('buBar').hidden = false; $('buErr').textContent = ''; $('buPick').disabled = true;
+    const show = () => { const sent = fin + [...prog.values()].reduce((a, b) => a + b, 0), s = (Date.now() - t0) / 1000, left = sent > 2e6 && s > 15 ? (all - sent) / (sent / s) : 0; $('buFill').style.width = Math.max(1, sent / all * 100) + '%'; $('buNow').textContent = `${ok} of ${q.length} done · ${mb(sent)} of ${mb(all)}` + (left ? ' · about ' + (left > 5400 ? Math.round(left / 3600) + ' hours' : Math.max(1, Math.round(left / 60)) + ' min') + ' left' : ''); };
+    const guard = e => { e.preventDefault(); e.returnValue = ''; }; addEventListener('beforeunload', guard); let wl = null; try { wl = await navigator.wakeLock.request('screen'); } catch (e) { }
+    const tm = setInterval(show, 1000); show(); const list = q.slice();
+    const work = async () => {
+      while (list.length && !me.stop) {
+        const x = list.shift(); prog.set(x, 0);
+        try {
+          if (x.k === 'photo') await aapi('photoSave', { p: { data: await photoData(x.f).catch(e => { const z = new Error(e && /internet/.test(e.message) ? e.message : 'this picture could not be opened.'); z.server = true; throw z; }), caption: $('buCap').value.trim() || 'Church life' } });
+          else await driveUpload(x.f, { title: title(x.f), speaker: $('buBy').value, category: x.k === 'video' ? 'Preaching' : 'Sermon', date: day(x.f) }, x.k, n => prog.set(x, Math.min(n, size(x))));
+          ok++; done.add(key(x.f)); store.set('buDone', [...done]);
+        } catch (e) { bad.push(x.f.name + ': ' + netMsg(e)); $('buErr').textContent = bad.length + ' not uploaded (press Upload again to retry):\n' + bad.slice(-5).join('\n'); if (/PIN|quota|storage/i.test(e.message || '')) me.stop = true; }
+        prog.delete(x); fin += size(x);
+      }
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, work));
+    clearInterval(tm); removeEventListener('beforeunload', guard); wl && wl.release && wl.release(); run = null;
+    $('buGo').hidden = false; $('buStop').hidden = true; $('buPick').disabled = false; if (!list.length) $('buFill').style.width = '100%';
+    $('buNow').textContent = `✓ ${ok} of ${q.length} uploaded` + (list.length ? ` · ${list.length} still waiting: press Upload to carry on` : ''); sum();
+    loadAdminMedia(); loadAdminPhotos();
+  };
+}
 /* ---------- church photos (admin) ---------- */
 function renderAdminPhotos() {
   const list = (info && info.photos) || [];
@@ -4241,7 +4318,7 @@ $('regCopy').onclick = async () => { try { await navigator.clipboard.writeText(R
 $('regWa').onclick = () => { const name = (info && info.profile && info.profile.name) || 'The Ekklesia Dominion'; open('https://wa.me/?text=' + encodeURIComponent('Hello! Please register as a member of ' + name + ' on our church app. It takes one minute and no QR code is needed:\n' + REG_URL), '_blank'); };
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2026.12.28-reg1';
+const APP_VERSION = '2026.12.31-media1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;

@@ -242,6 +242,16 @@ html.hidecur #stage{cursor:none}
 #stage.live-on #soc{top:9cqh}
 #liveDot::before{content:"";width:1.2cqh;height:1.2cqh;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.2}}
+#mv{position:absolute;inset:0;z-index:17;background:#000;display:none;overflow:hidden}
+#mv.on{display:block}
+#mv video,#mv img.p{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#mv .b{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(3.5cqh) brightness(.45)}
+#mv video[hidden],#mv img[hidden]{display:none}
+#vaBox{position:absolute;left:50%;bottom:7cqh;transform:translate(-50%,130%);opacity:0;z-index:22;width:84cqw;padding:2.6cqh 3cqw;border-radius:2.4cqh;text-align:center;color:#fff;background:linear-gradient(160deg,rgba(28,17,8,.97),rgba(58,34,16,.95));border:.35cqh solid var(--gold);box-shadow:0 1cqh 6cqh rgba(0,0,0,.6);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s;pointer-events:none}
+#vaBox.on{transform:translate(-50%,0);opacity:1}
+#vaBox small{display:block;font-size:2.2cqh;font-weight:900;letter-spacing:.5cqh;color:var(--gold2);margin-bottom:1cqh}
+#vaBox b{display:block;font-weight:800;line-height:1.3;font-size:4.6cqh}
+#stage:has(#vaBox.on) #scene{padding-bottom:26cqh}
 #outHelp{position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#e9b949;color:#1c1108;font:800 18px Montserrat,sans-serif;padding:12px 20px;border-radius:12px;z-index:9;cursor:pointer;box-shadow:0 6px 30px rgba(0,0,0,.5);white-space:nowrap}
 
 /* ================= STUDIO (laptop) ================= */
@@ -337,6 +347,8 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <div id="give"><small>✦ GIVE · MOBILE MONEY</small><b id="giveNum"></b><span id="giveName"></span><em id="giveNote"></em></div>
     <div id="sting"><img src="icon-192.png" alt=""></div>
     <div id="scene"><img src="icon-512.png" alt=""><div class="sct" id="scT"></div><div class="scc" id="scC"></div><div class="scs" id="scS"></div><div class="scn">The Ekklesia Dominion</div></div>
+    <div id="mv"><img class="b" alt="" hidden><img class="p" alt="" hidden><video playsinline hidden></video></div>
+    <div id="vaBox"><small>📢 ANNOUNCEMENT</small><b id="vaTxt"></b></div>
     <div id="annFull"><div class="afBlur"></div><img class="afImg" alt=""><div class="afText"><div class="afHead"><img src="icon-192.png" alt=""><span>ANNOUNCEMENTS</span></div><h2 id="afTitle"></h2><p id="afBody"></p></div><div class="afDots" id="afDots"></div></div>
     <div id="ann"><div class="tag">ANNOUNCEMENTS</div><div class="body"><div class="track" id="annTrack"></div></div><div class="clock" id="clock"></div></div>
   </div>
@@ -381,6 +393,43 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <div class="row" id="segBtns" style="flex-wrap:wrap;gap:6px"></div>
         <div class="row" style="margin-top:8px"><input id="segIn" placeholder="Or type your own, e.g. Special number by the choir" style="flex:1"><button class="btn sm gold" id="segGo">Show</button></div>
         <div class="hint" id="segNow" style="margin-top:6px"></div>
+      </div>
+
+      <div class="card" id="vaCard">
+        <h3>🔊 Voice announcements<span class="grow"></span><button class="btn sm red" id="vaStop">⏹ Stop talking</button></h3>
+        <div class="row"><label style="font-weight:700;font-size:13px">Service starts at <input type="time" id="vaAt" style="width:auto"></label><input id="vaSvc" placeholder="Service name, e.g. Sunday service" style="flex:1"></div>
+        <div style="margin-top:12px"><b style="font-size:13px">1. Type it, and the system reads it</b></div>
+        <textarea id="vaMsg" style="margin-top:6px;min-height:84px"></textarea>
+        <p class="hint" style="margin-top:2px"><b>{minutes}</b> becomes the time left (e.g. "15 minutes") and <b>{service}</b> becomes the service name.</p>
+        <div class="row"><button class="btn sm gold" id="vaRead">▶ Read it now</button><button class="btn sm" id="vaReset">↺ Put back the original words</button></div>
+        <div class="now" style="margin-top:12px"><b>Read it automatically</b>, before the service:
+          <div class="row" id="vaSlots" style="margin-top:6px;gap:6px"></div>
+          <input id="vaZero" style="width:100%;margin-top:8px" placeholder="What to say when the service starts">
+          <div class="row" style="margin-top:8px"><button class="btn" id="vaAuto"></button><span id="vaNext" style="font-weight:700;flex:1"></span></div></div>
+        <div style="margin-top:14px"><b style="font-size:13px">2. Any other announcement</b></div>
+        <div class="row" style="margin-top:6px"><input id="vaOther" placeholder="e.g. Please switch off your phones" style="flex:1"><button class="btn sm gold" id="vaOtherGo">▶ Read</button></div>
+        <div style="margin-top:14px"><b style="font-size:13px">3. Your own voice</b></div>
+        <div class="row" style="margin-top:6px"><button class="btn red" id="vaRec">⏺ Record my voice</button><button class="btn" id="vaPick">📁 Add a sound file</button><input type="file" id="vaFile" accept="audio/*" hidden><span id="vaRecT" style="font-weight:800;font-size:13px"></span></div>
+        <div id="vaClips" style="display:grid;gap:8px;margin-top:8px"></div>
+        <p class="hint">Pick a time for a recording and it plays by itself then, <b>instead of</b> the typed reading.</p>
+        <details style="margin-top:10px"><summary style="font-weight:700;font-size:13px;cursor:pointer">Voice settings</summary>
+          <div class="row" style="margin-top:8px"><select id="vaVoice" style="flex:1"></select></div>
+          <div class="row"><span style="font-size:13px;font-weight:700;width:70px">Speed</span><input type="range" id="vaRate" min="0.6" max="1.3" step="0.05"><span id="vaRateV" style="font-size:12px;width:34px"></span></div>
+          <div class="row"><span style="font-size:13px;font-weight:700;width:70px">Volume</span><input type="range" id="vaVol" min="0.1" max="1" step="0.05"><span id="vaVolV" style="font-size:12px;width:34px"></span></div>
+          <div class="row"><label class="opt"><input type="checkbox" id="vaChime"> Bell sound first</label><label class="opt"><input type="checkbox" id="vaTwice"> Say it twice</label><label class="opt"><input type="checkbox" id="vaShow"> Show the words on the TV</label></div></details>
+        <div class="status" id="vaSt"></div>
+        <p class="hint">The sound comes out of <b>this laptop</b>, so connect the laptop to the mixer or speakers and turn its volume up. Keep this page open.</p>
+      </div>
+
+      <div class="card" id="mvCard">
+        <h3>🎞️ Play church videos &amp; pictures on the TV<span class="grow"></span><button class="btn sm red" id="mvStop">⏹ Stop</button></h3>
+        <p class="hint" style="margin-top:0">For the time before church, or a break. They play one after the other from this laptop, with no internet needed. Pictures stay for 8 seconds.</p>
+        <div class="row"><button class="btn" id="mvDir">📁 Choose the folder</button><button class="btn" id="mvAgain" hidden></button><button class="btn sm" id="mvPick">＋ Choose single files</button><input type="file" id="mvFiles" accept="video/*,image/*" multiple hidden></div>
+        <div id="mvList" style="max-height:280px;overflow:auto;margin-top:10px;font-size:13px"></div>
+        <div class="row" style="margin-top:10px"><button class="btn gold big" id="mvPlay">▶ Play on the TV</button><button class="btn" id="mvNext">⏭ Next</button></div>
+        <div class="row"><label class="opt"><input type="checkbox" id="mvSound"> Sound</label><label class="opt"><input type="checkbox" id="mvLoop"> Start again at the end</label><label class="opt"><input type="checkbox" id="mvMix"> Mix the order</label><label class="opt"><input type="checkbox" id="mvEnd"> Stop when the service starts</label></div>
+        <div class="status" id="mvSt"></div>
+        <p class="hint">When a voice announcement plays, the video goes quiet, then carries on. OBS does not receive these videos.</p>
       </div>
 
       <div class="card" id="proCard">
@@ -541,7 +590,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261227120800';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231160000';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -593,7 +642,7 @@ function stageInit() {
   let idle = 0; addEventListener('mousemove', () => { document.documentElement.classList.remove('hidecur'); clearTimeout(idle); idle = setTimeout(() => document.documentElement.classList.add('hidecur'), 2500); });
   if (live) live.onmessage = e => { const m = e.data || {}; if (m.t === 'state') applyState(m.s); };
   live && live.postMessage({ t: 'hello' });
-  recInitStage();
+  recInitStage(); mvInitStage();
   ['resize', 'loadedmetadata'].forEach(ev => $('vid').addEventListener(ev, tallCheck)); setInterval(tallCheck, 1500);
   if (QS.get('room')) remoteControl(QS.get('room'));
   // let the studio know this screen is open (the TV window, not the little preview)
@@ -685,6 +734,7 @@ function applyState(s) {
     if (segLast === null || key !== segLast) { clearTimeout(segT); if (key && segLast !== null) { $('segTag').classList.remove('on'); segT = setTimeout(() => $('segTag').classList.add('on'), 5600); } else $('segTag').classList.toggle('on', on); }
     segLast = key; }
   proApply(s);
+  { const v = s.va || {}, on = !!(v.on && v.text); if (on) { $('vaTxt').textContent = v.text; const n = v.text.length; $('vaTxt').style.fontSize = (n > 260 ? 3.2 : n > 150 ? 3.9 : n > 70 ? 4.8 : 6) + 'cqh'; } $('vaBox').classList.toggle('on', on); }
   { const zm = s.zoom || {}, hw = Math.max(1, +zm.hw || 1), z = Math.max(1, +zm.z || 1), d = Math.max(1, z / hw), lim = (1 - 1 / d) / 2 * 100;
     const tx = Math.max(-1, Math.min(1, +zm.x || 0)) * lim, ty = Math.max(-1, Math.min(1, +zm.y || 0)) * lim;
     const rt = camRot(); $('vid').classList.toggle('r90', rt % 180 === 90); $('vidBg') && $('vidBg').classList.toggle('r90', rt % 180 === 90); $('vidBg') && ($('vidBg').style.transform = rt ? `rotate(${rt}deg)` : '');
@@ -1089,6 +1139,229 @@ function recInitStudio() {
     info('Recording starts… every part is saved by itself.');
   };
 }
+/* ---------- church videos & pictures on the TV ---------- */
+const MV = { list: [], on: false, i: -1, order: [], ducked: false, stop() { }, duck(on) { if (MV.ducked === on) return; MV.ducked = on; live && live.postMessage({ t: 'mv', cmd: 'duck', on }); } };
+function mvInitStage() {
+  if (!live) return;
+  const box = $('mv'), v = box.querySelector('video'), im = box.querySelector('.p'), bg = box.querySelector('.b'); let url = '', t = 0, id = 0, snd = true, duck = false;
+  const clear = () => { clearTimeout(t); v.onended = v.onerror = im.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); im.removeAttribute('src'); bg.removeAttribute('src'); if (url) URL.revokeObjectURL(url); url = ''; };
+  const tell = (e, extra) => live.postMessage(Object.assign({ t: 'mvst', id, e, preview: PREVIEW }, extra || {}));
+  const vol = () => { v.volume = duck ? 0.06 : 1; };
+  live.addEventListener('message', e => {
+    const m = e.data || {}; if (m.t !== 'mv') return;
+    if (m.cmd === 'duck') { duck = m.on; vol(); return; }
+    if (m.cmd === 'stop') { id = 0; clear(); box.classList.remove('on'); return; }
+    if (m.cmd === 'sound') { snd = m.on; v.muted = PREVIEW || !snd; return; }
+    if (m.cmd !== 'play') return;
+    clear(); id = m.id; snd = m.sound; const my = id; url = URL.createObjectURL(m.file); box.classList.add('on');
+    const pic = m.kind === 'image'; v.hidden = pic; im.hidden = bg.hidden = !pic;
+    if (pic) { im.onerror = () => my === id && tell('bad'); im.src = bg.src = url; t = setTimeout(() => my === id && tell('end'), 8000); return; }
+    v.onended = () => my === id && tell('end'); v.onerror = () => my === id && tell('bad');
+    v.src = url; v.muted = PREVIEW || !snd; vol();
+    v.play().catch(err => { if (my !== id || err.name === 'AbortError') return; if (err.name === 'NotAllowedError') { v.muted = true; v.play().catch(() => { }); tell('muted'); } else tell('bad'); });
+  });
+}
+function mvInitStudio() {
+  const o = Object.assign({ sound: true, loop: true, mix: false, end: true }, store.get('mv', {})), keep = () => store.set('mv', o);
+  const say = (t, err) => { $('mvSt').textContent = t || ''; $('mvSt').className = 'status' + (err ? ' err' : ''); };
+  const kind = n => /\.(mp4|m4v|mov|webm)$/i.test(n) ? 'video' : /\.(jpe?g|png|webp|gif)$/i.test(n) ? 'image' : '';
+  let seq = Date.now(), fails = 0, shown = '';
+  function setList(l) { MV.list = l; const small = l.length <= 40; l.forEach(x => x.tick = small); draw(); say(l.length ? (small ? '' : 'Tick the folders or files you want to play.') : 'No videos or pictures were found there.', !l.length); }
+  function draw() {
+    const g = new Map(); MV.list.forEach((x, i) => { if (!g.has(x.dir)) g.set(x.dir, []); g.get(x.dir).push([x, i]); });
+    const open = new Set([...document.querySelectorAll('#mvList details[open]')].map(d => d.dataset.d)), one = g.size === 1;
+    $('mvList').innerHTML = [...g].map(([d, xs]) => { const n = xs.filter(([x]) => x.tick).length; return `<details data-d="${esc(d)}" ${one || open.has(d) ? 'open' : ''} style="border:1px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700"><input type="checkbox" data-g="${esc(d)}" ${n === xs.length ? 'checked' : ''}> 📁 ${esc(d || 'Chosen files')} <span class="hint">${n} of ${xs.length}</span></summary>${xs.map(([x, i]) => `<div class="row" style="margin:4px 0 0;flex-wrap:nowrap"><input type="checkbox" data-i="${i}" ${x.tick ? 'checked' : ''}><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x.kind === 'video' ? '🎬' : '🖼️'} ${esc(x.name)}${x.bad ? ' <b style="color:var(--red)">cannot play</b>' : ''}</span><button class="btn sm" data-p="${i}">▶</button></div>`).join('')}</details>`; }).join('');
+    g.forEach((xs, d) => { const c = [...document.querySelectorAll('#mvList [data-g]')].find(e => e.dataset.g === d), n = xs.filter(([x]) => x.tick).length; if (c) c.indeterminate = n > 0 && n < xs.length; });
+  }
+  $('mvList').addEventListener('change', e => { const t = e.target; if (t.dataset.g != null) MV.list.filter(x => x.dir === t.dataset.g).forEach(x => x.tick = t.checked); else if (t.dataset.i) MV.list[+t.dataset.i].tick = t.checked; draw(); });
+  $('mvList').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { MV.order = queue(); const i = +b.dataset.p, at = MV.order.indexOf(i); if (at < 0) { MV.order.unshift(i); start(0); } else start(at); } });
+  async function walk(h, dir, out, depth) { for await (const [n, x] of h.entries()) { if (x.kind === 'directory') { if (depth < 8) await walk(x, dir ? dir + ' / ' + n : n, out, depth + 1); } else { const k = kind(n); if (k) out.push({ name: n, dir: dir || h.name, kind: k, h: x }); } } return out; }
+  async function openDir(h) { say('Looking through the folder…'); try { const l = await walk(h, '', [], 0); l.sort((a, b) => a.dir.localeCompare(b.dir) || a.name.localeCompare(b.name, undefined, { numeric: true })); setList(l); } catch (e) { say('Could not open the folder: ' + e.message, true); } }
+  $('mvDir').onclick = async () => { if (!window.showDirectoryPicker) return say('Please use Chrome or Edge to choose a folder, or choose single files.', true); try { const h = await showDirectoryPicker({ id: 'tvmv', startIn: 'desktop' }); cfgSet('mvDir', h); $('mvAgain').hidden = true; openDir(h); } catch (e) { if (e.name !== 'AbortError') say('Could not open the folder: ' + e.message, true); } };
+  cfgGet('mvDir').then(h => { if (!h) return; $('mvAgain').hidden = false; $('mvAgain').textContent = '↻ Use "' + h.name + '" again'; $('mvAgain').onclick = async () => { if ((await h.requestPermission({ mode: 'read' })) === 'granted') { $('mvAgain').hidden = true; openDir(h); } }; }).catch(() => { });
+  $('mvPick').onclick = () => $('mvFiles').click();
+  $('mvFiles').onchange = () => { const l = [...$('mvFiles').files].filter(f => kind(f.name)).map(f => ({ name: f.name, dir: '', kind: kind(f.name), f })); $('mvFiles').value = ''; if (l.length) setList(l); };
+  const queue = () => { const q = MV.list.map((x, i) => i).filter(i => MV.list[i].tick && !MV.list[i].bad); if (o.mix) for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } return q; };
+  async function start(at) {
+    if (at >= MV.order.length) { if (!o.loop) { MV.stop(); return say('✓ Finished.'); } MV.order = queue(); at = 0; }
+    if (!MV.order.length || fails >= Math.max(3, MV.order.length)) { MV.stop(); return say(MV.list.length ? 'Nothing to play. Tick at least one video or picture that can play.' : 'Choose a folder or files first.', true); }
+    MV.on = true; MV.i = at; const x = MV.list[MV.order[at]], id = MV.id = ++seq; let f;
+    try { f = x.f || await x.h.getFile(); } catch (e) { x.bad = true; fails++; draw(); return start(at + 1); }
+    if (id !== MV.id || !MV.on) return;
+    live.postMessage({ t: 'mv', cmd: 'play', id, file: f, kind: x.kind, sound: o.sound }); MV.ducked && live.postMessage({ t: 'mv', cmd: 'duck', on: true });
+    shown = '▶ Playing ' + (at + 1) + ' of ' + MV.order.length + ': ' + x.name; say(shown + (Date.now() - tvSeen > 6000 ? ' · the TV window is not open, so it shows only in the preview' : ''));
+  }
+  MV.stop = () => { MV.on = false; MV.id = 0; live && live.postMessage({ t: 'mv', cmd: 'stop' }); say(''); };
+  $('mvPlay').onclick = () => { fails = 0; MV.order = queue(); start(0); };
+  $('mvNext').onclick = () => { if (MV.on) start(MV.i + 1); };
+  $('mvStop').onclick = () => MV.stop();
+  live && live.addEventListener('message', e => {
+    const m = e.data || {}; if (m.t !== 'mvst' || !MV.on || m.id !== MV.id) return;
+    if (m.preview && Date.now() - tvSeen < 6000) return;   // the TV window decides, not the little preview
+    if (m.e === 'end') { fails = 0; start(MV.i + 1); }
+    else if (m.e === 'bad') { MV.list[MV.order[MV.i]].bad = true; fails++; draw(); start(MV.i + 1); }
+    else if (m.e === 'muted') say(shown + ' · no sound yet: click once on the TV window', true);
+  });
+  [['mvSound', 'sound'], ['mvLoop', 'loop'], ['mvMix', 'mix'], ['mvEnd', 'end']].forEach(([id, k]) => { $(id).checked = o[k]; $(id).onchange = () => { o[k] = $(id).checked; keep(); if (k === 'sound') live.postMessage({ t: 'mv', cmd: 'sound', on: o.sound }); }; });
+  let last = Date.now();
+  setInterval(() => { const now = Date.now(), v = $('vaAt').value; if (MV.on && o.end && v) { const [h, m] = v.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); if (last < d.getTime() && now >= d.getTime()) { MV.stop(); say('Stopped: the service is starting.'); } } last = now; }, 1000);
+  draw();
+}
+/* ---------- voice announcements: the laptop reads typed words, or plays your own recorded voice ---------- */
+const VA_MSG = 'Hello, and welcome to ' + CHURCH + '. This is our {service}. Church starts in {minutes}.';
+const VA_ZERO = 'It is time. Our {service} is starting now. Please take your seats.';
+const VA = { cfg: null, clips: [], run: 0, busy: false, ctx: null, node: null, rec: null, unlocked: false, stop() { }, retime() { } };
+function vaInit() {
+  const c = VA.cfg = Object.assign({ msg: VA_MSG, zero: VA_ZERO, svc: '', slots: [30, 15, 10, 5], auto: false, target: 0, fired: [], voice: '', rate: 0.9, vol: 1, chime: true, twice: false, show: true }, store.get('va', {}));
+  const keep = () => store.set('va', c), sleep = ms => new Promise(r => setTimeout(r, ms));
+  const say = (t, err) => { $('vaSt').textContent = t || ''; $('vaSt').className = 'status' + (err ? ' err' : ''); };
+  const SLOTS = [60, 45, 30, 20, 15, 10, 5, 2, 0], GRACE = 90000;
+  const mins = n => n + (n === 1 ? ' minute' : ' minutes');
+  const left = n => n < 60 ? mins(n) : Math.floor(n / 60) + (n < 120 ? ' hour' : ' hours') + (n % 60 ? ' and ' + mins(n % 60) : '');
+  const hm = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const today = () => { const d = new Date(); return d.getDate() === 31 && d.getMonth() === 11 ? '31st all-night service' : d.toLocaleDateString('en-GB', { weekday: 'long' }) + ' service'; };
+  const svc = () => c.svc.trim() || today();
+  // the next time the clock shows the service time
+  const nextAt = () => { const v = $('vaAt').value; if (!v) return 0; const [h, m] = v.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); if (d.getTime() < Date.now() - GRACE) d.setDate(d.getDate() + 1); return d.getTime(); };
+  const fill = (t, n) => t.replace(/\{service\}/gi, svc()).replace(/\{minutes\}(\s+minutes?\b)?/gi, n == null ? '' : left(n));
+  /* --- sound --- */
+  const ctx = async () => { VA.ctx = VA.ctx || new AudioContext(); if (VA.ctx.state !== 'running') await Promise.race([VA.ctx.resume().catch(() => { }), sleep(800)]); return VA.ctx; };
+  async function chime(run) {
+    const a = await ctx(); if (a.state !== 'running' || run !== VA.run) return;
+    [[784, 0], [659, .45], [523, .9]].forEach(([f, at]) => { const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.45 * c.vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 1.3); o.connect(g).connect(a.destination); o.start(t); o.stop(t + 1.4); });
+    await sleep(2100);
+  }
+  const voices = () => 'speechSynthesis' in window ? speechSynthesis.getVoices() : [];
+  const rank = v => (/^en[-_](NG|GH|KE|ZA|TZ)/i.test(v.lang) ? 0 : /^en[-_]GB/i.test(v.lang) ? 1 : /^en/i.test(v.lang) ? 2 : 9) - (/natural/i.test(v.name) ? 3 : 0);
+  const pickVoice = () => { const vs = voices(); return vs.find(v => v.voiceURI === c.voice) || vs.slice().sort((a, b) => rank(a) - rank(b))[0] || null; };
+  function drawVoices() {
+    const vs = voices().filter(v => /^en/i.test(v.lang)).sort((a, b) => rank(a) - rank(b)), cur = pickVoice();
+    $('vaVoice').innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)}${v.localService ? '' : ' (needs internet)'}</option>`).join('') : '<option value="">No English voice found on this laptop</option>';
+    if (cur) $('vaVoice').value = cur.voiceURI;
+  }
+  // one sentence at a time (long readings get cut off by the browser otherwise)
+  const speakOne = (t, run) => new Promise(ok => {
+    if (run !== VA.run) return ok(true);
+    const u = VA.utt = new SpeechSynthesisUtterance(t.replace(/ekklesia/gi, 'Ecclesia').replace(/doxa/gi, 'Doxa')), v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    u.rate = c.rate; u.volume = c.vol; let done = 0; const end = r => { if (!done) { done = 1; clearTimeout(w); ok(r); } };
+    const w = setTimeout(() => { speechSynthesis.cancel(); end(false); }, 8000 + t.length * 160 / c.rate);
+    u.onend = () => end(true); u.onerror = e => end(e.error === 'interrupted' || e.error === 'canceled'); speechSynthesis.speak(u);
+  });
+  async function speak(text, run) {
+    if (!('speechSynthesis' in window)) return false;
+    const parts = text.match(/[^.!?\n]+[.!?]*/g) || [text]; let good = true;
+    for (const p of parts) { if (run !== VA.run) return true; if (/[a-z0-9]/i.test(p)) { good = await speakOne(p.trim(), run) && good; await sleep(180); } }
+    return good;
+  }
+  async function playClip(cl, run) {
+    const a = await ctx(); if (a.state !== 'running') return false;
+    const b = await a.decodeAudioData(await cl.blob.arrayBuffer()); if (run !== VA.run) return true;
+    let pk = 0; for (let i = 0; i < b.numberOfChannels; i++) { const d = b.getChannelData(i); for (let k = 0; k < d.length; k += 4) pk = Math.max(pk, Math.abs(d[k])); }
+    const s = VA.node = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = Math.min(12, .95 / Math.max(.01, pk)) * c.vol; s.connect(g).connect(a.destination);   // quiet recordings are made louder
+    await new Promise(ok => { s.onended = ok; s.start(); }); return true;
+  }
+  const tv = text => { ST.va = { on: !!(text && c.show), text: text || '' }; send(); };
+  VA.stop = () => { VA.run++; VA.busy = false; MV.duck(false); try { speechSynthesis.cancel(); } catch (e) { } try { VA.node && VA.node.stop(); } catch (e) { } VA.node = null; if (ST && ST.va && ST.va.on) tv(''); say(''); };
+  // items: [{ text }] or [{ clip }]
+  async function announce(items) {
+    VA.stop(); const run = VA.run; VA.busy = true; let bad = ''; MV.duck(true);
+    try {
+      if (c.chime) await chime(run);
+      for (const it of items) {
+        if (run !== VA.run) return;
+        const words = it.clip ? it.clip.cap : it.text; tv(words); say(it.clip ? '🔊 Playing: ' + it.clip.name : '🔊 Reading: ' + it.text);
+        for (let k = 0; k < (c.twice && !it.clip ? 2 : 1); k++) {
+          const ok = it.clip ? await playClip(it.clip, run) : await speak(it.text, run);
+          if (!ok && run === VA.run) { bad = it.clip ? 'The sound is blocked. Click once anywhere on this page, then try again.' : 'The laptop could not read it aloud. Click once on this page and try again, or choose another voice under Voice settings.'; break; }
+        }
+      }
+      await sleep(900);
+    } catch (e) { bad = 'Could not play it: ' + (e.message || e); }
+    if (run !== VA.run) return;
+    VA.busy = false; MV.duck(false); tv(''); say(bad || '✓ Done', !!bad);
+  }
+  const need = t => /\{minutes\}/i.test(t);
+  $('vaRead').onclick = () => {
+    const at = nextAt(), t = c.msg.trim(); if (!t) return $('vaMsg').focus();
+    if (need(t) && !at) { say('Set the time the service starts first, so the system knows how many minutes are left.', true); return $('vaAt').focus(); }
+    announce([{ text: fill(t, at ? Math.max(0, Math.ceil((at - Date.now()) / 60000)) : null) }]);
+  };
+  $('vaOtherGo').onclick = () => { const t = $('vaOther').value.trim(); if (!t) return $('vaOther').focus(); const at = nextAt(); if (need(t) && !at) return say('Set the time the service starts first.', true); announce([{ text: fill(t, at ? Math.ceil((at - Date.now()) / 60000) : null) }]); };
+  $('vaOther').onkeydown = e => { if (e.key === 'Enter') $('vaOtherGo').click(); };
+  $('vaStop').onclick = () => VA.stop();
+  $('vaReset').onclick = () => { c.msg = VA_MSG; c.zero = VA_ZERO; $('vaMsg').value = c.msg; $('vaZero').value = c.zero; keep(); };
+  /* --- automatic --- */
+  const slotList = () => SLOTS.filter(n => c.slots.includes(n) || VA.clips.some(x => x.when === n));   // most minutes first
+  function drawAuto() {
+    $('vaAuto').className = 'btn ' + (c.auto ? 'on' : 'gold'); $('vaAuto').textContent = c.auto ? '✓ Automatic is ON (click to stop)' : '▶ Turn automatic ON';
+    let t = '';
+    if (c.auto) {
+      const n = slotList().find(x => !c.fired.includes(x) && c.target - x * 60000 > Date.now() - GRACE);
+      const own = n != null && VA.clips.some(x => x.when === n);
+      t = n == null ? 'Nothing left to say before this service.' : 'Next: ' + hm(c.target - n * 60000) + (n ? ' (' + left(n) + ' before)' : ' (service starts)') + (own ? ' · your voice' : '');
+      if (!VA.unlocked) t = '⚠ Click once anywhere on this page so the sound can play. ' + t;
+    }
+    $('vaNext').textContent = t;
+  }
+  VA.retime = () => { if (!c.auto) return; c.target = nextAt(); c.fired = []; if (!c.target) c.auto = false; keep(); drawAuto(); };
+  $('vaAuto').onclick = () => {
+    if (!c.auto) { const at = nextAt(); if (!at) { say('Set the time the service starts first.', true); $('vaAt').focus(); return; } if (!slotList().length) return say('Tick at least one time first.', true); c.target = at; c.fired = []; c.auto = true; say(''); ctx(); }
+    else { c.auto = false; VA.stop(); }
+    keep(); drawAuto();
+  };
+  function tick() {
+    if (c.auto) {
+      const now = Date.now();
+      if (!c.target || now > c.target + GRACE + 1000) { c.auto = false; keep(); }   // finished: does not carry on to another day
+      else {
+        const due = slotList().filter(n => !c.fired.includes(n) && now >= c.target - n * 60000 && now < c.target - n * 60000 + GRACE).pop();
+        if (due != null && !VA.busy && !(VA.rec && VA.rec.state === 'recording')) {
+          c.fired.push(due); keep();
+          const own = VA.clips.filter(x => x.when === due);
+          announce(own.length ? own.map(clip => ({ clip })) : [{ text: due ? fill(c.msg, due) : fill(c.zero || VA_ZERO, 0) }]);
+        }
+      }
+    }
+    drawAuto();
+  }
+  // a worker keeps exact time even when this page is behind another window
+  try { const w = VA.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'], { type: 'text/javascript' }))); w.onmessage = tick; w.onerror = () => setInterval(tick, 1000); } catch (e) { setInterval(tick, 1000); }
+  const unlock = () => { VA.unlocked = true; ctx(); drawAuto(); }; ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, unlock, { once: true }));
+  function drawSlots() { $('vaSlots').innerHTML = SLOTS.map(n => `<button class="btn sm${c.slots.includes(n) ? ' on' : ''}" data-n="${n}">${c.slots.includes(n) ? '✓ ' : ''}${n ? (n === 60 ? '1 hour' : n + ' min') : 'Service starts'}</button>`).join(''); }
+  $('vaSlots').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const n = +b.dataset.n; c.slots = c.slots.includes(n) ? c.slots.filter(x => x !== n) : c.slots.concat(n); keep(); drawSlots(); drawAuto(); };
+  /* --- own voice --- */
+  const saveClips = () => cfgSet('vaClips', VA.clips).catch(() => say('Could not save the recording on this laptop.', true));
+  function drawClips() {
+    $('vaClips').innerHTML = VA.clips.map((x, i) => `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px" data-i="${i}"><div class="row"><button class="btn sm gold" data-a="play">▶ Play</button><input data-f="name" value="${esc(x.name)}" style="flex:1" aria-label="Name"><button class="btn sm" data-a="del" title="Delete">🗑</button></div>
+      <div class="row" style="margin:0"><select data-f="when" aria-label="When to play"><option value="">Only when I press Play</option>${SLOTS.map(n => `<option value="${n}"${x.when === n ? ' selected' : ''}>${n ? left(n) + ' before' : 'When the service starts'}</option>`).join('')}</select><input data-f="cap" value="${esc(x.cap)}" placeholder="Words on the TV (optional)" style="flex:1"></div></div>`).join('') || '<div class="hint">No recordings yet.</div>';
+  }
+  $('vaClips').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.closest('[data-i]').dataset.i, x = VA.clips[i]; if (b.dataset.a === 'play') announce([{ clip: x }]); else if (confirm('Delete "' + x.name + '"?')) { VA.clips.splice(i, 1); saveClips(); drawClips(); drawAuto(); } };
+  $('vaClips').onchange = e => { const f = e.target.dataset.f; if (!f) return; const x = VA.clips[+e.target.closest('[data-i]').dataset.i], v = e.target.value; x[f] = f === 'when' ? (v === '' ? null : +v) : v.trim(); saveClips(); drawAuto(); };
+  const addClip = (blob, name) => { VA.clips.push({ name, cap: '', when: null, blob }); saveClips(); drawClips(); say('✓ Saved. Press Play to hear it, or pick a time for it.'); };
+  let recT = 0;
+  $('vaRec').onclick = async () => {
+    if (VA.rec && VA.rec.state === 'recording') return VA.rec.stop();
+    VA.stop();
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: true }), mr = VA.rec = new MediaRecorder(st), ch = [], t0 = Date.now();
+      mr.ondataavailable = e => e.data.size && ch.push(e.data);
+      mr.onstop = () => { clearInterval(recT); st.getTracks().forEach(t => t.stop()); $('vaRec').textContent = '⏺ Record my voice'; $('vaRecT').textContent = ''; if (ch.length) addClip(new Blob(ch, { type: mr.mimeType }), 'My voice ' + (VA.clips.length + 1)); };
+      mr.start(500); $('vaRec').textContent = '⏹ Stop and save'; say('');
+      const show = () => { const s = Math.floor((Date.now() - t0) / 1000); $('vaRecT').textContent = '● Recording ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 300) mr.stop(); }; show(); recT = setInterval(show, 500);
+    } catch (e) { say(e.name === 'NotAllowedError' ? 'Please allow the microphone (🔒 in the address bar), then try again.' : 'Could not record: ' + (e.name === 'NotFoundError' ? 'no microphone was found.' : e.message), true); }
+  };
+  $('vaPick').onclick = () => $('vaFile').click();
+  $('vaFile').onchange = async () => { const f = $('vaFile').files[0]; $('vaFile').value = ''; if (!f) return; try { const a = await ctx(); await a.decodeAudioData(await f.arrayBuffer()); addClip(new Blob([await f.arrayBuffer()], { type: f.type }), f.name.replace(/\.[^.]+$/, '')); } catch (e) { say('That file could not be opened as sound. Try an MP3, M4A or WAV file.', true); } };
+  cfgGet('vaClips').then(x => { VA.clips = Array.isArray(x) ? x : []; drawClips(); drawAuto(); }).catch(() => drawClips());
+  /* --- fields --- */
+  $('vaMsg').value = c.msg; $('vaZero').value = c.zero; $('vaSvc').value = c.svc; $('vaSvc').placeholder = 'Service name (now: ' + today() + ')';
+  $('vaMsg').oninput = () => { c.msg = $('vaMsg').value; keep(); }; $('vaZero').oninput = () => { c.zero = $('vaZero').value; keep(); }; $('vaSvc').oninput = () => { c.svc = $('vaSvc').value; keep(); };
+  $('vaVoice').onchange = () => { c.voice = $('vaVoice').value; keep(); };
+  [['vaRate', 'rate'], ['vaVol', 'vol']].forEach(([id, k]) => { const v = () => { $(id + 'V').textContent = Math.round(c[k] * 100) + '%'; }; $(id).value = c[k]; v(); $(id).oninput = () => { c[k] = +$(id).value; keep(); v(); }; });
+  [['vaChime', 'chime'], ['vaTwice', 'twice'], ['vaShow', 'show']].forEach(([id, k]) => { $(id).checked = c[k]; $(id).onchange = () => { c[k] = $(id).checked; keep(); }; });
+  drawVoices(); if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', drawVoices);
+  drawSlots(); drawAuto();
+}
 /* ===================================================================== */
 /* =============================== STUDIO ============================== */
 /* ===================================================================== */
@@ -1096,7 +1369,7 @@ let ST = null, tvWin = null, tvSeen = 0, slSeen = 0, camLive = 0;
 function studioInit() {
   ST = Object.assign(defaults(), store.get('state', {}));
   ST.cam = Object.assign(defaults().cam, ST.cam); ST.scr = Object.assign(defaults().scr, ST.scr); ST.ann = Object.assign(defaults().ann, ST.ann); ST.name = Object.assign(defaults().name, ST.name); ST.soc = Object.assign(defaults().soc, ST.soc); ST.zoom = Object.assign(defaults().zoom, ST.zoom, { hw: 1 }); ST.annFull = Object.assign(defaults().annFull, ST.annFull, { on: false });
-  ST.live = false;
+  ST.live = false; ST.va = { on: false, text: '' };
   if (ST.v !== 2 && ST.v !== 3) { ST.logo = defaults().logo; }
   if (ST.v !== 4) { ST.scr.size = 'half'; ST.v = 4; }
   if (!ST.cam.room) ST.cam.room = newRoom();
@@ -1104,6 +1377,7 @@ function studioInit() {
   store.set('state', ST);
   $('pvFrame').src = 'live.html?out=1&preview=1';
   recInitStudio();
+  vaInit(); mvInitStudio();
   if (live) live.onmessage = e => {
     const m = e.data || {};
     if (m.t === 'hello') send();
@@ -1143,7 +1417,8 @@ function studioInit() {
     $('gvNum').value = pr.give.num; $('gvName').value = pr.give.name; $('gvNote').value = pr.give.note;
     $('locIn').value = pr.loc; $('locDate').checked = !!pr.date;
     const texts = () => { pr.soonAt = $('scAt').value; pr.soonTitle = $('scSoonT').value; pr.endTitle = $('scEndT').value; pr.sub = $('scSub').value; };
-    ['scAt', 'scSoonT', 'scEndT', 'scSub'].forEach(id => $(id).oninput = () => { texts(); upd(); });
+    ['scAt', 'scSoonT', 'scEndT', 'scSub'].forEach(id => $(id).oninput = () => { texts(); if (id === 'scAt') { $('vaAt').value = pr.soonAt; VA.retime(); } upd(); });
+    $('vaAt').value = pr.soonAt || ''; $('vaAt').oninput = () => { $('scAt').value = $('vaAt').value; texts(); VA.retime(); upd(); };
     $('scSoon').onclick = () => { texts(); pr.scene = 'soon'; upd(); };
     $('scEnd').onclick = () => { texts(); pr.scene = 'end'; upd(); };
     $('scOff').onclick = () => { pr.scene = ''; upd(); };
@@ -1176,7 +1451,7 @@ function studioInit() {
   // program
   $('openTv').onclick = () => { tvWin = window.open('live.html?out=1', P + 'tvout', 'popup,width=1280,height=720'); if (!tvWin) alert('The browser blocked the window. Allow pop-ups for this site (icon at the right of the address bar), then try again.'); };
   $('liveBtn').onclick = () => { ST.live = !ST.live; changed(); };
-  $('clearAll').onclick = () => { ST.scr.on = false; ST.ann.on = false; ST.name.on = false; ST.live = false; ST.annFull.on = false; changed(); };
+  $('clearAll').onclick = () => { VA.stop(); MV.stop(); ST.scr.on = false; ST.ann.on = false; ST.name.on = false; ST.live = false; ST.annFull.on = false; changed(); };
   const afToggle = () => { if (!ST.annFull.on && !annSlides(ST).length) { $('annMsg').textContent = 'Type announcements or load them from the church app first.'; $('annMsg').className = 'status err'; return; } ST.annFull.on = !ST.annFull.on; changed(); };
   $('afBtn').onclick = afToggle; $('afBtn2').onclick = afToggle;
   $('afSec').value = String(ST.annFull.sec); $('afSec').onchange = () => { ST.annFull.sec = +$('afSec').value; changed(); };
