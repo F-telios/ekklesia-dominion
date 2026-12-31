@@ -594,7 +594,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <script>
 'use strict';
-const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231180000';
+const CHURCH = 'The Ekklesia Dominion', P = 'ekd', API = 'https://script.google.com/macros/s/AKfycbxigntgRVNJWAZqET5PiF-A4jRUECpRwIEhnkgSObWxz11L3wAe-csWJFUY2RYT1FlA/exec', BUILD = '20261231190000';
 const SRC = 'https://cdn.jsdelivr.net/gh/aruljohn/Bible-kjv@master/';
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QS = new URLSearchParams(location.search);
@@ -1255,14 +1255,35 @@ function vaInit() {
   const rank = v => (/^en[-_](NG|GH|KE|ZA|TZ)/i.test(v.lang) ? 0 : /^en[-_]GB/i.test(v.lang) ? 1 : /^en/i.test(v.lang) ? 2 : 9) - (/natural/i.test(v.name) ? 3 : 0);
   const pickVoice = () => { const vs = voices(); return vs.find(v => v.voiceURI === c.voice) || vs.slice().sort((a, b) => rank(a) - rank(b))[0] || null; };
   /* the page's own voices: common sentences are ready-made files; other words are made on this laptop by a helper (downloaded once per language) */
-  const slug = t => t.toLowerCase().replace(/ɛ/g, 'e').replace(/ɔ/g, 'o').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), made = new Map(), loading = new Map(); let bank = null, winBad = false, jobN = 0; const helpers = {}, jobs = new Map();
+  const slug = t => t.toLowerCase().replace(/ɛ/g, 'e').replace(/ɔ/g, 'o').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), made = new Map(); let winBad = false, jobN = 0; const helpers = {}, jobs = new Map();
   const eng = () => /^k:/.test(c.voice) ? c.voice.slice(2) : 'af_heart', dirOf = l => l === 'en' ? 'en-' + eng() : l, winVoice = l => l === 'en' && c.voice && !/^k:/.test(c.voice) && !winBad;
-  const getBank = async () => { if (!bank) { try { const j = await (await fetch('voice/index.json')).json(); bank = {}; Object.keys(j).forEach(k => { bank[k] = new Set(j[k]); }); } catch (e) { bank = null; return {}; } } return bank; };
-  const ready = async (t, l) => {   // sound for one sentence without the helper, or null
-    const d = dirOf(l), k = d + '/' + slug(t); if (made.has(k)) return made.get(k); if (loading.has(k)) return loading.get(k);
-    const job = (async () => { const b = (await getBank())[d]; if (b && b.has(slug(t))) { try { const q = await fetch('voice/' + k + '.mp3'); if (q.ok) { const x = await q.blob(); made.set(k, x); return x; } } catch (e) { } } return null; })();
-    loading.set(k, job); const x = await job; loading.delete(k); return x;
-  };
+  /* each language is one small file (about 1 MB): downloaded once, kept on this laptop, and carried on from where it stopped if the internet drops */
+  const PACKV = '3', packs = {}, packSt = {};
+  const openPack = u => { const dv = new DataView(u.buffer, u.byteOffset); if (u.length < 8 || String.fromCharCode(...u.subarray(0, 4)) !== 'EKDV') throw new Error('bad file'); const h = dv.getUint32(4, true), idx = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + h))), m = new Map(); let end = 0; for (const k in idx) { const a = 8 + h + idx[k][0]; end = Math.max(end, a + idx[k][1]); m.set(k, u.subarray(a, a + idx[k][1])); } if (end > u.length) throw new Error('short file'); return m; };
+  async function getPackFile(d) {
+    const parts = []; let got = 0, total = 0;
+    for (let bad = 0; bad < 40;) {
+      const ab = new AbortController(); let tm = setTimeout(() => ab.abort(), 25000);
+      try {
+        const q = await fetch('voice/' + d + '.pack?v=' + PACKV, { signal: ab.signal, cache: 'no-store', headers: got ? { Range: 'bytes=' + got + '-' } : {} });
+        if (!q.ok || /html/i.test(q.headers.get('content-type') || '')) throw new Error('no file');
+        if (got && q.status !== 206) { parts.length = 0; got = 0; }
+        if (!total) total = +q.headers.get('content-length') || 0;
+        const rd = q.body.getReader();
+        while (true) { const { done, value } = await rd.read(); if (done) break; clearTimeout(tm); tm = setTimeout(() => ab.abort(), 25000); parts.push(value); got += value.length; bad = 0; packSt[d] = total ? Math.min(99, Math.round(got / total * 100)) : 1; langLabels(); }
+        clearTimeout(tm); const u = new Uint8Array(got); let o = 0; parts.forEach(x => { u.set(x, o); o += x.length; });
+        try { openPack(u); return u; } catch (e) { if (total && got >= total) { parts.length = 0; got = 0; total = 0; } throw e; }
+      } catch (e) { clearTimeout(tm); bad++; await sleep(Math.min(8000, 1000 * bad)); }
+    }
+    throw new Error('download');
+  }
+  const getPack = d => packs[d] || (packs[d] = (async () => {
+    const id = 'vp' + PACKV + d; let u = null; try { u = await cfgGet(id); if (u) { const m = openPack(u); packSt[d] = 100; langLabels(); return m; } } catch (e) { }
+    packSt[d] = packSt[d] || 0; langLabels(); u = await getPackFile(d); const m = openPack(u); cfgSet(id, u).catch(() => { }); packSt[d] = 100; langLabels(); return m;
+  })().catch(e => { delete packs[d]; packSt[d] = -1; langLabels(); throw e; }));
+  const getPacks = () => langs().filter(l => !winVoice(l)).forEach(l => getPack(dirOf(l)).catch(() => { }));
+  function langLabels() { document.querySelectorAll('#vaLangs [data-l]').forEach(b => { const l = b.dataset.l, on = langs().includes(l), p = packSt[dirOf(l)], w = winVoice(l); b.textContent = (on ? (w || p === 100 ? '✓ ' : p === -1 ? '⚠ ' : '⏳ ') : '') + VA_LANG[l].name + (on && !w && p !== 100 ? (p === -1 ? ' (no internet, tap Read to retry)' : ' ' + (p || 0) + '%') : ''); b.className = 'btn sm' + (on ? (w || p === 100 ? ' on' : ' gold') : ''); }); }
+  const ready = async (t, l) => { const d = dirOf(l), k = d + '/' + slug(t); if (made.has(k)) return made.get(k); const x = (await getPack(d)).get(slug(t)); if (!x) return null; const b = new Blob([x], { type: 'audio/mpeg' }); made.set(k, b); return b; };
   const HELP = `
     let kok, vit, aka; const wav = (a, sr) => { const b = new DataView(new ArrayBuffer(44 + a.length * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + a.length * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, a.length * 2, true); let p = 0; for (const x of a) p = Math.max(p, Math.abs(x)); const g = p > 0 ? .9 / p : 1; for (let i = 0; i < a.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, a[i] * g)) * 32767, true); return new Blob([b], { type: 'audio/wav' }); };
     onmessage = async e => { const { id, text, lang, voice } = e.data; const big = {}; const prog = g => { if (g && g.total > 1e6 && g.loaded) postMessage({ id, p: Math.min(99, Math.round(g.loaded / g.total * 100)) }); };
@@ -1325,11 +1346,15 @@ function vaInit() {
   const tv = text => { ST.va = { on: !!(text && c.show), text: text || '' }; send(); };
   VA.stop = () => { VA.run++; VA.busy = false; MV.duck(false); try { speechSynthesis.cancel(); } catch (e) { } try { VA.node && VA.node.stop(); } catch (e) { } VA.node = null; try { VA.audio && VA.audio.pause(); } catch (e) { } VA.audio = null; if (ST && ST.va && ST.va.on) tv(''); say(''); };
   // items: [{ text }] or [{ clip }]
-  async function announce(items) {
+  async function announce(items, auto) {
     VA.stop(); const run = VA.run; VA.busy = true; let bad = ''; MV.duck(true);
+    const slow = [];
     try {
-      // load every sentence while the bell rings, so there are no gaps
-      const pre = Promise.all(items.filter(x => x.text).flatMap(x => split(x.text).map(y => ready(y, x.lang || 'en')))); if (c.chime) await chime(run); await Promise.race([pre, sleep(6000)]);
+      // the chosen languages must be on this laptop first
+      const want = [...new Set(items.filter(x => x.text).map(x => x.lang || 'en'))].filter(l => !winVoice(l)), wait = Date.now() + (auto ? 5000 : 180000); want.forEach(l => getPack(dirOf(l)).catch(() => { }));
+      while (run === VA.run) { const w = want.filter(l => packSt[dirOf(l)] !== 100); if (!w.length || w.every(l => packSt[dirOf(l)] === -1) || Date.now() > wait) break; say('Getting the voices, first time only: ' + w.map(l => VA_LANG[l].name + ' ' + Math.max(0, packSt[dirOf(l)] || 0) + '%').join(', ')); await sleep(400); }
+      if (run !== VA.run) return; items = items.filter(x => { const l = x.lang || 'en', ok = !x.text || winVoice(l) || packSt[dirOf(l)] === 100; if (!ok) slow.push(VA_LANG[l].name); return ok; });
+      if (c.chime && items.length) await chime(run);
       for (const it of items) {
         if (run !== VA.run) return;
         const words = it.clip ? it.clip.cap : it.text; tv(words); say(it.clip ? '🔊 Playing: ' + it.clip.name : '🔊 Reading: ' + it.text);
@@ -1341,6 +1366,7 @@ function vaInit() {
       await sleep(900);
     } catch (e) { bad = 'Could not play it: ' + (e.message || e); }
     if (run !== VA.run) return;
+    if (slow.length) bad = slow.join(' and ') + ' did not finish downloading, so it was not read. Check the internet; it carries on by itself, and the button turns green when it is ready.';
     VA.busy = false; MV.duck(false); tv(''); say(bad || '✓ Done', !!bad);
   }
   const need = t => /\{minutes\}/i.test(t);
@@ -1359,7 +1385,7 @@ function vaInit() {
   const google = (t, l) => 'https://translate.google.com/?sl=en&op=translate&tl=' + (l === 'fr' ? 'fr' : 'ak') + '&text=' + encodeURIComponent(t);
   const noTr = (l, t) => { say(VA_LANG[l].name + ' could not be translated automatically just now. Google Translate is opening in a new tab: copy the words from there into the ' + VA_LANG[l].name + ' box.', true); window.open(google(t, l), '_blank', 'noopener'); };
   function drawTx() {
-    $('vaLangs').innerHTML = Object.keys(VA_LANG).map(l => `<button class="btn sm${langs().includes(l) ? ' on' : ''}" data-l="${l}">${langs().includes(l) ? '✓ ' : ''}${VA_LANG[l].name}</button>`).join('');
+    $('vaLangs').innerHTML = Object.keys(VA_LANG).map(l => `<button class="btn sm" data-l="${l}"></button>`).join(''); getPacks(); langLabels();
     const o = langs().filter(l => l !== 'en');
     $('vaTx').innerHTML = o.map(l => `<div style="border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:8px"><div class="row"><b style="font-size:13px;flex:1">${VA_LANG[l].name}</b>${l === 'fa' ? '' : `<button class="btn sm" data-tr="${l}">🌍 Translate my English</button>`}<button class="btn sm" data-orig="${l}">↺ Original</button></div><textarea data-tx="${l}.msg" style="margin-top:6px;min-height:70px">${esc(c.tx[l].msg)}</textarea><input data-tx="${l}.zero" value="${esc(c.tx[l].zero)}" style="width:100%;margin-top:6px" title="When the service starts"><input data-tx="${l}.svc" value="${esc(c.tx[l].svc)}" placeholder="Service name (now: ${esc(svc(l))})" style="width:100%;margin-top:6px"></div>`).join('');
     $('vaMsg').hidden = !langs().includes('en') && !o.some(l => l !== 'fa'); $('vaOtherTr').hidden = !o.some(l => l !== 'fa');
@@ -1418,7 +1444,7 @@ function vaInit() {
         if (due != null && !VA.busy && !(VA.rec && VA.rec.state === 'recording')) {
           c.fired.push(due); keep();
           const own = VA.clips.filter(x => x.when === due);
-          announce(own.length ? own.map(clip => ({ clip })) : due ? main(due) : zero());
+          announce(own.length ? own.map(clip => ({ clip })) : due ? main(due) : zero(), true);
         }
       }
     }
@@ -1456,8 +1482,8 @@ function vaInit() {
   /* --- fields --- */
   $('vaMsg').value = c.msg; $('vaZero').value = c.zero; $('vaSvc').value = c.svc; $('vaSvc').placeholder = 'Service name (now: ' + today() + ')';
   $('vaMsg').oninput = () => { c.msg = $('vaMsg').value; keep(); prepSoon(); }; $('vaZero').oninput = () => { c.zero = $('vaZero').value; keep(); prepSoon(); }; $('vaSvc').oninput = () => { c.svc = $('vaSvc').value; keep(); prepSoon(); };
-  getBank(); if (c.auto) prepSoon();
-  $('vaVoice').onchange = () => { c.voice = $('vaVoice').value; winBad = false; keep(); prepSoon(); }; drawTx();
+  if (c.auto) prepSoon(); addEventListener('online', getPacks);
+  $('vaVoice').onchange = () => { c.voice = $('vaVoice').value; winBad = false; keep(); getPacks(); langLabels(); prepSoon(); }; drawTx();
   [['vaRate', 'rate'], ['vaVol', 'vol']].forEach(([id, k]) => { const v = () => { $(id + 'V').textContent = Math.round(c[k] * 100) + '%'; }; $(id).value = c[k]; v(); $(id).oninput = () => { c[k] = +$(id).value; keep(); v(); }; });
   [['vaChime', 'chime'], ['vaTwice', 'twice'], ['vaShow', 'show']].forEach(([id, k]) => { $(id).checked = c[k]; $(id).onchange = () => { c[k] = $(id).checked; keep(); }; });
   drawVoices(); if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', drawVoices);

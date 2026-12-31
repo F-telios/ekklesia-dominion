@@ -11,10 +11,10 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(IMG).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { c.put(e.request, r.clone()); return r; }))));
     return;
   }
-  if (u.origin !== location.origin) return;
+  if (u.origin !== location.origin || /\.pack$/.test(u.pathname)) return;   // voice files look after themselves
   // the app itself: newest version when online, saved copy when offline
   e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)); return r; })
-    .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
+    .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
 });
 // the page tells us where the church API is, so we can look for news in the background
 const meta = async (k, v) => { const c = await caches.open(META); if (v === undefined) { const r = await c.match('/__' + k); return r ? r.json() : null; } await c.put('/__' + k, new Response(JSON.stringify(v))); };
