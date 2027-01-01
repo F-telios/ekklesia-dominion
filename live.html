@@ -706,7 +706,7 @@ function stageInit() {
   $('stage').ondblclick = full; $('stage').onclick = () => { if (!PREVIEW && !QS.has('obs') && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); };
   addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') full(); });
   let idle = 0; addEventListener('mousemove', () => { document.documentElement.classList.remove('hidecur'); clearTimeout(idle); idle = setTimeout(() => document.documentElement.classList.add('hidecur'), 2500); });
-  if (live) live.onmessage = e => { const m = e.data || {}; if (m.t === 'state') applyState(m.s); };
+  if (live) live.onmessage = e => { const m = e.data || {}; if (m.t === 'state') { if (m.b && m.b !== LIVE_BUILD) { location.reload(); return; } applyState(m.s); } };
   live && live.postMessage({ t: 'hello' });
   recInitStage(); mvInitStage();
   ['resize', 'loadedmetadata'].forEach(ev => $('vid').addEventListener(ev, tallCheck)); setInterval(tallCheck, 1500);
@@ -1705,6 +1705,7 @@ function studioInit() {
     if (e.target.closest('i')) { if (confirm('Remove ' + x.name + ' from the saved preachers?')) { l.splice(+sp.dataset.pi, 1); prStore(l); prDraw(); } return; }
     Object.assign(ST.name, { name: x.name, sub: x.sub || '', photo: x.photo || '' }); $('nsNameIn').value = x.name; $('nsSubIn').value = x.sub || ''; nsPhUi(); changed(); };
   prDraw(); setTimeout(nsPhUi, 0);
+  if (ST.name.photo === 'preacher-apostle.jpg') { ST.name.photo = 'preacher-apostle2.jpg'; setTimeout(() => { nsPhUi(); changed(); }, 0); }
   { const sd = PR_SEED[0], n = ST.name; if (sd && !n.photo && (!n.name || /narlobie|nalobi/i.test(n.name))) { Object.assign(n, { name: n.name || sd.name, sub: n.sub || sd.sub, photo: sd.photo }); $('nsNameIn').value = n.name; $('nsSubIn').value = n.sub; setTimeout(() => { nsPhUi(); changed(); }, 0); } }
   // program
   $('openTv').onclick = () => { tvWin = window.open('live.html?out=1', P + 'tvout', 'popup,width=1280,height=720'); if (!tvWin) alert('The browser blocked the window. Allow pop-ups for this site (icon at the right of the address bar), then try again.'); };
@@ -1761,7 +1762,8 @@ const dirUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') +
 let saveT = 0;
 function changed(soft) { render(); send(); clearTimeout(saveT); saveT = setTimeout(() => store.set('state', ST), soft ? 400 : 0); }
 const ctlConns = new Set(); let obsSeen = 0;
-function send() { live && live.postMessage({ t: 'state', s: ST }); ctlConns.forEach(c => { try { c.open && c.send({ t: 'state', s: ST }); } catch (e) { } }); }
+const LIVE_BUILD = '2027.01.01-preacher2';
+function send() { live && live.postMessage({ t: 'state', s: ST, b: LIVE_BUILD }); ctlConns.forEach(c => { try { c.open && c.send({ t: 'state', s: ST }); } catch (e) { } }); }
 const obsUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'live.html?out=1&obs=1&room=' + ST.ctl;
 let zoomConn = null, zoomRoom = '', zoomMax = 0, zoomT = 0;
 function phoneZoom() {
@@ -1887,9 +1889,10 @@ function shrinkPhoto(file) {
       const x = c.getContext('2d'); x.fillStyle = '#1c1108'; x.fillRect(0, 0, S2, S2); x.drawImage(im, (S2 - w) / 2, Math.min(0, (S2 - h) / 4), w, h); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .86)); };
     im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('bad image')); }; im.src = u; });
 }
-const PR_SEED = P === 'ekd' ? [{ name: 'Apostle Frederick Narlobie', sub: 'The Ekklesia Dominion', photo: 'preacher-apostle.jpg' }] : [];
+const PR_SEED = P === 'ekd' ? [{ name: 'Apostle Frederick Narlobie', sub: 'The Ekklesia Dominion', photo: 'preacher-apostle2.jpg' }] : [];
 const prLoad = () => { let l = []; try { l = JSON.parse(localStorage.getItem(P + '-preachers') || '[]'); } catch (e) { }
   try { if (!localStorage.getItem(P + '-prseed1')) { PR_SEED.forEach(x => { if (!l.some(y => y.name.toLowerCase() === x.name.toLowerCase())) l.unshift(x); }); localStorage.setItem(P + '-prseed1', '1'); localStorage.setItem(P + '-preachers', JSON.stringify(l)); } } catch (e) { }
+  l.forEach(x => { if (x.photo === 'preacher-apostle.jpg') x.photo = 'preacher-apostle2.jpg'; });
   return l; };
 function prStore(l) { try { localStorage.setItem(P + '-preachers', JSON.stringify(l)); } catch (e) { alert('Could not save: the computer storage is full. Remove some saved preachers.'); } }
 function prDraw() { const b = $('prList'); if (!b) return; b.innerHTML = prLoad().map((x, i) => `<span data-pi="${i}" title="Use ${esc(x.name)}">${x.photo ? `<img src="${x.photo}" alt="">` : '<img alt="">'}${esc(x.name)}<i title="Remove">✕</i></span>`).join('') || '<span style="cursor:default;opacity:.6;padding:3px 8px">None yet</span>'; }
