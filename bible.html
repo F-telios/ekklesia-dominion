@@ -520,7 +520,7 @@ body.screen{background:#000;overflow:hidden;cursor:none}
         <label>Words per slide <input type="number" id="maxWords" min="8" max="120" value="50"></label>
         <label>Bible <select id="ver"><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option></select></label>
         <label>Also show <select id="ver2"><option value="">nothing</option><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option></select></label>
-        <label>MySword Bible <button type="button" class="btn" id="mysAdd" title="Load a Bible from a MySword .bbl.mybible file on this computer">➕ Add from MySword</button><input type="file" id="mysFile" accept=".mybible,.bbl" hidden></label>
+        <label>MySword Bible <button type="button" class="btn" id="mysAdd" title="Load a Bible from a MySword .bbl.mybible file on this computer">➕ Add from MySword</button><input type="file" id="mysFile" accept=".mybible,.bbl" multiple hidden></label>
         <div id="mysList" class="myslist"></div>
         <label>Text size <select id="size"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option><option value="1.6">Huge</option><option value="1.9">Very huge</option><option value="2.3">Maximum</option><option value="2.8">Giant</option><option value="3.4">Super giant</option><option value="0.85">Small</option></select></label>
         <label>Flyers <select id="flyer"><option value="fill">Fill the screen (big)</option><option value="fit">Show the whole flyer</option></select></label>
@@ -2917,7 +2917,7 @@ function state() {
 }
 
 /* ================= PROJECTOR MODE ================= */
-const BUILD = '2027.01.01-mysword1';
+const BUILD = '2027.01.01-mysword2';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
 const RQ = new URLSearchParams(location.search).get('remote'), QQ = new URLSearchParams(location.search).get('quiz');
 if (location.hash === '#stage') initStage();
@@ -3150,13 +3150,17 @@ function initControl() {
   $('ver2').onchange = () => { S.ver2 = $('ver2').value; save(); reshow(); };
   $('mysAdd').onclick = () => $('mysFile').click();
   $('mysFile').onchange = async () => {
-    const f = $('mysFile').files[0]; $('mysFile').value = ''; if (!f) return;
-    $('mysAdd').disabled = true; status('📖 Reading ' + f.name + '…');
-    try {
-      const r = await mysImport(f, (n, t) => status('📖 Saving ' + f.name + ': ' + n + ' of ' + t + ' books…'));
-      status('✅ Added ' + r.abbr + ' (' + r.title + '), ' + r.books + ' books. Choose it under "Bible". It works offline on this computer.');
-    } catch (e) { status('⚠ ' + (e && e.message || e), true); }
-    finally { $('mysAdd').disabled = false; }
+    const files = [...$('mysFile').files]; $('mysFile').value = ''; if (!files.length) return;
+    $('mysAdd').disabled = true; const done = [], bad = [];
+    for (const [i, f] of files.entries()) {
+      const tag = files.length > 1 ? ' (' + (i + 1) + ' of ' + files.length + ')' : '';
+      status('📖 Reading ' + f.name + tag + '…');
+      try { const r = await mysImport(f, (n, t) => status('📖 Saving ' + f.name + tag + ': ' + n + ' of ' + t + ' books…')); done.push(r.abbr); }
+      catch (e) { bad.push(f.name + ': ' + (e && e.message || e)); }
+    }
+    $('mysAdd').disabled = false;
+    if (done.length) status('✅ Added ' + done.join(', ') + '. Choose under "Bible" or "Also show". Works offline on this computer.' + (bad.length ? ' ⚠ Not added: ' + bad.join(' | ') : ''), !!bad.length && !done.length);
+    else status('⚠ ' + bad.join(' | '), true);
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-mysdel]'); if (!b) return; const id = b.dataset.mysdel, v = mysList().find(x => x.id === id);
