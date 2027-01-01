@@ -494,6 +494,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <label class="opt"><input type="checkbox" id="follow"> Follow Scripture Live automatically (whatever is projected there appears here)</label>
         <div class="row" style="margin-top:10px">
           <input id="refIn" placeholder="Type a scripture, e.g. John 3:16-18" style="flex:1" autocomplete="off">
+          <select id="refVer" title="Bible version" style="max-width:190px"><option value="KJV">KJV</option><option value="WEB">WEB</option><option value="ASV">ASV</option></select>
           <button class="btn dark" id="refGo">Show</button>
           <button class="btn" id="refHide">Hide</button>
         </div>
@@ -1635,6 +1636,8 @@ function studioInit() {
   }
   // scripture
   $('follow').onchange = () => { ST.follow = $('follow').checked; changed(); };
+  refVersions(); $('refVer').onfocus = refVersions; try { const sv = localStorage.getItem(P + '-live-ver'); if (sv && [...$('refVer').options].some(o => o.value === sv)) $('refVer').value = sv; } catch (e) { }
+  $('refVer').onchange = () => { try { localStorage.setItem(P + '-live-ver', $('refVer').value); } catch (e) { } if ($('refIn').value.trim()) typedRef(); };
   $('refGo').onclick = typedRef; $('refIn').onkeydown = e => { if (e.key === 'Enter') typedRef(); };
   $('refHide').onclick = () => { ST.scr.on = false; changed(); };
   document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { ST.scr.style = b.dataset.style; changed(); });
@@ -1829,8 +1832,8 @@ async function typedRef() {
   $('scrMsg').textContent = 'Looking it up…'; $('scrMsg').className = 'status';
   try {
     const r = parseRef(v); if (!r) throw new Error('Type it like John 3:16 or Psalm 23:1-4.');
-    const p = await passage(r);
-    ST.scr.item = { kind: 'verse', ref: p.label + ' (KJV)', verses: p.verses }; ST.scr.on = true; changed();
+    const ver = ($('refVer') && $('refVer').value) || 'KJV', p = await passage(r, ver);
+    ST.scr.item = { kind: 'verse', ref: p.label + ' (' + verName(ver) + ')', verses: p.verses }; ST.scr.on = true; changed();
     $('scrMsg').textContent = ''; $('refIn').select();
   } catch (e) { $('scrMsg').textContent = e.message; $('scrMsg').className = 'status err'; }
 }
@@ -1863,8 +1866,26 @@ function idbGet(key) {
   return new Promise(res => { try { const r = indexedDB.open(P + '-bible', 1); r.onupgradeneeded = () => r.result.createObjectStore('kjv'); r.onsuccess = () => { try { const q = r.result.transaction('kjv').objectStore('kjv').get(key); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }; r.onerror = () => res(null); } catch (e) { res(null); } });
 }
 function idbSet(key, val) { try { const r = indexedDB.open(P + '-bible', 1); r.onupgradeneeded = () => r.result.createObjectStore('kjv'); r.onsuccess = () => { try { r.result.transaction('kjv', 'readwrite').objectStore('kjv').put(val, key); } catch (e) { } }; } catch (e) { } }
-async function passage(r) {
-  let data = await idbGet(r.book.file);
+// other Bible versions: the same copies Scripture Live keeps on this computer (WEB, ASV and any MySword Bibles added there)
+const VSRC = 'https://cdn.jsdelivr.net/gh/midvash/bible-data@main/versions/en/';
+const OSIS = ['Gen','Exod','Lev','Num','Deut','Josh','Judg','Ruth','1Sam','2Sam','1Kgs','2Kgs','1Chr','2Chr','Ezra','Neh','Esth','Job','Ps','Prov','Eccl','Song','Isa','Jer','Lam','Ezek','Dan','Hos','Joel','Amos','Obad','Jonah','Mic','Nah','Hab','Zeph','Hag','Zech','Mal','Matt','Mark','Luke','John','Acts','Rom','1Cor','2Cor','Gal','Eph','Phil','Col','1Thess','2Thess','1Tim','2Tim','Titus','Phlm','Heb','Jas','1Pet','2Pet','1John','2John','3John','Jude','Rev'];
+const mysVers = () => { try { return JSON.parse(localStorage.getItem(P + '-mysword') || '[]'); } catch (e) { return []; } };
+const verName = v => v.startsWith('MS:') ? ((mysVers().find(x => x.id === v) || {}).abbr || v.slice(3)) : v;
+function refVersions() {
+  const s = $('refVer'); if (!s) return; const cur = s.value;
+  [...s.querySelectorAll('option[data-mys]')].forEach(o => o.remove());
+  mysVers().forEach(v => { const o = document.createElement('option'); o.value = v.id; o.textContent = v.abbr; o.title = v.title; o.dataset.mys = '1'; s.appendChild(o); });
+  if ([...s.options].some(o => o.value === cur)) s.value = cur;
+}
+async function passage(r, ver) {
+  ver = ver || 'KJV';
+  let data = ver === 'KJV' ? await idbGet(r.book.file) : await idbGet(ver + '-' + r.book.file);
+  if (!data && ver.startsWith('MS:')) throw new Error(r.book.name + ' is not in the ' + verName(ver) + ' Bible on this computer. Add it in Scripture Live first.');
+  if (!data && ver !== 'KJV') {
+    const res = await fetch(VSRC + ver.toLowerCase() + '/books/' + OSIS[r.book.i] + '.json'); if (!res.ok) throw new Error('Could not load ' + r.book.name + ' (' + ver + '). Check the internet.');
+    const j = await res.json(); data = j.chapters.map(c => { const a = []; (c.verses || []).forEach((v, i) => { a[(+v.number || i + 1) - 1] = v.text; }); for (let i = 0; i < a.length; i++) if (a[i] == null) a[i] = ''; return a; });
+    idbSet(ver + '-' + r.book.file, data);
+  }
   if (!data) {
     const res = await fetch(SRC + r.book.file + '.json'); if (!res.ok) throw new Error('Could not load ' + r.book.name + '. Check the internet.');
     const j = await res.json(); data = j.chapters.map(c => c.verses.map(v => v.text)); idbSet(r.book.file, data);
