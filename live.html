@@ -504,7 +504,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         </div>
         <div class="row">
           <span style="font-size:13px;font-weight:700">Text size</span>
-          <div class="seg" style="flex:1" id="sizeSeg"><button data-size="1">Normal</button><button data-size="1.5">Large</button><button data-size="2">Extra large</button><button data-size="half">Half screen</button></div>
+          <div class="seg" style="flex:1" id="sizeSeg"><button data-size="1">Normal</button><button data-size="1.5">Large</button><button data-size="2">Extra large</button><button data-size="half">Half screen</button><button data-size="full">Whole screen</button></div>
         </div>
         <div class="row"><span style="font-size:13px;font-weight:700;width:90px">Speed</span><input type="range" id="scrSpeed" min="3" max="20" step="1"><span id="scrSpeedV" style="font-size:12px;width:26px"></span></div>
         <div class="now" id="scrNow">Nothing showing yet.</div>
@@ -752,9 +752,9 @@ function applyState(s) {
   applyCam(s.cam || {});
   const stage = $('stage'), scrOn = !!(s.scr && s.scr.on && s.scr.item);
   // scripture / song lower third
-  const view = s.view || 'cam', full = scrOn && (view === 'scripture' || view === 'pip');
+  const view = s.view || 'cam', full = scrOn && (view === 'scripture' || view === 'pip' || (s.scr && s.scr.size) === 'full');
   stage.classList.toggle('v-full', full); stage.classList.toggle('v-pip', scrOn && view === 'pip'); stage.classList.toggle('v-logo', view === 'logo');
-  const half = !full && (s.scr.size || 'half') === 'half', ss = half ? 2 : (+s.scr.size || 1.5);
+  const half = !full && (s.scr.size || 'half') === 'half', ss = half || s.scr.size === 'full' ? 2 : (+s.scr.size || 1.5);
   stage.classList.toggle('half', half); stage.style.setProperty('--ss', ss); stage.style.setProperty('--as', ss >= 2 ? 1.45 : ss >= 1.5 ? 1.25 : 1);
   const key = JSON.stringify([scrOn && s.scr.item, s.scr.style, s.scr.speed, ss, half, view]);
   if (key !== lastScr) {
@@ -1657,7 +1657,7 @@ function studioInit() {
   $('refHide').onclick = () => { ST.scr.on = false; changed(); };
   document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { ST.scr.style = b.dataset.style; changed(); });
   $('scrSpeed').oninput = () => { ST.scr.speed = +$('scrSpeed').value; changed(); };
-  document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { ST.scr.size = b.dataset.size === 'half' ? 'half' : +b.dataset.size; changed(); });
+  document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { ST.scr.size = b.dataset.size === 'half' || b.dataset.size === 'full' ? b.dataset.size : +b.dataset.size; changed(); });
   // announcements
   $('annText').oninput = () => { ST.ann.items = $('annText').value.split('\n').map(s => s.trim()).filter(Boolean); changed(true); };
   $('annToggle').onclick = () => { ST.ann.on = !ST.ann.on; if (ST.ann.on && !ST.ann.items.length) $('annMsg').textContent = 'Type at least one announcement first.'; changed(); };
