@@ -22,6 +22,7 @@ header h1{font-size:17px;margin:0;font-weight:800;letter-spacing:.3px}
 header h1 small{display:block;font-size:11px;color:var(--gold);font-weight:600;letter-spacing:1px}
 .grow{flex:1}
 .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;background:#fff;color:var(--ink);border:1px solid var(--line)}
+.myslist{width:100%;display:flex;flex-wrap:wrap;gap:6px;font-size:12px}.myslist:empty{display:none}.mysv{background:#fff7e3;border:1px solid var(--line);border-radius:99px;padding:3px 6px 3px 10px;color:var(--ink)}.mysv button{border:0;background:none;cursor:pointer;font-size:12px;color:#a33;padding:0 2px}
 .btn.gold{background:linear-gradient(#f2cd6a,#d9a637);border-color:#c8952a}
 .btn.dark{background:#3a2615;color:var(--cream);border-color:#5a3d22}
 .btn.red{background:var(--red);color:#fff;border-color:#a12d22}
@@ -519,6 +520,8 @@ body.screen{background:#000;overflow:hidden;cursor:none}
         <label>Words per slide <input type="number" id="maxWords" min="8" max="120" value="50"></label>
         <label>Bible <select id="ver"><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option></select></label>
         <label>Also show <select id="ver2"><option value="">nothing</option><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option></select></label>
+        <label>MySword Bible <button type="button" class="btn" id="mysAdd" title="Load a Bible from a MySword .bbl.mybible file on this computer">➕ Add from MySword</button><input type="file" id="mysFile" accept=".mybible,.bbl" hidden></label>
+        <div id="mysList" class="myslist"></div>
         <label>Text size <select id="size"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option><option value="1.6">Huge</option><option value="1.9">Very huge</option><option value="2.3">Maximum</option><option value="2.8">Giant</option><option value="3.4">Super giant</option><option value="0.85">Small</option></select></label>
         <label>Flyers <select id="flyer"><option value="fill">Fill the screen (big)</option><option value="fit">Show the whole flyer</option></select></label>
       </div>
@@ -2611,6 +2614,7 @@ const memV = {};
 async function loadBookV(b, ver) {
   if (!ver || ver === 'KJV') return loadBook(b);
   const k = ver + ':' + b.i; if (memV[k]) return memV[k];
+  if (String(ver).startsWith('MS:')) { const d = await idb.get(ver + '-' + b.file); if (!d) throw new Error(b.name + ' is not in this MySword Bible.'); return (memV[k] = d); }
   let data = await idb.get(ver + '-' + b.file);
   if (!data) {
     const r = await fetch(VSRC + ver.toLowerCase() + '/books/' + OSIS[b.i] + '.json'); if (!r.ok) throw new Error('Could not load ' + b.name + ' (' + ver + ').');
@@ -2619,6 +2623,71 @@ async function loadBookV(b, ver) {
   }
   return (memV[k] = data);
 }
+
+/* ================= MySword Bibles (read from a .bbl.mybible file on this computer; kept only on this computer) ================= */
+const MYS_KEY = 'ekd-mysword';
+const mysList = () => { try { return JSON.parse(localStorage.getItem(MYS_KEY) || '[]'); } catch (e) { return []; } };
+const mysSave = l => { try { localStorage.setItem(MYS_KEY, JSON.stringify(l)); } catch (e) { } };
+function mysOptions() {
+  ['ver', 'ver2'].forEach(id => {
+    const s = document.getElementById(id); if (!s) return; const cur = s.value;
+    [...s.querySelectorAll('option[data-mys]')].forEach(o => o.remove());
+    mysList().forEach(v => { const o = document.createElement('option'); o.value = v.id; o.textContent = v.abbr + ' (MySword)'; o.title = v.title; o.dataset.mys = '1'; s.appendChild(o); });
+    if ([...s.options].some(o => o.value === cur)) s.value = cur;
+  });
+  const box = document.getElementById('mysList');
+  if (box) box.innerHTML = mysList().map(v => `<span class="mysv"><b>${v.abbr.replace(/[<>&]/g, '')}</b> ${String(v.title).replace(/[<>&]/g, '')} · ${v.books} books <button type="button" data-mysdel="${v.id}" title="Remove">✕</button></span>`).join('');
+}
+const mysClean = t => String(t == null ? '' : t)
+  .replace(/<RF[^>]*>[\s\S]*?<Rf>/g, '').replace(/<TS[^>]*>[\s\S]*?<Ts>/g, '').replace(/<RX[^>]*>/g, '')
+  .replace(/<(CM|CL|PF\d*|PI\d*|br ?\/?)>/gi, ' ').replace(/<[^>]*>/g, '')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
+let mysSqlP = null;
+function mysSql() {
+  const base = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/';
+  return mysSqlP || (mysSqlP = new Promise((res, rej) => {
+    const go = () => window.initSqlJs({ locateFile: f => base + f }).then(res, e => { mysSqlP = null; rej(e); });
+    if (window.initSqlJs) return go();
+    const sc = document.createElement('script'); sc.src = base + 'sql-wasm.js'; sc.onload = go;
+    sc.onerror = () => { mysSqlP = null; rej(new Error('Could not load the Bible file reader. Connect to the internet once and try again (after that the Bible works offline).')); };
+    document.head.appendChild(sc);
+  }));
+}
+async function mysImport(file, progress) {
+  progress = progress || (() => { });
+  const SQL = await mysSql();
+  const db = new SQL.Database(new Uint8Array(await file.arrayBuffer()));
+  try {
+    let title = '', abbr = '';
+    try {
+      const r = db.exec('SELECT * FROM Details LIMIT 1')[0];
+      if (r && r.values.length) { const row = {}; r.columns.forEach((c, i) => row[String(c).toLowerCase()] = r.values[0][i]); title = row.title || row.description || ''; abbr = row.abbreviation || ''; }
+    } catch (e) { }
+    const base = file.name.replace(/\.bbl\.mybible$/i, '').replace(/\.mybible$/i, '');
+    abbr = String(abbr || base).trim().slice(0, 14) || 'Bible'; title = String(title || base).replace(/<[^>]*>/g, '').trim().slice(0, 70);
+    let res;
+    try { res = db.exec('SELECT Book, Chapter, Verse, Scripture FROM Bible ORDER BY Book, Chapter, Verse')[0]; }
+    catch (e) { throw new Error('This is not a MySword Bible. Choose a file whose name ends in .bbl.mybible (commentaries and dictionaries cannot be used).'); }
+    if (!res || !res.values.length) throw new Error('This Bible file is empty.');
+    const id = 'MS:' + (abbr.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'BIBLE');
+    const books = {};
+    res.values.forEach(([bk, ch, vs, tx]) => {
+      bk = +bk; ch = +ch; vs = +vs; if (!(bk >= 1 && bk <= 66 && ch >= 1 && vs >= 1)) return;
+      const B = books[bk] || (books[bk] = []), C = B[ch - 1] || (B[ch - 1] = []); C[vs - 1] = mysClean(tx);
+    });
+    let n = 0; const keys = Object.keys(books);
+    for (const key of keys) {
+      const b = BOOKS[+key - 1]; if (!b) continue; const chs = books[key];
+      for (let i = 0; i < chs.length; i++) { chs[i] = chs[i] || []; for (let j = 0; j < chs[i].length; j++) if (chs[i][j] == null) chs[i][j] = ''; }
+      await idb.set(id + '-' + b.file, chs); delete memV[id + ':' + b.i]; n++; progress(n, keys.length);
+    }
+    if (!n) throw new Error('No Bible books were found in this file.');
+    const l = mysList().filter(v => v.id !== id); l.push({ id, abbr, title, books: n }); mysSave(l); mysOptions();
+    return { id, abbr, title, books: n };
+  } finally { db.close(); }
+}
+mysOptions();
 async function getPassage(r) {
   const data = await loadBook(r.book), chap = data[r.ch - 1];
   if (!chap) throw new Error(`${r.book.name} has no chapter ${r.ch}.`);
@@ -2848,7 +2917,7 @@ function state() {
 }
 
 /* ================= PROJECTOR MODE ================= */
-const BUILD = '2026.12.26-v1';
+const BUILD = '2027.01.01-mysword1';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
 const RQ = new URLSearchParams(location.search).get('remote'), QQ = new URLSearchParams(location.search).get('quiz');
 if (location.hash === '#stage') initStage();
@@ -3077,8 +3146,23 @@ function initControl() {
     }, 1000); }
   setInterval(() => { const ev = +S.autoEvery; if (S.theme === 'auto' && ev > 0 && Date.now() - autoAt >= ev * 1000) { autoAt = Date.now(); autoI++; broadcast(); } }, 1000);
   const reshow = async () => { if (S.kind === 'verse' && S.passage) { const v = S.slides[S.idx] && S.slides[S.idx][0].n; await showRef(S.passage.ref); const j = S.slides.findIndex(sl => sl.some(x => x.n === v)); if (j > 0) go(j); } };
-  $('ver').onchange = () => { S.ver = $('ver').value; save(); if (S.ver !== 'KJV') status((S.ver === 'WEB' ? 'World English Bible' : 'American Standard Version') + ': each book loads from the internet the first time, then works offline.'); reshow(); };
+  $('ver').onchange = () => { S.ver = $('ver').value; save(); if (S.ver !== 'KJV' && !S.ver.startsWith('MS:')) status((S.ver === 'WEB' ? 'World English Bible' : 'American Standard Version') + ': each book loads from the internet the first time, then works offline.'); reshow(); };
   $('ver2').onchange = () => { S.ver2 = $('ver2').value; save(); reshow(); };
+  $('mysAdd').onclick = () => $('mysFile').click();
+  $('mysFile').onchange = async () => {
+    const f = $('mysFile').files[0]; $('mysFile').value = ''; if (!f) return;
+    $('mysAdd').disabled = true; status('📖 Reading ' + f.name + '…');
+    try {
+      const r = await mysImport(f, (n, t) => status('📖 Saving ' + f.name + ': ' + n + ' of ' + t + ' books…'));
+      status('✅ Added ' + r.abbr + ' (' + r.title + '), ' + r.books + ' books. Choose it under "Bible". It works offline on this computer.');
+    } catch (e) { status('⚠ ' + (e && e.message || e), true); }
+    finally { $('mysAdd').disabled = false; }
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-mysdel]'); if (!b) return; const id = b.dataset.mysdel, v = mysList().find(x => x.id === id);
+    if (!v || !confirm('Remove ' + v.abbr + ' from Scripture Live?')) return;
+    mysSave(mysList().filter(x => x.id !== id)); if (S.ver === id) { S.ver = 'KJV'; $('ver').value = 'KJV'; } if (S.ver2 === id) { S.ver2 = ''; $('ver2').value = ''; } mysOptions(); save(); reshow();
+  });
   $('size').onchange = () => { S.size = +$('size').value; save(); broadcast(); };
   S.flyer = (() => { try { return localStorage.getItem(location.pathname + ':flyer') || 'fill'; } catch (e) { return 'fill'; } })(); $('flyer').value = S.flyer;
   $('setBtn').onclick = () => { const d = document.querySelector('.moreset'); d.open = !d.open; };
