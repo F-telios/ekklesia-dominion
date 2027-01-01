@@ -509,6 +509,13 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <div class="row"><span style="font-size:13px;font-weight:700;width:90px">Speed</span><input type="range" id="scrSpeed" min="3" max="20" step="1"><span id="scrSpeedV" style="font-size:12px;width:26px"></span></div>
         <div class="now" id="scrNow">Nothing showing yet.</div>
         <div class="status" id="scrMsg"></div>
+        <div id="wsBox" hidden style="margin-top:8px;border:1px solid #e7d6ae;background:#fffaf0;border-radius:12px;padding:10px 12px">
+          <div style="font-size:13px;font-weight:800">🔤 Tap a word to see the Greek or Hebrew and its meaning</div>
+          <div id="wsVerse" style="font-family:Lora,Georgia,serif;font-size:16px;line-height:2;margin-top:4px"></div>
+          <div id="wsEnt"></div>
+        </div>
+        <style>#wsVerse .w{cursor:pointer;border-bottom:2px dotted #c99a1e;padding:1px 2px;border-radius:4px}#wsVerse .w:hover{background:#f6e7bf}#wsVerse .w.on{background:#e9b949;color:#1c1108}#wsVerse sup{font-size:10px;opacity:.6;margin-right:2px}
+        #wsEnt .o{font-family:'Times New Roman','Noto Serif',serif;font-size:32px;font-weight:700;color:#7a4e06}#wsEnt p{margin:5px 0;font-size:14px;line-height:1.45}#wsEnt a{color:#8a5a06;font-weight:700;cursor:pointer}</style>
       </div>
 
       <div class="card">
@@ -1827,6 +1834,43 @@ function fromScriptureLive(st) {
   if (JSON.stringify([ST.scr.on, ST.scr.item]) !== was) changed();
 }
 // typed scripture
+/* tap a word: Greek / Hebrew meaning from Strong's dictionary (KJV with Strong's numbers) */
+const WSL = { verse: null, cur: null };
+async function wsRender(r, nums) {
+  const box = $('wsBox'), vb = $('wsVerse'); box.hidden = false; $('wsEnt').innerHTML = ''; vb.textContent = 'Loading the Greek and Hebrew…';
+  try {
+    const chap = (await strJson('strongs/kjv/' + (r.book.i + 1) + '.json', 'KJVS-' + (r.book.i + 1)))[r.ch - 1] || [];
+    const nm = r.book.name === 'Psalms' ? 'Psalm' : r.book.name;
+    vb.innerHTML = nums.map(n => {
+      const t = chap[n - 1] || ''; let h = '', last = 0, m; const re = /([^{]*)\{([^}]*)\}/g;
+      while ((m = re.exec(t))) {
+        const lead = (m[1].match(/^[^A-Za-z]*/) || [''])[0], word = m[1].slice(lead.length), ns = m[2].split(','), main = ns.find(x => x !== 'H853') || ns[0];
+        h += esc(lead) + (word ? `<span class="w" data-n="${esc(main)}" data-e="${esc(word)}" data-r="${esc(nm + ' ' + r.ch + ':' + n)}">${esc(word)}</span>` : ''); last = re.lastIndex;
+      }
+      return `<sup>${n}</sup>${h}${esc(t.slice(last))} `;
+    }).join('');
+  } catch (e) { vb.textContent = e.message; }
+}
+async function wsShow(num, eng, ref) {
+  const ent = $('wsEnt'); ent.innerHTML = '<p>Loading…</p>';
+  try {
+    num = String(num).toUpperCase(); const lang = num[0] === 'H' ? 'hebrew' : 'greek';
+    const d = (await strJson('strongs/' + lang + '.json', 'STRONGS-' + lang))[num];
+    if (!d) { ent.innerHTML = `<p>No dictionary entry for ${esc(num)}.</p>`; return; }
+    WSL.cur = { num, eng: eng || (d.k || '').split(/[,;]/)[0], ref: ref || '', d };
+    const link = t => esc(t).replace(/\b([GH]\d{1,4})\b/g, '<a data-n="$1">$1</a>');
+    ent.innerHTML = `<div style="border-top:1px solid #e7d6ae;margin-top:8px;padding-top:8px">${eng ? `<div style="font-size:12px;opacity:.7">“${esc(eng)}” ${esc(ref || '')}</div>` : ''}<div class="o" dir="auto">${esc(d.w || '')}</div>`
+      + `<div style="font-weight:800">${esc(d.x || '')} <span style="font-size:12px;font-weight:600;opacity:.75">${d.p ? 'pronounced ' + esc(d.p) + ' · ' : ''}${num} · ${lang === 'hebrew' ? 'Hebrew' : 'Greek'}</span></div>`
+      + (d.m ? `<p><b>Meaning:</b> ${link(d.m)}</p>` : '') + (d.k ? `<p><b>In the KJV:</b> ${link(d.k)}</p>` : '') + (d.d ? `<p><b>From:</b> ${link(d.d)}</p>` : '')
+      + `<div class="row" style="margin-top:6px"><button class="btn dark" id="wsTv">📺 Show this meaning on the TV</button><button class="btn" id="wsBack">↩ Back to the verse</button></div></div>`;
+    $('wsTv').onclick = () => { const c = WSL.cur, x = c.d; ST.scr.item = { kind: 'verse', ref: `“${c.eng}” = ${x.w || ''} (${x.x || ''}) · ${c.num}`, verses: [{ n: '', t: (x.m || x.k || '') + (x.k && x.m ? ' — KJV: ' + x.k : '') }] }; ST.scr.on = true; changed(); };
+    $('wsBack').onclick = () => { if (WSL.verse) { ST.scr.item = WSL.verse; ST.scr.on = true; changed(); } };
+  } catch (e) { ent.innerHTML = `<p>${esc(e.message)}</p>`; }
+}
+document.addEventListener('click', e => {
+  const w = e.target.closest('#wsVerse .w'); if (w) { document.querySelectorAll('#wsVerse .w.on').forEach(x => x.classList.remove('on')); w.classList.add('on'); wsShow(w.dataset.n, w.dataset.e, w.dataset.r); return; }
+  const a = e.target.closest('#wsEnt a[data-n]'); if (a) wsShow(a.dataset.n);
+});
 async function typedRef() {
   const v = $('refIn').value.trim(); if (!v) return;
   $('scrMsg').textContent = 'Looking it up…'; $('scrMsg').className = 'status';
@@ -1834,6 +1878,7 @@ async function typedRef() {
     const r = parseRef(v); if (!r) throw new Error('Type it like John 3:16 or Psalm 23:1-4.');
     const ver = ($('refVer') && $('refVer').value) || 'KJV', p = await passage(r, ver);
     ST.scr.item = { kind: 'verse', ref: p.label + ' (' + verName(ver) + ')', verses: p.verses }; ST.scr.on = true; changed();
+    WSL.verse = ST.scr.item; wsRender(r, p.verses.map(x => x.n));
     $('scrMsg').textContent = ''; $('refIn').select();
   } catch (e) { $('scrMsg').textContent = e.message; $('scrMsg').className = 'status err'; }
 }
