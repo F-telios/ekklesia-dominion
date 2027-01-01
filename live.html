@@ -493,7 +493,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <h3>📖 Scripture under the preacher</h3>
         <label class="opt"><input type="checkbox" id="follow"> Follow Scripture Live automatically (whatever is projected there appears here)</label>
         <div class="row" style="margin-top:10px">
-          <input id="refIn" placeholder="Type a scripture, e.g. John 3:16-18" style="flex:1" autocomplete="off">
+          <input id="refIn" placeholder="e.g. John 3:16 · John 3:1-21 · John 3 (whole chapter)" style="flex:1" autocomplete="off">
           <select id="refVer" title="Bible version" style="max-width:190px"><option value="KJV">KJV</option><option value="WEB">WEB</option><option value="ASV">ASV</option><option value="KJVS">KJV + Strong's numbers</option><option value="KJVW">KJV + Greek/Hebrew words</option></select>
           <button class="btn dark" id="refGo">Show</button>
           <button class="btn" id="refHide">Hide</button>
@@ -508,6 +508,14 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         </div>
         <div class="row"><span style="font-size:13px;font-weight:700;width:90px">Speed</span><input type="range" id="scrSpeed" min="3" max="20" step="1"><span id="scrSpeedV" style="font-size:12px;width:26px"></span></div>
         <div class="now" id="scrNow">Nothing showing yet.</div>
+        <div class="row" id="vNav" style="align-items:center">
+          <label class="opt" style="margin:0"><input type="checkbox" id="oneVerse" checked> One verse at a time</label>
+          <div style="flex:1"></div>
+          <button class="btn" id="vPrev" disabled>◀ Previous verse</button>
+          <span id="vPos" style="font-size:13px;font-weight:800;min-width:60px;text-align:center">–</span>
+          <button class="btn dark" id="vNext" disabled>Next verse ▶</button>
+          <button class="btn" id="vAll" disabled title="Show the whole passage together">All</button>
+        </div>
         <div class="status" id="scrMsg"></div>
         <div id="wsBox" hidden style="margin-top:8px;border:1px solid #e7d6ae;background:#fffaf0;border-radius:12px;padding:10px 12px">
           <div style="font-size:13px;font-weight:800">🔤 Tap a word to see the Greek or Hebrew and its meaning</div>
@@ -1847,8 +1855,9 @@ async function wsRender(r, nums) {
         const lead = (m[1].match(/^[^A-Za-z]*/) || [''])[0], word = m[1].slice(lead.length), ns = m[2].split(','), main = ns.find(x => x !== 'H853') || ns[0];
         h += esc(lead) + (word ? `<span class="w" data-n="${esc(main)}" data-e="${esc(word)}" data-r="${esc(nm + ' ' + r.ch + ':' + n)}">${esc(word)}</span>` : ''); last = re.lastIndex;
       }
-      return `<sup>${n}</sup>${h}${esc(t.slice(last))} `;
+      return `<sup data-i="${nums.indexOf(n)}" style="cursor:pointer" title="Show this verse">${n}</sup>${h}${esc(t.slice(last))} `;
     }).join('');
+    pasShow.mark && pasShow.mark();
   } catch (e) { vb.textContent = e.message; }
 }
 async function wsShow(num, eng, ref) {
@@ -1871,14 +1880,40 @@ document.addEventListener('click', e => {
   const w = e.target.closest('#wsVerse .w'); if (w) { document.querySelectorAll('#wsVerse .w.on').forEach(x => x.classList.remove('on')); w.classList.add('on'); wsShow(w.dataset.n, w.dataset.e, w.dataset.r); return; }
   const a = e.target.closest('#wsEnt a[data-n]'); if (a) wsShow(a.dataset.n);
 });
+/* move through the passage one verse at a time */
+const PAS = { verses: [], i: -1, all: null };
+function pasShow(i) {
+  if (!PAS.verses.length) return;
+  if (i < 0) { PAS.i = -1; ST.scr.item = PAS.all; }
+  else { PAS.i = Math.max(0, Math.min(PAS.verses.length - 1, i)); const v = PAS.verses[PAS.i]; ST.scr.item = { kind: 'verse', ref: `${PAS.nm} ${PAS.ch}:${v.n} (${PAS.vn})`, verses: [v] }; }
+  ST.scr.on = true; WSL.verse = ST.scr.item; changed();
+  const n = PAS.verses.length, one = PAS.i >= 0;
+  $('vPos').textContent = one ? `${PAS.i + 1} / ${n}` : (n > 1 ? `all ${n}` : '1 / 1');
+  $('vPrev').disabled = !one || PAS.i <= 0; $('vNext').disabled = n < 2 || (one && PAS.i >= n - 1); $('vAll').disabled = n < 2 || !one;
+  pasShow.mark();
+}
+pasShow.mark = () => document.querySelectorAll('#wsVerse sup[data-i]').forEach(x => x.style.cssText = 'cursor:pointer' + (+x.dataset.i === PAS.i ? ';background:#e9b949;color:#1c1108;opacity:1;padding:0 4px;border-radius:4px;font-size:12px;font-weight:800' : ''));
+document.addEventListener('click', e => {
+  if (e.target.id === 'vPrev') pasShow(PAS.i - 1);
+  else if (e.target.id === 'vNext') pasShow(PAS.i < 0 ? 0 : PAS.i + 1);
+  else if (e.target.id === 'vAll') pasShow(-1);
+  else { const s = e.target.closest('#wsVerse sup[data-i]'); if (s) pasShow(+s.dataset.i); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'oneVerse') { try { localStorage.setItem(P + '-oneverse', e.target.checked ? '1' : '0'); } catch (x) { } if (PAS.verses.length > 1) pasShow(e.target.checked ? Math.max(0, PAS.i) : -1); } });
+document.addEventListener('keydown', e => {
+  if (!PAS.verses.length || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
+  if (e.key === 'PageDown') { e.preventDefault(); pasShow(PAS.i < 0 ? 0 : PAS.i + 1); } else if (e.key === 'PageUp') { e.preventDefault(); pasShow(PAS.i - 1); }
+});
+setTimeout(() => { try { if (localStorage.getItem(P + '-oneverse') === '0' && $('oneVerse')) $('oneVerse').checked = false; } catch (x) { } }, 0);
 async function typedRef() {
   const v = $('refIn').value.trim(); if (!v) return;
   $('scrMsg').textContent = 'Looking it up…'; $('scrMsg').className = 'status';
   try {
     const r = parseRef(v); if (!r) throw new Error('Type it like John 3:16 or Psalm 23:1-4.');
     const ver = ($('refVer') && $('refVer').value) || 'KJV', p = await passage(r, ver);
-    ST.scr.item = { kind: 'verse', ref: p.label + ' (' + verName(ver) + ')', verses: p.verses }; ST.scr.on = true; changed();
-    WSL.verse = ST.scr.item; wsRender(r, p.verses.map(x => x.n));
+    PAS.all = { kind: 'verse', ref: p.label + ' (' + verName(ver) + ')', verses: p.verses };
+    Object.assign(PAS, { nm: r.book.name === 'Psalms' ? 'Psalm' : r.book.name, ch: r.ch, vn: verName(ver), verses: p.verses, i: 0 });
+    wsRender(r, p.verses.map(x => x.n)); pasShow($('oneVerse').checked && p.verses.length > 1 ? 0 : -1);
     $('scrMsg').textContent = ''; $('refIn').select();
   } catch (e) { $('scrMsg').textContent = e.message; $('scrMsg').className = 'status err'; }
 }
@@ -1943,9 +1978,9 @@ async function passage(r, ver) {
   ver = ver || 'KJV';
   if (ver === 'KJVS' || ver === 'KJVW') {
     const chap = (await strongsBook(r.book, ver))[r.ch - 1]; if (!chap) throw new Error(r.book.name + ' has no chapter ' + r.ch + '.');
-    const a = r.v1 || 1; let z = r.v2 || (r.v1 ? r.v1 : Math.min(chap.length, a + 5));
+    const a = r.v1 || 1; let z = r.v2 || (r.v1 ? r.v1 : chap.length);
     if (a > chap.length) throw new Error(`${r.book.name} ${r.ch} has only ${chap.length} verses.`);
-    z = Math.min(z, chap.length, a + 15); const verses = []; for (let v = a; v <= z; v++) verses.push({ n: v, t: chap[v - 1] });
+    z = Math.min(z, chap.length); const verses = []; for (let v = a; v <= z; v++) verses.push({ n: v, t: chap[v - 1] });
     const nm = r.book.name === 'Psalms' ? 'Psalm' : r.book.name;
     return { label: `${nm} ${r.ch}:${a}${z > a ? '–' + z : ''}`, verses };
   }
@@ -1961,9 +1996,9 @@ async function passage(r, ver) {
     const j = await res.json(); data = j.chapters.map(c => c.verses.map(v => v.text)); idbSet(r.book.file, data);
   }
   const chap = data[r.ch - 1]; if (!chap) throw new Error(r.book.name + ' has no chapter ' + r.ch + '.');
-  const a = r.v1 || 1; let z = r.v2 || (r.v1 ? r.v1 : Math.min(chap.length, a + 5));
+  const a = r.v1 || 1; let z = r.v2 || (r.v1 ? r.v1 : chap.length);
   if (a > chap.length) throw new Error(`${r.book.name} ${r.ch} has only ${chap.length} verses.`);
-  z = Math.min(z, chap.length, a + 15);
+  z = Math.min(z, chap.length);
   const verses = []; for (let v = a; v <= z; v++) verses.push({ n: v, t: chap[v - 1] });
   const nm = r.book.name === 'Psalms' ? 'Psalm' : r.book.name;
   return { label: `${nm} ${r.ch}:${a}${z > a ? '–' + z : ''}`, verses };
