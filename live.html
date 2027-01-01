@@ -137,6 +137,24 @@ html.hidecur #stage{cursor:none}
 #nameStrip b{font-size:3.6cqh;font-weight:900;letter-spacing:.1cqh}
 #nameStrip span{font-size:2.3cqh;color:var(--gold2);font-weight:600;margin-top:.3cqh}
 #nameStrip .tag{padding:0 1cqw;font-size:4cqh}
+#nameStrip .nsPh{flex:none;width:11cqh;height:11cqh;object-fit:cover;background:#1c1108;border-right:.5cqh solid var(--gold)}
+#nameStrip.ph .tag{display:none}
+#stage.half #nameStrip .nsPh{width:17cqh;height:17cqh}
+#pCard{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5cqw;padding:6cqh 7cqw;background:radial-gradient(ellipse 70% 70% at 35% 50%,rgba(201,140,46,.38),transparent 70%),linear-gradient(135deg,#2a1707,#0c0603);opacity:0;transition:opacity .6s;pointer-events:none;z-index:6}
+#pCard.on{opacity:1}
+#pCard img{width:52cqh;height:52cqh;border-radius:50%;object-fit:cover;border:1.4cqh solid var(--gold);box-shadow:0 0 8cqh rgba(233,185,73,.45),0 3cqh 8cqh rgba(0,0,0,.6);flex:none;transform:scale(.85);transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+#pCard.on img{transform:none}
+#pCard .pt{display:flex;flex-direction:column;gap:2cqh;max-width:60cqw}
+#pCard small{font-size:3.6cqh;font-weight:800;letter-spacing:.6cqh;color:var(--gold2);text-transform:uppercase}
+#pCard b{font-size:9cqh;font-weight:900;line-height:1.05;color:#fff;text-shadow:0 1cqh 4cqh rgba(0,0,0,.5)}
+#pCard span{font-size:4.4cqh;font-weight:600;color:#f3e6c8}
+#pCard.noimg img{display:none}
+.phBox{display:flex;gap:10px;align-items:center;margin-top:10px}
+.phBox img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #e9b949;background:#f3ead6}
+.prList{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.prList span{display:inline-flex;align-items:center;gap:6px;border:1px solid #e0cfa6;background:#fffaf0;border-radius:999px;padding:3px 4px 3px 3px;font-size:12px;font-weight:700;cursor:pointer}
+.prList span img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#eee}
+.prList span i{font-style:normal;opacity:.5;padding:0 4px}
 #annFull{position:absolute;inset:0;z-index:4;display:none;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(201,140,46,.45),transparent 70%),linear-gradient(180deg,var(--deep),#0c0603);overflow:hidden}
 #annFull.on{display:block;animation:afIn .6s ease}
 #regFull{position:absolute;inset:0;z-index:5;display:none;background:radial-gradient(ellipse 60% 70% at 30% 50%,rgba(120,70,20,.55),transparent 70%),linear-gradient(180deg,#2a170a,#0c0603);color:#fff8e8}
@@ -358,7 +376,8 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <div id="songT"><span class="ic">🎵</span><span><small>NOW SINGING</small><b id="songTxt"></b></span></div>
     <div id="soc"><span class="ic">📣</span><span id="socTxt"></span></div>
     <div id="bug"><img src="icon-192.png" alt=""><span>Ekklesia Dominion TV</span></div>
-    <div id="nameStrip" class="lt"><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
+    <div id="nameStrip" class="lt"><img class="nsPh" id="nsPh" alt="" hidden><div class="tag">✝</div><div class="body"><b id="nsName"></b><span id="nsSub"></span></div></div>
+    <div id="pCard"><img id="pcImg" alt=""><div class="pt"><small>Ministering today</small><b id="pcName"></b><span id="pcSub"></span></div></div>
     <div id="scr" class="lt"><div class="tag"><span>📖</span><span id="scrRef"></span><span id="scrPage" style="margin-left:auto;opacity:.6;font-size:.75em"></span></div><div class="body"><div class="track" id="scrTrack"></div></div></div>
     <div id="bugLoc"></div>
     <div id="give"><small>✦ GIVE · MOBILE MONEY</small><b id="giveNum"></b><span id="giveName"></span><em id="giveNote"></em></div>
@@ -588,7 +607,12 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <div class="seg" id="logoSeg" style="margin-top:6px"><button data-logo="scripture">When scripture shows</button><button data-logo="always">Always</button><button data-logo="off">Off</button></div>
         <div class="row" style="margin-top:12px"><input id="nsNameIn" placeholder="Preacher, e.g. Apostle …" style="flex:1"></div>
         <div class="row"><input id="nsSubIn" placeholder="Line 2, e.g. Sunday Service · Dominion Hour" style="flex:1"><button class="btn sm" id="nsToggle">Show name</button></div>
-        <p class="hint">The name strip shows when no scripture is on screen.</p>
+        <div class="phBox"><img id="nsPhPrev" alt="" hidden><button class="btn sm" id="nsPhAdd">📷 Add the preacher's picture</button><button class="btn sm" id="nsPhDel" hidden>✕ Remove picture</button><input type="file" id="nsPhFile" accept="image/*" hidden></div>
+        <div class="row" style="margin-top:10px"><span style="font-size:13px;font-weight:700">Show as</span></div>
+        <div class="seg" id="nsStyleSeg" style="margin-top:6px"><button data-nss="strip">Name strip at the bottom</button><button data-nss="card">Big card (whole screen)</button></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="prSave">💾 Save this preacher</button><span class="hint" style="margin:0">Saved preachers: tap one to use it.</span></div>
+        <div class="prList" id="prList"></div>
+        <p class="hint">The name strip shows when no scripture is on screen. The big card covers the camera until you press Hide name.</p>
       </div>
 
       <div class="card">
@@ -784,7 +808,11 @@ function applyState(s) {
   // preacher's name strip (only while no scripture is up)
   const n = s.name || {};
   $('nsName').textContent = n.name || ''; $('nsSub').textContent = n.sub || ''; $('nsSub').hidden = !n.sub;
-  $('nameStrip').classList.toggle('on', !!(n.on && n.name && !scrOn));
+  { const ph = n.photo || '', im = $('nsPh'); if (im.getAttribute('src') !== ph) { if (ph) im.src = ph; else im.removeAttribute('src'); } im.hidden = !ph; $('nameStrip').classList.toggle('ph', !!ph); }
+  const card = n.style === 'card';
+  $('nameStrip').classList.toggle('on', !!(n.on && n.name && !scrOn && !card));
+  { const pc = $('pCard'), im = $('pcImg'), ph = n.photo || ''; if (im.getAttribute('src') !== ph) { if (ph) im.src = ph; else im.removeAttribute('src'); } pc.classList.toggle('noimg', !ph);
+    $('pcName').textContent = n.name || ''; $('pcSub').textContent = n.sub || ''; $('pcSub').hidden = !n.sub; pc.classList.toggle('on', !!(n.on && n.name && card && !scrOn)); }
   { const af = s.annFull || {}, list = annSlides(s); const on = !!(af.on && list.length); $('annFull').classList.toggle('on', on); stage.classList.toggle('af-on', on); if (on) afTick(true); }
   { const on = !!(s.reg && s.reg.on); $('regFull').classList.toggle('on', on); stage.classList.toggle('rg-on', on); regShow(on); }
   $('liveDot').classList.toggle('on', !!s.live); stage.classList.toggle('live-on', !!s.live);
@@ -1668,6 +1696,16 @@ function studioInit() {
   $('nsNameIn').oninput = () => { ST.name.name = $('nsNameIn').value.trim(); changed(true); };
   $('nsSubIn').oninput = () => { ST.name.sub = $('nsSubIn').value.trim(); changed(true); };
   $('nsToggle').onclick = () => { ST.name.on = !ST.name.on; changed(); };
+  $('nsPhAdd').onclick = () => $('nsPhFile').click();
+  $('nsPhFile').onchange = async () => { const f = $('nsPhFile').files[0]; $('nsPhFile').value = ''; if (!f) return; try { ST.name.photo = await shrinkPhoto(f); nsPhUi(); changed(); } catch (e) { alert('That picture could not be opened. Try a JPG or PNG photo.'); } };
+  $('nsPhDel').onclick = () => { ST.name.photo = ''; nsPhUi(); changed(); };
+  document.querySelectorAll('[data-nss]').forEach(b => b.onclick = () => { ST.name.style = b.dataset.nss; nsPhUi(); changed(); });
+  $('prSave').onclick = () => { const n = ST.name; if (!n.name) { alert('Type the preacher\u2019s name first.'); return; } const l = prLoad().filter(x => x.name.toLowerCase() !== n.name.toLowerCase()); l.unshift({ name: n.name, sub: n.sub || '', photo: n.photo || '' }); prStore(l.slice(0, 30)); prDraw(); $('prSave').textContent = 'Saved ✓'; setTimeout(() => $('prSave').textContent = '💾 Save this preacher', 1500); };
+  $('prList').onclick = e => { const sp = e.target.closest('[data-pi]'); if (!sp) return; const l = prLoad(), x = l[+sp.dataset.pi]; if (!x) return;
+    if (e.target.closest('i')) { if (confirm('Remove ' + x.name + ' from the saved preachers?')) { l.splice(+sp.dataset.pi, 1); prStore(l); prDraw(); } return; }
+    Object.assign(ST.name, { name: x.name, sub: x.sub || '', photo: x.photo || '' }); $('nsNameIn').value = x.name; $('nsSubIn').value = x.sub || ''; nsPhUi(); changed(); };
+  prDraw(); setTimeout(nsPhUi, 0);
+  { const sd = PR_SEED[0], n = ST.name; if (sd && !n.photo && (!n.name || /narlobie|nalobi/i.test(n.name))) { Object.assign(n, { name: n.name || sd.name, sub: n.sub || sd.sub, photo: sd.photo }); $('nsNameIn').value = n.name; $('nsSubIn').value = n.sub; setTimeout(() => { nsPhUi(); changed(); }, 0); } }
   // program
   $('openTv').onclick = () => { tvWin = window.open('live.html?out=1', P + 'tvout', 'popup,width=1280,height=720'); if (!tvWin) alert('The browser blocked the window. Allow pop-ups for this site (icon at the right of the address bar), then try again.'); };
   $('liveBtn').onclick = () => { ST.live = !ST.live; changed(); };
@@ -1835,13 +1873,31 @@ function fromScriptureLive(st) {
     else if (sl.kind === 'ann') item = { kind: 'verse', ref: sl.title || 'Announcement', text: String(sl.text || '').replace(/\n+/g, ' · ') };
     else if (sl.kind === 'give') item = { kind: 'verse', ref: '💰 Offering', text: [sl.network, String(sl.momo || '').replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3'), sl.name].filter(Boolean).join(' · ') };
     else if (sl.kind === 'visit') item = { kind: 'verse', ref: '🙋 First time here?', text: 'Welcome! Scan the QR code on the screen to fill your welcome card. We would love to know you.' };
-    else if (sl.kind === 'name') { const nm = { on: true, name: sl.name || '', sub: sl.role || '' }; if (JSON.stringify(nm) !== JSON.stringify(ST.name)) { ST.name = nm; const a = $('nsNameIn'), b = $('nsSubIn'); if (a) a.value = nm.name; if (b) b.value = nm.sub; changed(); } }
+    else if (sl.kind === 'name') { const nm = Object.assign({}, ST.name, { on: true, name: sl.name || '', sub: sl.role || '' }); if (nm.name !== ST.name.name) { const sv = prLoad().find(x => x.name.toLowerCase() === nm.name.toLowerCase()); nm.photo = sv ? sv.photo || '' : ''; } if (JSON.stringify(nm) !== JSON.stringify(ST.name)) { ST.name = nm; nsPhUi(); const a = $('nsNameIn'), b = $('nsSubIn'); if (a) a.value = nm.name; if (b) b.value = nm.sub; changed(); } }
   }
   const was = JSON.stringify([ST.scr.on, ST.scr.item]);
   if (item) { ST.scr.item = item; ST.scr.on = true; } else ST.scr.on = false;
   if (JSON.stringify([ST.scr.on, ST.scr.item]) !== was) changed();
 }
 // typed scripture
+/* preacher's picture and saved preachers (kept on this computer) */
+function shrinkPhoto(file) {
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const S2 = 420, c = document.createElement('canvas'), r = Math.max(S2 / im.width, S2 / im.height), w = im.width * r, h = im.height * r; c.width = c.height = S2;
+      const x = c.getContext('2d'); x.fillStyle = '#1c1108'; x.fillRect(0, 0, S2, S2); x.drawImage(im, (S2 - w) / 2, Math.min(0, (S2 - h) / 4), w, h); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .86)); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('bad image')); }; im.src = u; });
+}
+const PR_SEED = P === 'ekd' ? [{ name: 'Apostle Frederick Narlobie', sub: 'The Ekklesia Dominion', photo: 'preacher-apostle.jpg' }] : [];
+const prLoad = () => { let l = []; try { l = JSON.parse(localStorage.getItem(P + '-preachers') || '[]'); } catch (e) { }
+  try { if (!localStorage.getItem(P + '-prseed1')) { PR_SEED.forEach(x => { if (!l.some(y => y.name.toLowerCase() === x.name.toLowerCase())) l.unshift(x); }); localStorage.setItem(P + '-prseed1', '1'); localStorage.setItem(P + '-preachers', JSON.stringify(l)); } } catch (e) { }
+  return l; };
+function prStore(l) { try { localStorage.setItem(P + '-preachers', JSON.stringify(l)); } catch (e) { alert('Could not save: the computer storage is full. Remove some saved preachers.'); } }
+function prDraw() { const b = $('prList'); if (!b) return; b.innerHTML = prLoad().map((x, i) => `<span data-pi="${i}" title="Use ${esc(x.name)}">${x.photo ? `<img src="${x.photo}" alt="">` : '<img alt="">'}${esc(x.name)}<i title="Remove">✕</i></span>`).join('') || '<span style="cursor:default;opacity:.6;padding:3px 8px">None yet</span>'; }
+function nsPhUi() {
+  if (!ST || !$('nsPhPrev')) return; const ph = (ST.name && ST.name.photo) || '';
+  $('nsPhPrev').hidden = !ph; if (ph) $('nsPhPrev').src = ph; $('nsPhDel').hidden = !ph; $('nsPhAdd').textContent = ph ? '📷 Change picture' : '📷 Add the preacher\u2019s picture';
+  document.querySelectorAll('[data-nss]').forEach(b => b.classList.toggle('on', b.dataset.nss === ((ST.name && ST.name.style) || 'strip')));
+}
 /* tap a word: Greek / Hebrew meaning from Strong's dictionary (KJV with Strong's numbers) */
 const WSL = { verse: null, cur: null };
 async function wsRender(r, nums) {

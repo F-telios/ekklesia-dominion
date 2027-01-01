@@ -4457,7 +4457,7 @@ $('regCopy').onclick = async () => { try { await navigator.clipboard.writeText(R
 $('regWa').onclick = () => { const name = (info && info.profile && info.profile.name) || 'The Ekklesia Dominion'; open('https://wa.me/?text=' + encodeURIComponent('Hello! Please register as a member of ' + name + ' on our church app. It takes one minute and no QR code is needed:\n' + REG_URL), '_blank'); };
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2027.01.01-verses2';
+const APP_VERSION = '2027.01.01-preacher1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
