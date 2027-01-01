@@ -139,6 +139,23 @@ html.hidecur #stage{cursor:none}
 #nameStrip .tag{padding:0 1cqw;font-size:4cqh}
 #annFull{position:absolute;inset:0;z-index:4;display:none;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(201,140,46,.45),transparent 70%),linear-gradient(180deg,var(--deep),#0c0603);overflow:hidden}
 #annFull.on{display:block;animation:afIn .6s ease}
+#regFull{position:absolute;inset:0;z-index:5;display:none;background:radial-gradient(ellipse 60% 70% at 30% 50%,rgba(120,70,20,.55),transparent 70%),linear-gradient(180deg,#2a170a,#0c0603);color:#fff8e8}
+#regFull.on{display:block;animation:afIn .6s ease}
+#regFull .rgL{position:absolute;left:6cqw;top:9cqh;width:43cqw}
+#regFull .rgK{font:800 3.2cqh Montserrat,sans-serif;letter-spacing:.3cqw;color:#d4af37}
+#regFull h2{font:700 7.6cqh/1.05 Lora,Georgia,serif;margin:1cqh 0 0}#regFull h2 b{display:block;font-size:11cqh;color:#f0c45a}
+#regFull .rgLine{width:8cqw;height:.55cqh;background:#d4af37;margin:2.4cqh 0 3cqh}
+#regFull .rgS{display:flex;align-items:center;gap:1.6cqw;padding:1.2cqh 1.2cqw;margin:0 0 1cqh -1.2cqw;border-radius:2cqh;border:.3cqh solid transparent;transition:all .4s;opacity:.55}
+#regFull .rgS.on{opacity:1;background:rgba(212,175,55,.18);border-color:#f0c45a}
+#regFull .rgS i{flex:none;width:5.6cqh;height:5.6cqh;border-radius:50%;background:#d4af37;color:#2a170a;font:800 3cqh/5.6cqh Montserrat,sans-serif;text-align:center;font-style:normal}
+#regFull .rgS b{display:block;font:700 3.8cqh Montserrat,sans-serif}#regFull .rgS small{display:block;font:500 2.3cqh Montserrat,sans-serif;color:#f0c45a}
+#regFull .rgN{margin-top:1.6cqh;display:inline-block;white-space:nowrap;background:#d4af37;color:#2a170a;font:800 2.3cqh Montserrat,sans-serif;padding:1.2cqh 1.6cqw;border-radius:1.4cqh}
+#regFull .rgU{position:absolute;left:6cqw;bottom:2.6cqh;font:600 2.4cqh Montserrat,sans-serif;color:#c8bea8}
+#regFull .rgQ{position:absolute;right:7cqw;top:50%;transform:translateY(-50%);width:70cqh;height:70cqh;background:#fff;border:1.7cqh solid #d4af37;border-radius:3cqh;box-shadow:0 0 6cqh rgba(255,190,80,.6);animation:rgP 2.8s ease-in-out infinite;display:flex;align-items:center;justify-content:center}
+#regFull .rgQ svg{width:100%;height:100%;display:block}
+#regFull .rgQ img{position:absolute;width:15cqh;height:15cqh;border-radius:50%;background:#fff;padding:1cqh}
+@keyframes rgP{50%{box-shadow:0 0 11cqh rgba(255,190,80,.9)}}
+#stage.rg-on #ann,#stage.rg-on .lt,#stage.rg-on #soc,#stage.rg-on #segTag{display:none!important}
 @keyframes afIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 #annFull .afBlur{position:absolute;inset:-5cqh;background:center/cover;filter:blur(5cqh) brightness(.45);display:none}
 #annFull .afImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
@@ -349,6 +366,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
     <div id="scene"><img src="icon-512.png" alt=""><div class="sct" id="scT"></div><div class="scc" id="scC"></div><div class="scs" id="scS"></div><div class="scn">The Ekklesia Dominion</div></div>
     <div id="mv"><img class="b" alt="" hidden><img class="p" alt="" hidden><video playsinline hidden></video></div>
     <div id="vaBox"><small>📢 ANNOUNCEMENT</small><b id="vaTxt"></b></div>
+    <div id="regFull"><div class="rgL"><div class="rgK">THE EKKLESIA DOMINION</div><h2>Register as a<b>Member</b></h2><div class="rgLine"></div><div class="rgS"><i>1</i><div><b>Open your phone camera</b><small>Use the normal camera app</small></div></div><div class="rgS"><i>2</i><div><b>Point it at the QR code</b><small>Hold it steady for a moment</small></div></div><div class="rgS"><i>3</i><div><b>Tap the link that pops up</b><small>It opens our church app</small></div></div><div class="rgS"><i>4</i><div><b>Fill in your details</b><small>Name, phone number, and submit</small></div></div><div class="rgN">Note: It takes less than a minute. No QR app needed.</div></div><div class="rgU" id="rgUrl"></div><div class="rgQ" id="rgQr"></div></div>
     <div id="annFull"><div class="afBlur"></div><img class="afImg" alt=""><div class="afText"><div class="afHead"><img src="icon-192.png" alt=""><span>ANNOUNCEMENTS</span></div><h2 id="afTitle"></h2><p id="afBody"></p></div><div class="afDots" id="afDots"></div></div>
     <div id="ann"><div class="tag">ANNOUNCEMENTS</div><div class="body"><div class="track" id="annTrack"></div></div><div class="clock" id="clock"></div></div>
   </div>
@@ -497,6 +515,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <textarea id="annText" placeholder="One announcement per line, e.g.&#10;Prayer Factory — Friday 7 pm&#10;Choir rehearsal — Saturday 4 pm"></textarea>
         <div class="row" style="margin-top:8px">
           <button class="btn sm gold" id="afBtn2">🖥️ Show full screen</button>
+          <button class="btn sm gold" id="regBtn">📱 Show registration QR</button>
           <select id="afSec" title="Seconds for each announcement"><option value="6">6 s each</option><option value="10">10 s each</option><option value="15">15 s each</option><option value="20">20 s each</option></select>
           <button class="btn sm" id="annLoad">⬇ Load services &amp; announcements from the church app</button>
         </div>
@@ -690,9 +709,27 @@ function remoteControl(code) {
 }
 function defaults() {
   return { cam: { src: 'phone', room: '', device: '', sound: false, mirror: false, count: 1, active: 1 }, follow: true, live: false,
-    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' }, soc: { text: '', every: 10, at: 0 }, zoom: { z: 1, x: 0, y: 0, hw: 1 }, annFull: { on: false, sec: 10 }, view: 'cam', song: null };
+    scr: { on: false, item: null, style: 'crawl', speed: 8, size: 'half' }, ann: { on: false, items: [], speed: 8 }, logo: 'always', name: { on: false, name: '', sub: '' }, soc: { text: '', every: 10, at: 0 }, zoom: { z: 1, x: 0, y: 0, hw: 1 }, annFull: { on: false, sec: 10 }, reg: { on: false }, view: 'cam', song: null };
 }
 let lastScr = '', lastAnn = '';
+const REG_URL = location.origin + location.pathname.replace(/[^/]*$/, '') + '?go=register';
+const REG_M = '1111111010101110110111000111011100111111110000010100100110000010011110100101000001101110100101111001110110010101011010111011011101010100010011101000110001000101110110111010110110111101010110111000101011101100000101101110101101011101111111010000011111111010101010101010101010101010111111100000000001111011101110110110101000000000000100100111101100001010100010100001110110011010010000000111101001100100011100110101011010011110011101000000000101011111100100011011100000111100101001110000000101010001001101001110010101101001110111110101010001101000001010101000011011001100000010010001110010101111101011111011001010111110000010011001001100011010000011010111100111111010011111000111010010100101100101001001001011010110001111001111010000011000011110111010111110110011010100011011101011111001000101100100110101100111110111101000111100100100100011101110111110000110001100111000111101000011111000000101011110011101100111111110000011100000101001000100010000010001001100011111010110010110001101001011001111111111100001000011110010100000000001001011110011011111111100011010001010110010101000011110011001000001101010000011101110001110110011111111111111011110001111101011010111100011111001001100110000011000111011000011011001011010011000111000111000011110111001101000110000001000010001100001000011101001111101100010110110001000101100101010100010100101100010001111101000000000010111000101111101010110110001001111111110000100010010010011000000101010110100000100100011001100001100010001000101001011101001101001111100010011110011111100010111010111001101011001000101101011011000101110100111011100010010101001011000111011000001001010110010000010110110011110001011111110001010110110011100010100100111010', REG_N = 41;
+let regIv = 0, regStep = 0, regDone = false;
+function regSvg(rows) { const n = rows.length, q = 4; let p = ''; rows.forEach((r, y) => { for (let x = 0; x < n; x++) if (r[x] === '1') p += `M${x + q} ${y + q}h1v1h-1z`; }); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges"><path d="${p}" fill="#140c05"/></svg>`; }
+function regQr() {
+  if (regDone) return; regDone = true; $('rgUrl').textContent = REG_URL.replace(/^https?:\/\//, '');
+  const put = svg => { $('rgQr').innerHTML = svg + '<img src="icon-192.png" alt="">'; };
+  const fixed = 'https://f-telios.github.io/ekklesia-dominion/?go=register';
+  if (REG_URL === fixed) { const rows = []; for (let i = 0; i < REG_N; i++) rows.push(REG_M.slice(i * REG_N, (i + 1) * REG_N)); put(regSvg(rows)); return; }
+  loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').then(() => { const q = qrcode(0, 'H'); q.addData(REG_URL); q.make(); const n = q.getModuleCount(), rows = []; for (let y = 0; y < n; y++) { let r = ''; for (let x = 0; x < n; x++) r += q.isDark(y, x) ? '1' : '0'; rows.push(r); } put(regSvg(rows)); }).catch(() => { regDone = false; $('rgQr').innerHTML = '<div style="color:#2a170a;font:700 3cqh Montserrat;padding:3cqh;text-align:center">Connect to the internet once to draw the QR code</div>'; });
+}
+function regShow(on) {
+  clearInterval(regIv); regIv = 0;
+  if (!on) return; regQr();
+  const st = [...document.querySelectorAll('#regFull .rgS')];
+  const tick = () => { st.forEach((e, i) => e.classList.toggle('on', i === regStep)); regStep = (regStep + 1) % (st.length + 1); };
+  regStep = 0; tick(); regIv = setInterval(tick, 4000);
+}
 function applyState(s) {
   setTimeout(tallCheck, 0);
   if (!s) return; S = s;
@@ -733,6 +770,7 @@ function applyState(s) {
   $('nsName').textContent = n.name || ''; $('nsSub').textContent = n.sub || ''; $('nsSub').hidden = !n.sub;
   $('nameStrip').classList.toggle('on', !!(n.on && n.name && !scrOn));
   { const af = s.annFull || {}, list = annSlides(s); const on = !!(af.on && list.length); $('annFull').classList.toggle('on', on); stage.classList.toggle('af-on', on); if (on) afTick(true); }
+  { const on = !!(s.reg && s.reg.on); $('regFull').classList.toggle('on', on); stage.classList.toggle('rg-on', on); regShow(on); }
   $('liveDot').classList.toggle('on', !!s.live); stage.classList.toggle('live-on', !!s.live);
   $('socTxt').textContent = (s.soc && s.soc.text) || '';
   $('songTxt').textContent = (s.song && s.song.title) || '';
@@ -1615,9 +1653,10 @@ function studioInit() {
   // program
   $('openTv').onclick = () => { tvWin = window.open('live.html?out=1', P + 'tvout', 'popup,width=1280,height=720'); if (!tvWin) alert('The browser blocked the window. Allow pop-ups for this site (icon at the right of the address bar), then try again.'); };
   $('liveBtn').onclick = () => { ST.live = !ST.live; changed(); };
-  $('clearAll').onclick = () => { VA.stop(); MV.stop(); ST.scr.on = false; ST.ann.on = false; ST.name.on = false; ST.live = false; ST.annFull.on = false; changed(); };
+  $('clearAll').onclick = () => { VA.stop(); MV.stop(); ST.scr.on = false; ST.ann.on = false; ST.name.on = false; ST.live = false; ST.annFull.on = false; if (ST.reg) ST.reg.on = false; changed(); };
   const afToggle = () => { if (!ST.annFull.on && !annSlides(ST).length) { $('annMsg').textContent = 'Type announcements or load them from the church app first.'; $('annMsg').className = 'status err'; return; } ST.annFull.on = !ST.annFull.on; changed(); };
   $('afBtn').onclick = afToggle; $('afBtn2').onclick = afToggle;
+  $('regBtn').onclick = () => { ST.reg = ST.reg || { on: false }; ST.reg.on = !ST.reg.on; changed(); };
   $('afSec').value = String(ST.annFull.sec); $('afSec').onchange = () => { ST.annFull.sec = +$('afSec').value; changed(); };
   $('obsLink').value = obsUrl();
   $('dirLink').textContent = dirUrl(); $('dirWa').href = 'https://wa.me/?text=' + encodeURIComponent('Director phone link (Ekklesia Dominion TV control): ' + dirUrl());
@@ -1740,6 +1779,7 @@ function render() {
   $('zmInfo').textContent = ST.cam.src === 'phone' ? (zoomMax > 1 ? '· phone lens zoom up to ' + zoomMax.toFixed(1) + '×' : zoomMax === 1 ? '· enlarged on the laptop' : '') : ST.cam.src === 'local' ? '· enlarged on the laptop' : '';
   $('afBtn').className = 'btn big' + (ST.annFull.on ? ' on' : ''); $('afBtn').textContent = ST.annFull.on ? '📢 Announcements ON (click to stop)' : '📢 Announcements full screen';
   $('afBtn2').textContent = ST.annFull.on ? '⏹ Stop full screen' : '🖥️ Show full screen';
+  $('regBtn').textContent = ST.reg && ST.reg.on ? '⏹ Hide registration QR' : '📱 Show registration QR';
   $('liveBtn').className = 'btn big' + (ST.live ? ' red' : ''); $('liveBtn').textContent = ST.live ? '● LIVE (on)' : '● LIVE badge';
 }
 const itemText = it => it.kind === 'lines' ? (it.lines || []).join(' / ') : it.verses ? it.verses.map(v => v.t).join(' ') : (it.text || '');
