@@ -368,6 +368,15 @@ td .pwho{gap:8px}
 .scvid{width:100%;max-height:52vh;border-radius:12px;background:#000;object-fit:cover}
 .checklist{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0}
 .mcrow{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
+.ssbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.ssbar .btn{padding:7px 12px;font-size:13px}
+.ssini{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;background:#8a5a1c}
+#ssList .mcrow{padding:10px 12px}#ssList .mcrow b{font-size:16px}
+#ssList .mcrow.on{background:#f3fbf5}
+#ssList .ssed{margin-left:auto;border:0;background:none;font-size:18px;padding:6px;cursor:pointer}
+.sscls{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.sscls:last-child{border-bottom:0}
+.sscls span{flex:1;min-width:0}.sscls small{display:block;color:var(--mute)}
+.sscls button{border:0;background:none;font-size:17px;padding:4px;cursor:pointer}
 .mcrow input{width:22px;height:22px;margin:0;flex:none}.mcrow span{display:flex;flex-direction:column}.mcrow small{font-size:12px}
 #careOut .sec-head{margin-top:18px;gap:10px;flex-wrap:wrap}#careOut .sec-head h2{font-size:17px}
 #careWk{width:auto;display:inline-block;margin:0 4px;padding:4px 8px}
@@ -550,6 +559,7 @@ td .pwho{gap:8px}
         <button data-go="mNotes"><span>📝</span><div><b>Live sermon notes</b><small>Key points of today&#39;s sermon, live on your phone</small></div></button>
         <a href="#" id="waToggle" hidden><span>💬</span><div><b>WhatsApp on this computer</b><small id="waModeTxt"></small></div></a>
         <a href="kids.html"><span>👶</span><div><b>Children&#39;s check-in</b><small>Sunday school drop-off and pick-up codes (teachers)</small></div></a>
+        <a href="#admin"><span>🧒</span><div><b>Sunday School register</b><small>For Sunday school teachers: add children by name and mark who came (teacher PIN)</small></div></a>
         <a href="#" id="moreLive"><span>🔴</span><div><b>Watch live</b><small>Join the service on YouTube or Facebook</small></div></a>
         <a href="#admin"><span>🔐</span><div><b>Leaders' dashboard</b><small>For pastors and leaders with a PIN</small></div></a>
       </div>
@@ -858,6 +868,7 @@ td .pwho{gap:8px}
         <button data-a="aRoster"><span>🗓️</span>Duty roster</button>
         <button data-a="aChoir"><span>🎵</span>Choir &amp; worship</button>
         <button data-a="aProj"><span>🏗️</span>Building &amp; pledges</button>
+        <button data-a="aSS"><span>🧒</span>Sunday School</button>
         <button data-a="aRep"><span>⚙️</span>Reports &amp; settings</button>
         <a class="navlink" href="bible.html" target="_blank" rel="noopener"><span>📖</span>Scripture Live (projector)</a>
       </nav>
@@ -1300,6 +1311,39 @@ td .pwho{gap:8px}
       </section>
 
       <!-- Reports -->
+      <section id="aSS" class="apage" hidden>
+        <div class="ahead"><h1>🧒 Sunday School</h1></div>
+        <div class="stats" id="ssStats"></div>
+        <div class="card">
+          <h3>✅ Mark the register</h3>
+          <p class="mute small">Choose the class, tick the children who came, then press <b>Save register</b>. No phone numbers are needed.</p>
+          <div class="form2"><label>Date<input type="date" id="ssDate"></label><label>Find a child<input id="ssFind" placeholder="Type a name" autocomplete="off"></label></div>
+          <div class="chips" id="ssChips"></div>
+          <div class="ssbar"><span id="ssCount" class="mute"></span><span><button class="btn" id="ssAll">Tick all</button> <button class="btn" id="ssNone">Clear</button></span></div>
+          <div id="ssList" class="checklist"></div>
+          <button class="btn gold" id="ssSave">Save register</button>
+          <p class="err" id="ssErr"></p>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <h3>➕ Add children</h3>
+            <p class="mute small">Only the name is needed. Type one name, or many names with one name on each line.</p>
+            <label>Class<select id="ssAddCls"></select></label>
+            <label>Name(s)<textarea id="ssAddNames" rows="4" placeholder="e.g. Ama Mensah&#10;Kofi Asante"></textarea></label>
+            <details><summary class="mute small" style="cursor:pointer">Parent's name and phone (optional)</summary><div class="form2"><label>Parent / guardian<input id="ssAddParent" autocomplete="off"></label><label>Parent's phone<input id="ssAddPhone" type="tel" inputmode="tel" autocomplete="off"></label></div></details>
+            <button class="btn gold" id="ssAdd">Add</button>
+            <p class="err" id="ssAddErr"></p>
+          </div>
+          <div class="card">
+            <h3>🏫 Classes</h3>
+            <div id="ssClasses"></div>
+            <div class="form2"><label>New class<input id="ssClsName" placeholder="e.g. Juniors B" autocomplete="off"></label><label>Teacher(s)<input id="ssClsTeacher" placeholder="Optional" autocomplete="off"></label></div>
+            <button class="btn" id="ssClsAdd">Add class</button>
+            <p class="err" id="ssClsErr"></p>
+          </div>
+        </div>
+        <div class="card"><h3>📅 Past Sundays</h3><div id="ssHist" class="scroll"></div></div>
+      </section>
       <section id="aRep" class="apage" hidden>
         <div class="ahead"><h1>Reports &amp; settings</h1></div>
         <div class="grid2">
@@ -1361,7 +1405,7 @@ td .pwho{gap:8px}
           <div id="lgList" class="scroll"></div>
           <div class="form2 three">
             <label>Leader's name<input id="lgName"></label>
-            <label>Role<select id="lgRole"><option>Pastor</option><option>Finance</option><option>Media</option><option>Secretary</option><option>Choir leader</option><option>Evangelism leader</option><option>Cell leader</option></select></label>
+            <label>Role<select id="lgRole"><option>Pastor</option><option>Finance</option><option>Media</option><option>Secretary</option><option>Choir leader</option><option>Evangelism leader</option><option>Sunday school teacher</option><option>Cell leader</option></select></label>
             <label id="lgCellWrap" hidden>Cell<select id="lgCell"></select></label>
             <label>Their PIN (4–10 digits)<input id="lgPin" inputmode="numeric" autocomplete="off"></label>
           </div>
@@ -2666,7 +2710,7 @@ async function apiRaw(action, body = {}) {
   return j.data;
 }
 // Offline side note: these forms are kept on the phone when there is no internet and sent by themselves when the data comes back
-const OUTBOX_ACTIONS = { soul: 'soul won', prayer: 'prayer request / testimony', giveNotice: 'giving notice', visitor: 'welcome card', cellReport: 'cell report', offeringSave: 'offering record', careLog: 'care note' };
+const OUTBOX_ACTIONS = { ssMark: 'Sunday school register', soul: 'soul won', prayer: 'prayer request / testimony', giveNotice: 'giving notice', visitor: 'welcome card', cellReport: 'cell report', offeringSave: 'offering record', careLog: 'care note' };
 async function api(action, body = {}) {
   try { return await apiRaw(action, body); }
   catch (e) {
@@ -3401,9 +3445,9 @@ document.addEventListener('click', async e => {
    ADMIN
    ====================================================================== */
 let PIN = store.get('pin', ''), SHEET = store.get('sheet', '');
-const aPages = ['aDash', 'aAtt', 'aOff', 'aCare', 'aPray', 'aGive', 'aEv', 'aMem', 'aCell', 'aAnn', 'aMedia', 'aBible', 'aRoster', 'aChoir', 'aProj', 'aRep', 'aProg', 'aMyCell'];
+const aPages = ['aDash', 'aAtt', 'aOff', 'aCare', 'aPray', 'aGive', 'aEv', 'aMem', 'aCell', 'aAnn', 'aMedia', 'aBible', 'aRoster', 'aChoir', 'aProj', 'aRep', 'aProg', 'aMyCell', 'aSS'];
 const loaders = { aDash: loadDash, aAtt: loadAtt, aOff: loadOff, aCare: loadCare, aPray: loadPr, aGive: loadGive, aEv: loadEv, aMem: loadMem, aCell: loadCells, aAnn: loadAnn, aMedia: loadAdminMedia, aRep: loadRep, aBible: loadBibleAdmin, aRoster: loadRoster, aChoir: loadChoirAdmin, aProj: loadProj };
-const PAGE_AREA = { aDash: 'dash', aAtt: 'att', aOff: 'off', aCare: 'care', aPray: 'pray', aGive: 'give', aEv: 'ev', aMem: 'mem', aCell: 'cell', aAnn: 'ann', aMedia: 'media', aRep: 'rep', aBible: 'bible', aRoster: 'roster', aChoir: 'choir', aProj: 'proj', aProg: 'att', aMyCell: 'cellme' };
+const PAGE_AREA = { aDash: 'dash', aAtt: 'att', aOff: 'off', aCare: 'care', aPray: 'pray', aGive: 'give', aEv: 'ev', aMem: 'mem', aCell: 'cell', aAnn: 'ann', aMedia: 'media', aRep: 'rep', aBible: 'bible', aRoster: 'roster', aChoir: 'choir', aProj: 'proj', aProg: 'att', aMyCell: 'cellme', aSS: 'ss' };
 let ME = store.get('me', null);
 const can = a => !ME || !ME.areas || ME.areas.includes(a);
 const firstPage = () => aPages.find(p => can(PAGE_AREA[p])) || 'aDash';
@@ -4296,6 +4340,101 @@ $('aProj').addEventListener('click', async e => {
   } catch (x) { toast(netMsg(x)); t.disabled = false; }
 });
 
+/* ---------- Sunday School register (children are added by name only) ---------- */
+let ssD = null, ssCls = '', ssTick = new Set(), ssDirty = false;
+const ssIni = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+const ssHue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+async function loadSS() {
+  if (!$('ssDate').value) $('ssDate').value = ymd();
+  loading('ssList');
+  try { ssD = await aapi('ssData', { date: $('ssDate').value }); ssTick = new Set(ssD.present); ssDirty = false; if (ssCls && !ssD.classes.some(c => c.name === ssCls)) ssCls = ''; drawSS(); }
+  catch (e) { failed('ssList', e); }
+}
+function ssShown() {
+  const q = $('ssFind').value.trim().toLowerCase();
+  return ssD.children.filter(k => (!ssCls || k.cls === ssCls) && (!q || k.name.toLowerCase().includes(q)));
+}
+function ssCountNote() {
+  const inCls = ssD.children.filter(k => !ssCls || k.cls === ssCls), n = inCls.filter(k => ssTick.has(k.id)).length;
+  $('ssCount').innerHTML = `<b>${n}</b> of ${inCls.length} ticked${ssCls ? ' in ' + esc(ssCls) : ''}${ssDirty ? ' · <span style="color:var(--bad)">not saved yet</span>' : ''}`;
+}
+function drawSS() {
+  const d = ssD, kids = d.children, byCls = {}; kids.forEach(k => byCls[k.cls] = (byCls[k.cls] || 0) + 1);
+  const here = kids.filter(k => d.present.includes(k.id)).length;
+  $('ssStats').innerHTML = [['c1', '🧒', 'Children', kids.length, 'in ' + d.classes.length + ' classes'], ['c2', '✅', 'Present', here, prettyDate(d.date) || d.date], ['c3', '📅', 'Sundays recorded', d.meetings, 'since the start'], ['c5', '🏫', 'Classes', d.classes.length, 'add more below']]
+    .map(([c, ic, l, v, sub]) => `<div class="stat ${c}"><span class="ic">${ic}</span><small>${esc(l)}</small><b>${esc(v)}</b><i>${esc(sub)}</i></div>`).join('');
+  $('ssChips').innerHTML = `<button data-sscls="" class="${ssCls ? '' : 'on'}">All (${kids.length})</button>` + d.classes.map(c => `<button data-sscls="${esc(c.name)}" class="${ssCls === c.name ? 'on' : ''}">${esc(c.name)} (${byCls[c.name] || 0})</button>`).join('');
+  const opts = d.classes.map(c => `<option ${c.name === ($('ssAddCls').value || ssCls) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  $('ssAddCls').innerHTML = opts; if (ssCls) $('ssAddCls').value = ssCls;
+  drawSSList();
+  $('ssClasses').innerHTML = d.classes.length ? d.classes.map(c => `<div class="sscls"><span><b>${esc(c.name)}</b><small>${byCls[c.name] || 0} child${(byCls[c.name] || 0) === 1 ? '' : 'ren'}${c.teacher ? ' · ' + esc(c.teacher) : ''}</small></span><button title="Rename" data-ssclsed="${esc(c.id)}">✏️</button><button title="Remove" data-ssclsdel="${esc(c.id)}">🗑️</button></div>`).join('') : '<p class="empty">No classes yet.</p>';
+  $('ssHist').innerHTML = d.history.length ? `<table><tr><th>Date</th>${d.classes.map(c => `<th class="num">${esc(c.name)}</th>`).join('')}<th class="num">Total</th></tr>${d.history.map(h => `<tr class="click" data-ssday="${esc(h.date)}"><td>${esc(prettyDate(h.date))}</td>${d.classes.map(c => `<td class="num">${h.byClass[c.name] || 0}</td>`).join('')}<td class="num"><b>${h.total}</b></td></tr>`).join('')}</table><p class="mute small">Tap a date to open that register.</p>` : '<p class="empty">No register saved yet.</p>';
+}
+function drawSSList() {
+  const list = ssShown(), m = ssD.meetings;
+  $('ssList').innerHTML = list.length ? list.map(k => `<label class="mcrow ${ssTick.has(k.id) ? 'on' : ''}"><input type="checkbox" value="${esc(k.id)}" ${ssTick.has(k.id) ? 'checked' : ''}><span class="ssini" style="background:hsl(${ssHue(k.name)},45%,40%)">${esc(ssIni(k.name))}</span><span><b>${esc(k.name)}</b><small class="mute">${ssCls ? '' : esc(k.cls) + ' · '}came ${k.times} of ${m} Sunday${m === 1 ? '' : 's'}${k.last ? ' · last ' + esc(prettyDate(k.last)) : ''}</small></span><button class="ssed" title="Edit" data-ssed="${esc(k.id)}">✏️</button></label>`).join('')
+    : `<p class="empty">${ssD.children.length ? 'No child found.' : 'No children yet. Add their names below.'}</p>`;
+  ssCountNote();
+}
+$('ssDate').onchange = () => { if (ssDirty && !confirm('You have ticks that are not saved. Change the date anyway?')) return; loadSS(); };
+$('ssFind').oninput = () => ssD && drawSSList();
+$('ssChips').onclick = e => { const b = e.target.closest('[data-sscls]'); if (!b) return; ssCls = b.dataset.sscls; drawSS(); };
+$('ssList').onchange = e => { const i = e.target; if (i.type !== 'checkbox') return; i.checked ? ssTick.add(i.value) : ssTick.delete(i.value); i.closest('.mcrow').classList.toggle('on', i.checked); ssDirty = true; ssCountNote(); };
+$('ssAll').onclick = () => { if (!ssD) return; ssShown().forEach(k => ssTick.add(k.id)); ssDirty = true; drawSSList(); };
+$('ssNone').onclick = () => { if (!ssD) return; ssShown().forEach(k => ssTick.delete(k.id)); ssDirty = true; drawSSList(); };
+$('ssSave').onclick = async () => {
+  if (!ssD) return; $('ssErr').textContent = '';
+  const ids = ssD.children.filter(k => (!ssCls || k.cls === ssCls) && ssTick.has(k.id)).map(k => k.id);
+  $('ssSave').disabled = true;
+  try {
+    const r = await aapi('ssMark', { a: { date: $('ssDate').value, cls: ssCls, present: ids } });
+    ssDirty = false;
+    if (r && r.queued) { ssCountNote(); return; }
+    toast(`Saved: ${r.present} present${ssCls ? ' in ' + ssCls : ''}`); loadSS();
+  } catch (e) { $('ssErr').textContent = netMsg(e); } finally { $('ssSave').disabled = false; }
+};
+$('ssAdd').onclick = async () => {
+  $('ssAddErr').textContent = '';
+  const names = $('ssAddNames').value.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+  if (!names.length) { $('ssAddErr').textContent = 'Type at least one name.'; return; }
+  $('ssAdd').disabled = true;
+  try {
+    const r = await aapi('ssChildSave', { k: { names, cls: $('ssAddCls').value, parent: $('ssAddParent').value, phone: $('ssAddPhone').value } });
+    $('ssAddNames').value = ''; $('ssAddParent').value = ''; $('ssAddPhone').value = '';
+    toast(`Added ${r.added} child${r.added === 1 ? '' : 'ren'}` + (r.skipped && r.skipped.length ? ` (already there: ${r.skipped.join(', ')})` : ''));
+    const keep = new Set(ssTick), dirty = ssDirty; await loadSS(); if (dirty) { keep.forEach(x => ssTick.add(x)); ssDirty = true; drawSSList(); }
+  } catch (e) { $('ssAddErr').textContent = netMsg(e); } finally { $('ssAdd').disabled = false; }
+};
+$('ssClsAdd').onclick = async () => {
+  $('ssClsErr').textContent = ''; $('ssClsAdd').disabled = true;
+  try { await aapi('ssClassSave', { c: { name: $('ssClsName').value, teacher: $('ssClsTeacher').value } }); $('ssClsName').value = ''; $('ssClsTeacher').value = ''; toast('Class added'); loadSS(); }
+  catch (e) { $('ssClsErr').textContent = netMsg(e); } finally { $('ssClsAdd').disabled = false; }
+};
+document.addEventListener('click', async e => {
+  const ed = e.target.closest('[data-ssed]'), ce = e.target.closest('[data-ssclsed]'), cd = e.target.closest('[data-ssclsdel]'), day = e.target.closest('[data-ssday]');
+  if (ed) {
+    e.preventDefault(); const k = ssD.children.find(x => x.id === ed.dataset.ssed); if (!k) return;
+    openModal(`<h3>✏️ ${esc(k.name)}</h3><label>Name<input id="sseName" value="${esc(k.name)}"></label><label>Class<select id="sseCls">${ssD.classes.map(c => `<option ${c.name === k.cls ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <div class="form2"><label>Parent / guardian<input id="ssePar" value="${esc(k.parent)}"></label><label>Parent's phone<input id="ssePh" type="tel" value="${esc(k.phone)}"></label></div>
+      <p class="mute small">Came ${k.times} time${k.times === 1 ? '' : 's'}${k.last ? ', last on ' + esc(prettyDate(k.last)) : ''}. Added ${esc(prettyDate(k.added) || k.added)}.</p>
+      <button class="btn gold" id="sseSave">Save</button> <button class="btn" id="sseLeft">Remove from the list</button><p class="err" id="sseErr"></p>`);
+    const send = async left => { $('sseErr').textContent = ''; try { await aapi('ssChildSave', { k: { id: k.id, name: $('sseName').value, cls: $('sseCls').value, parent: $('ssePar').value, phone: $('ssePh').value, birthday: k.birthday, status: left ? 'Left' : 'Active' } }); closeModal(); toast(left ? 'Removed from the list (past records are kept)' : 'Saved'); loadSS(); } catch (er) { $('sseErr').textContent = netMsg(er); } };
+    $('sseSave').onclick = () => send(false);
+    $('sseLeft').onclick = () => { if (confirm('Remove ' + k.name + ' from the Sunday school list? Their past attendance is kept.')) send(true); };
+  }
+  if (ce) {
+    const c = ssD.classes.find(x => x.id === ce.dataset.ssclsed); if (!c) return;
+    const name = prompt('Class name', c.name); if (name == null) return; const teacher = prompt('Teacher(s) for ' + name, c.teacher || ''); if (teacher == null) return;
+    try { await aapi('ssClassSave', { c: { id: c.id, name, teacher } }); if (ssCls === c.name) ssCls = name.trim(); toast('Class saved'); loadSS(); } catch (er) { toast(netMsg(er)); }
+  }
+  if (cd) {
+    const c = ssD.classes.find(x => x.id === cd.dataset.ssclsdel); if (!c || !confirm('Remove the class ' + c.name + '?')) return;
+    try { await aapi('ssClassDel', { id: c.id }); toast('Class removed'); loadSS(); } catch (er) { toast(netMsg(er)); }
+  }
+  if (day) { if (ssDirty && !confirm('You have ticks that are not saved. Open the other date anyway?')) return; $('ssDate').value = day.dataset.ssday; loadSS(); scrollTo(0, 0); }
+});
+loaders.aSS = loadSS;
+
 
 function route() {
   const isAdmin = location.hash === '#admin';
@@ -4318,7 +4457,7 @@ $('regCopy').onclick = async () => { try { await navigator.clipboard.writeText(R
 $('regWa').onclick = () => { const name = (info && info.profile && info.profile.name) || 'The Ekklesia Dominion'; open('https://wa.me/?text=' + encodeURIComponent('Hello! Please register as a member of ' + name + ' on our church app. It takes one minute and no QR code is needed:\n' + REG_URL), '_blank'); };
 $('qrDl').onclick = () => { const c = document.createElement('canvas'), im = $('qrImg'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ekklesia-dominion-attendance-qr.png'; a.click(); };
 /* ---------- "new version ready" notice ---------- */
-const APP_VERSION = '2027.01.01-regqr1';
+const APP_VERSION = '2027.01.01-ss1';
 async function checkVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v.length > 40) return;
