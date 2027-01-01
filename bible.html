@@ -198,6 +198,17 @@ body.screen{background:#000;overflow:hidden;cursor:none}
 .scr .xtra .confetti i{position:absolute;top:-40px;width:18px;height:28px;border-radius:4px;animation:cfFall linear infinite}
 @keyframes cfFall{to{transform:translateY(1200px) rotate(720deg)}}
 .scr .xtra .count{font-size:260px;font-weight:900;line-height:1;color:var(--gold2,#f6d27a)}
+.scr .xtra .wsorig{font-family:'Times New Roman','SBL Greek','SBL Hebrew','Noto Serif',serif;font-size:170px;font-weight:700;line-height:1.05;color:var(--gold2,#f6d27a);text-shadow:0 10px 60px rgba(0,0,0,.5)}
+.scr .xtra .wsx{font-size:76px;font-weight:900;letter-spacing:2px}
+.scr .xtra .wsm{font-family:Lora,serif;font-weight:700;line-height:1.3;max-width:1650px}
+.wsv{font-family:Lora,serif;font-size:16px;line-height:2;margin:6px 0}
+.wsv .w{cursor:pointer;border-bottom:2px dotted #c99a1e;padding:1px 2px;border-radius:4px}
+.wsv .w:hover{background:#f6e7bf}.wsv .w.on{background:#e9b949;color:#1c1108}
+.wsv sup{font-family:Montserrat,sans-serif;font-size:10px;opacity:.6;margin-right:2px}
+.wsent{border:1px solid #e7d6ae;background:#fffaf0;border-radius:12px;padding:12px 14px;margin-top:8px}
+.wsent .o{font-family:'Times New Roman','Noto Serif',serif;font-size:34px;font-weight:700;color:#7a4e06}
+.wsent .x{font-weight:800;font-size:17px}.wsent .pr{font-size:13px;opacity:.75}
+.wsent p{margin:6px 0;font-size:14px;line-height:1.45}.wsent a{color:#8a5a06;font-weight:700;cursor:pointer}
 .scr .xtra .testi{font-family:Lora,serif;font-weight:700;font-size:60px;line-height:1.35;max-width:1600px}
 .scr .xtra .quizq{font-size:76px;font-weight:900;line-height:1.15;max-width:1700px}
 .scr .xtra .opts{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:1700px;max-width:100%}
@@ -512,6 +523,16 @@ body.screen{background:#000;overflow:hidden;cursor:none}
       <div class="grow"></div>
       <span class="hint" style="margin:0">Keys: <kbd>→</kbd>/<kbd>Space</kbd> next · <kbd>←</kbd> back · <kbd>B</kbd> black · <kbd>L</kbd> logo · <kbd>/</kbd> search</span>
     </div>
+    <details class="card" id="wsCard" open>
+      <summary style="cursor:pointer;font-weight:800;font-size:15px">🔤 Greek &amp; Hebrew words (Strong's)</summary>
+      <div id="wsVerse" class="wsv"><span class="hint">Show a scripture, then tap any underlined word to see the Greek or Hebrew word behind it.</span></div>
+      <div id="wsEnt"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="wsQ" placeholder="Look up a Strong's number, e.g. G26 or H430" style="flex:1;min-width:180px" autocomplete="off">
+        <button class="btn" id="wsGo">Look up</button>
+      </div>
+      <div class="hint" style="margin-top:6px">King James Version with Strong's numbers · Strong's Greek and Hebrew dictionaries (1890), JSON by Open Scriptures (CC BY-SA).</div>
+    </details>
     <div class="card set">
       <h3>Screen settings</h3>
       <div class="row" style="gap:18px">
@@ -2773,7 +2794,7 @@ function makeSlides(p) {
 const slideRef = (p, sl) => { const a = sl[0].n, z = sl[sl.length - 1].n; return `${bname(p.ref.book)} ${p.ref.ch}:${a}${z !== a ? '–' + z : ''}`; };
 
 /* ================= SCREEN RENDERING (shared) ================= */
-const slideLabel = sl => !sl ? '' : sl.kind === 'lyrics' ? sl.title + (sl.part ? ' (' + sl.part + ')' : '') : sl.kind === 'ann' || sl.kind === 'img' || sl.kind === 'points' ? sl.title : sl.kind === 'logo' ? 'Church logo' : sl.kind === 'name' ? '🎤 ' + sl.name : sl.kind === 'count' ? '⏱ Countdown' : sl.kind === 'give' ? '💰 Offering' : sl.kind === 'visit' ? '🙋 First-timers' : sl.kind === 'bday' ? '🎂 Birthdays' : sl.kind === 'head' ? '👥 Headcount' : sl.kind === 'testi' ? '🙌 Testimony · ' + sl.name : sl.kind === 'quiz' ? '🧠 Bible quiz' : sl.ref;
+const slideLabel = sl => !sl ? '' : sl.kind === 'lyrics' ? sl.title + (sl.part ? ' (' + sl.part + ')' : '') : sl.kind === 'ann' || sl.kind === 'img' || sl.kind === 'points' ? sl.title : sl.kind === 'logo' ? 'Church logo' : sl.kind === 'name' ? '🎤 ' + sl.name : sl.kind === 'count' ? '⏱ Countdown' : sl.kind === 'give' ? '💰 Offering' : sl.kind === 'visit' ? '🙋 First-timers' : sl.kind === 'bday' ? '🎂 Birthdays' : sl.kind === 'head' ? '👥 Headcount' : sl.kind === 'testi' ? '🙌 Testimony · ' + sl.name : sl.kind === 'quiz' ? '🧠 Bible quiz' : sl.kind === 'word' ? '🔤 ' + sl.eng + ' = ' + sl.x + ' (' + sl.num + ')' : sl.ref;
 const HB_STYLES = [{ c: 's1', b: 1.7, k: .08 }, { c: 's2', b: 1.2, k: .09 }, { c: 's3', b: 1.6, k: .06 }, { c: 's4', b: 1.3, k: .07 }, { c: 's5', b: 1, k: .05 }, { c: 's6', b: 1.1, k: .07 }, { c: 's7', b: 1.2, k: .05 }, { c: 's8', b: 1.2, k: .07 }];
 function hbIntro(root, n) {
   if (!root) return;
@@ -2816,6 +2837,9 @@ function paintExtra(el, sl) {
     x.innerHTML = `<div class="confetti">${conf}</div><h2>🎂 Happy Birthday!</h2><div class="names">${(sl.names || []).map((n, i) => `<span style="animation-delay:${.4 + i * .25}s">${e(n)}</span>`).join('')}</div><div class="sm2">\u201cThe LORD bless thee, and keep thee.\u201d \u2014 Numbers 6:24</div>`;
   } else if (sl.kind === 'head') {
     x.innerHTML = `<img class="xl" src="icon-512.png" alt=""><div class="msg">Present today</div><div class="count">${+sl.n || 0}</div><div class="sm2">Thank you for worshipping with us</div>`;
+  } else if (sl.kind === 'word') {
+    const m = String(sl.m || ''), fs = m.length > 260 ? 40 : m.length > 160 ? 48 : m.length > 90 ? 56 : 64;
+    x.innerHTML = `<div class="mid" style="opacity:.85">\u201c${e(sl.eng)}\u201d${sl.ref ? ' \u00B7 ' + e(sl.ref) : ''}</div><div class="wsorig" dir="auto">${e(sl.w)}</div><div class="wsx">${e(sl.x)}</div>${sl.p ? `<div class="sm2">pronounced ${e(sl.p)} \u00B7 ${e(sl.num)}</div>` : `<div class="sm2">${e(sl.num)}</div>`}<div class="wsm" style="font-size:${fs}px">${e(m)}</div>`;
   } else if (sl.kind === 'testi') {
     x.innerHTML = `<h2>🙌 Testimony</h2><div class="testi">\u201c${e(sl.text)}\u201d</div><div class="mid">\u2014 ${e(sl.name || '')}</div>`;
   } else if (sl.kind === 'quiz') {
@@ -2846,7 +2870,7 @@ function paint(el, st) {
   if (!st.slide) { ref.innerHTML = ''; txt.innerHTML = ''; if (st.mode === 'text') el.classList.add('mode-logo'); return; }
   const sl = st.slide, kind = sl.kind || 'verse';
   if (kind === 'logo') { el.classList.add('mode-logo'); return; }
-  if (['count', 'give', 'visit', 'bday', 'head', 'testi', 'quiz'].includes(kind)) { el.classList.add('k-x'); paintExtra(el, sl); return; }
+  if (['count', 'give', 'visit', 'bday', 'head', 'testi', 'quiz', 'word'].includes(kind)) { el.classList.add('k-x'); paintExtra(el, sl); return; }
   if (kind === 'name') {
     el.classList.add('k-name');
     const mn = el.querySelector('.mname'), h = mn.querySelector('h2'), p = mn.querySelector('p'), key = [sl.name, sl.role, sl.style].join('|');
@@ -2917,7 +2941,7 @@ function state() {
 }
 
 /* ================= PROJECTOR MODE ================= */
-const BUILD = '2027.01.01-mysword2';
+const BUILD = '2027.01.01-strongs1';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
 const RQ = new URLSearchParams(location.search).get('remote'), QQ = new URLSearchParams(location.search).get('quiz');
 if (location.hash === '#stage') initStage();
@@ -2955,6 +2979,7 @@ function stageText(sl) {
   if (sl.kind === 'verse') return (sl.ref ? sl.ref + ' \u2014 ' : '') + (sl.verses || []).map(v => v.n + ' ' + v.t).join(' ');
   if (sl.kind === 'lyrics' || sl.kind === 'points') return (sl.title ? sl.title + ': ' : '') + (sl.lines || []).join(' / ');
   if (sl.kind === 'ann') return sl.title + (sl.text ? ' \u2014 ' + sl.text : '');
+  if (sl.kind === 'word') return '\uD83D\uDD24 ' + sl.eng + ' = ' + sl.w + ' (' + sl.x + '): ' + sl.m;
   if (sl.kind === 'name') return '\uD83C\uDFA4 ' + sl.name + (sl.role ? ' \u00B7 ' + sl.role : '');
   if (sl.kind === 'count') return '\u23F1 Countdown on screen';
   if (sl.kind === 'give') return '\uD83D\uDCB0 Offering screen';
@@ -3087,6 +3112,7 @@ function initControl() {
     document.fonts.ready.then(() => paint(pv, st));
     if (chan) chan.postMessage({ type: 'state', st, v: BUILD });
     $('pos').textContent = S.slides.length ? `${S.idx + 1} / ${S.slides.length}` : '–';
+    wsUpdate();
     $('liveRef').textContent = st.slide ? slideLabel(st.slide) + (loop.on ? '  · announcements playing' : '') : (S.mode === 'logo' ? 'Logo screen' : 'No scripture yet');
     if (window.__remoteNow) window.__remoteNow((S.mode === 'black' ? '⬛ Black screen · ' : S.mode === 'logo' ? '⛪ Logo · ' : '') + $('liveRef').textContent);
     $('livePill').textContent = S.mode === 'black' ? 'BLACK' : S.mode === 'logo' ? 'LOGO' : st.slide ? 'ON SCREEN' : 'READY';
@@ -3115,6 +3141,77 @@ function initControl() {
       return p;
     } catch (e) { status(e.message, true); }
   }
+  /* ---------- Greek & Hebrew words (KJV with Strong's numbers) ---------- */
+  const WS = { book: {}, dict: {}, saved: null, key: '', cur: null };
+  async function wsBook(i) {
+    const n = i + 1; if (WS.book[n]) return WS.book[n];
+    let d = await idb.get('KJVS-' + n).catch(() => null);
+    if (!d) { const r = await fetch('strongs/kjv/' + n + '.json'); if (!r.ok) throw new Error('Could not load the Strong\u2019s Bible. Check the internet.'); d = await r.json(); idb.set('KJVS-' + n, d).catch(() => { }); }
+    return (WS.book[n] = d);
+  }
+  async function wsDict(lang) {
+    if (WS.dict[lang]) return WS.dict[lang];
+    let d = await idb.get('STRONGS-' + lang).catch(() => null);
+    if (!d) { const r = await fetch('strongs/' + lang + '.json'); if (!r.ok) throw new Error('Could not load the dictionary. Check the internet.'); d = await r.json(); idb.set('STRONGS-' + lang, d).catch(() => { }); }
+    return (WS.dict[lang] = d);
+  }
+  const wsLook = async num => { num = String(num).toUpperCase().replace(/\s/g, ''); const d = await wsDict(num[0] === 'H' ? 'hebrew' : 'greek'); return d[num] || d[num.replace(/^([GH])0+/, '$1')] || null; };
+  function wsSource() {
+    if (S.kind === 'verse' && S.passage && S.slides[S.idx]) return { p: S.passage, vs: S.slides[S.idx] };
+    if (S.kind === 'word' && WS.saved && WS.saved.passage) return { p: WS.saved.passage, vs: WS.saved.slides[WS.saved.idx] || [] };
+    return null;
+  }
+  async function wsUpdate() {
+    const src = wsSource(), box = $('wsVerse'); if (!box) return;
+    if (!src) { if (WS.key) { WS.key = ''; box.innerHTML = '<span class="hint">Show a scripture, then tap any underlined word to see the Greek or Hebrew word behind it.</span>'; } return; }
+    const r = src.p.ref, key = r.book.i + ':' + r.ch + ':' + src.vs.map(v => v.n).join(','); if (key === WS.key) return; WS.key = key;
+    box.innerHTML = '<span class="hint">Loading the Greek and Hebrew\u2026</span>';
+    try {
+      const chap = (await wsBook(r.book.i))[r.ch - 1] || []; if (WS.key !== key) return;
+      const nm = r.book.name === 'Psalms' ? 'Psalm' : r.book.name;
+      box.innerHTML = src.vs.map(v => {
+        const t = chap[v.n - 1] || ''; let h = '', last = 0; const re = /([^{]*)\{([^}]*)\}/g; let m;
+        while ((m = re.exec(t))) {
+          const lead = (m[1].match(/^[^A-Za-z]*/) || [''])[0], word = m[1].slice(lead.length), nums = m[2].split(',');
+          const main = nums.find(x => x !== 'H853') || nums[0];
+          h += esc(lead) + (word ? `<span class="w" data-n="${esc(main)}" data-all="${esc(nums.join(','))}" data-e="${esc(word)}" data-r="${esc(nm + ' ' + r.ch + ':' + v.n)}" title="${esc(nums.join(' '))}">${esc(word)}</span>` : '');
+          last = re.lastIndex;
+        }
+        return `<sup>${v.n}</sup>${h}${esc(t.slice(last))} `;
+      }).join('');
+    } catch (e) { box.innerHTML = `<span class="hint">${esc(e.message)}</span>`; }
+  }
+  async function wsShow(num, eng, ref, all) {
+    const ent = $('wsEnt'); ent.innerHTML = '<div class="wsent hint">Loading\u2026</div>';
+    try {
+      const d = await wsLook(num); if (!d) { ent.innerHTML = `<div class="wsent">No dictionary entry for ${esc(num)}.</div>`; return; }
+      num = String(num).toUpperCase();
+      WS.cur = { kind: 'word', num, w: d.w || '', x: d.x || '', p: d.p || '', m: d.m || d.k || '', eng: eng || (d.k || '').split(/[,;]/)[0], ref: ref || '' };
+      const link = t => esc(t).replace(/\b([GH]\d{1,4})\b/g, '<a data-n="$1">$1</a>');
+      const others = (all || []).filter(x => x !== num);
+      ent.innerHTML = `<div class="wsent">${eng ? `<div class="hint" style="margin:0">\u201c${esc(eng)}\u201d ${esc(ref || '')}</div>` : ''}<div class="o" dir="auto">${esc(d.w || '')}</div><div class="x">${esc(d.x || '')} <span class="pr">${d.p ? 'pronounced ' + esc(d.p) + ' \u00B7 ' : ''}${num} \u00B7 ${num[0] === 'H' ? 'Hebrew' : 'Greek'}</span></div>`
+        + (d.m ? `<p><b>Meaning:</b> ${link(d.m)}</p>` : '') + (d.k ? `<p><b>In the KJV:</b> ${link(d.k)}</p>` : '') + (d.d ? `<p><b>From:</b> ${link(d.d)}</p>` : '')
+        + (others.length ? `<p>Also here: ${others.map(o => `<a data-n="${o}">${o}</a>`).join(', ')}</p>` : '')
+        + `<div class="row" style="margin-top:6px"><button class="btn dark" id="wsProj">📺 Show on screen</button><button class="btn" id="wsBack" ${WS.saved ? '' : 'hidden'}>↩ Back to the verse</button></div></div>`;
+      $('wsProj').onclick = wsProject; $('wsBack').onclick = wsBackTo;
+    } catch (e) { ent.innerHTML = `<div class="wsent">${esc(e.message)}</div>`; }
+  }
+  function wsProject() {
+    if (!WS.cur) return; loop.stop();
+    if (S.kind !== 'word') WS.saved = { kind: S.kind, passage: S.passage, song: S.song, slides: S.slides, idx: S.idx };
+    S.kind = 'word'; S.song = null; S.slides = [WS.cur]; S.idx = 0; S.mode = 'text';
+    drawSlides(); broadcast(); const b = $('wsBack'); if (b) b.hidden = false;
+  }
+  function wsBackTo() {
+    const sv = WS.saved; if (!sv) return; WS.saved = null;
+    Object.assign(S, { kind: sv.kind, passage: sv.passage, song: sv.song, slides: sv.slides, idx: sv.idx, mode: 'text' });
+    drawSlides(); broadcast(); const b = $('wsBack'); if (b) b.hidden = true;
+  }
+  $('wsVerse').onclick = e => { const w = e.target.closest('.w'); if (!w) return; $('wsVerse').querySelectorAll('.w.on').forEach(x => x.classList.remove('on')); w.classList.add('on'); wsShow(w.dataset.n, w.dataset.e, w.dataset.r, w.dataset.all.split(',')); };
+  $('wsEnt').onclick = e => { const a = e.target.closest('a[data-n]'); if (a) wsShow(a.dataset.n); };
+  const wsQ = () => { const q = $('wsQ').value.trim().toUpperCase().replace(/\s/g, ''); if (/^[GH]\d{1,4}$/.test(q)) wsShow(q); else $('wsEnt').innerHTML = '<div class="wsent">Type G (Greek) or H (Hebrew) and the number, e.g. <b>G26</b> or <b>H430</b>.</div>'; };
+  $('wsGo').onclick = wsQ; $('wsQ').onkeydown = e => { if (e.key === 'Enter') wsQ(); };
+
   function drawSlides() {
     if (S.kind !== 'verse') {
       $('slides').innerHTML = S.slides.map((sl, i) => `<div class="s" data-i="${i}"><b>${i + 1}. ${esc(slideLabel(sl))}</b>${sl.kind === 'lyrics' ? esc(sl.lines.join(' / ').slice(0, 150)) : sl.kind === 'img' ? '🖼️ Flyer' : sl.kind === 'logo' ? '⛪' : esc((sl.text || '').slice(0, 120))}</div>`).join('');
