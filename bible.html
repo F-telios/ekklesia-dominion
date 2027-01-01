@@ -539,8 +539,8 @@ body.screen{background:#000;overflow:hidden;cursor:none}
         <label>Look <select id="theme"><option value="gold">Church gold</option><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Royal blue</option><option value="red">Deep red</option><option value="purple">Royal purple</option><option value="green">Forest green</option><option value="sunrise">Sunrise</option><option value="aurora">✨ Moving: northern lights</option><option value="stars">✨ Moving: starry night</option><option value="fire">✨ Moving: fire (Pentecost)</option><option value="royal">✨ Moving: royal purple &amp; gold</option><option value="bokeh">✨ Moving: soft lights</option><option value="dawn">✨ Moving: dawn sky</option><option value="ocean">✨ Moving: deep ocean</option><option value="auto">🔄 Change the look automatically</option><option value="rays">✨ Moving: light rays</option><option value="clouds">✨ Moving: clouds</option><option value="waves">✨ Moving: waves</option><option value="glory">✨ Moving: glory light</option><option value="lower">Live stream (green, bottom)</option></select></label>
         <label id="autoBox" hidden>Change <select id="autoEvery"><option value="slide">with every new slide</option><option value="30">every 30 seconds</option><option value="60">every minute</option><option value="180">every 3 minutes</option><option value="600">every 10 minutes</option></select></label>
         <label>Words per slide <input type="number" id="maxWords" min="8" max="120" value="50"></label>
-        <label>Bible <select id="ver"><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option></select></label>
-        <label>Also show <select id="ver2"><option value="">nothing</option><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option></select></label>
+        <label>Bible <select id="ver"><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option><option value="KJVS">KJV + Strong's numbers</option><option value="KJVW">KJV + Greek/Hebrew words</option></select></label>
+        <label>Also show <select id="ver2"><option value="">nothing</option><option value="KJV">KJV</option><option value="WEB">World English Bible</option><option value="ASV">ASV (1901)</option><option value="KJVS">KJV + Strong's numbers</option><option value="KJVW">KJV + Greek/Hebrew words</option></select></label>
         <label>MySword Bible <button type="button" class="btn" id="mysAdd" title="Load a Bible from a MySword .bbl.mybible file on this computer">➕ Add from MySword</button><input type="file" id="mysFile" accept=".mybible,.bbl" multiple hidden></label>
         <div id="mysList" class="myslist"></div>
         <label>Text size <select id="size"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option><option value="1.6">Huge</option><option value="1.9">Very huge</option><option value="2.3">Maximum</option><option value="2.8">Giant</option><option value="3.4">Super giant</option><option value="0.85">Small</option></select></label>
@@ -2632,7 +2632,28 @@ async function loadBook(b) {
 const OSIS = ['Gen','Exod','Lev','Num','Deut','Josh','Judg','Ruth','1Sam','2Sam','1Kgs','2Kgs','1Chr','2Chr','Ezra','Neh','Esth','Job','Ps','Prov','Eccl','Song','Isa','Jer','Lam','Ezek','Dan','Hos','Joel','Amos','Obad','Jonah','Mic','Nah','Hab','Zeph','Hag','Zech','Mal','Matt','Mark','Luke','John','Acts','Rom','1Cor','2Cor','Gal','Eph','Phil','Col','1Thess','2Thess','1Tim','2Tim','Titus','Phlm','Heb','Jas','1Pet','2Pet','1John','2John','3John','Jude','Rev'];
 const VSRC = 'https://cdn.jsdelivr.net/gh/midvash/bible-data@main/versions/en/';
 const memV = {};
+/* KJV with Strong's: 'KJVS' = numbers after the words, 'KJVW' = the Greek/Hebrew word after the words */
+const STR_SUP = { G: 'ᴳ', H: 'ᴴ' }, STR_DIG = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const strSup = n => STR_SUP[n[0]] + n.slice(1).replace(/\d/g, d => STR_DIG[d]);
+const strCache = {};
+async function strJson(path, key) {
+  if (strCache[key]) return strCache[key];
+  let d = null; try { d = await idb.get(key); } catch (e) { }
+  if (!d) { const r = await fetch(path); if (!r.ok) throw new Error('Could not load the KJV with Strong\u2019s. Check the internet.'); d = await r.json(); try { await idb.set(key, d); } catch (e) { } }
+  return (strCache[key] = d);
+}
+async function loadStrongs(b, mode) {
+  const raw = await strJson('strongs/kjv/' + (b.i + 1) + '.json', 'KJVS-' + (b.i + 1));
+  const dict = mode === 'KJVW' ? await strJson('strongs/' + (b.i >= 39 ? 'greek' : 'hebrew') + '.json', 'STRONGS-' + (b.i >= 39 ? 'greek' : 'hebrew')) : null;
+  return raw.map(c => c.map(t => String(t || '').replace(/\{([^}]*)\}/g, (m, g) => {
+    const ns = g.split(',').filter(x => x && x !== 'H853'); if (!ns.length) return '';
+    if (!dict) return ' ' + ns.map(strSup).join(' ');
+    const ws = ns.map(n => (dict[n] || {}).x).filter(Boolean); return ws.length ? ' (' + ws.join(', ') + ')' : '';
+  })));
+}
+const verLabel = v => v === 'KJVS' ? 'KJV + Strong\u2019s' : v === 'KJVW' ? 'KJV + Greek/Hebrew' : String(v || 'KJV').replace(/^MS:/, '');
 async function loadBookV(b, ver) {
+  if (ver === 'KJVS' || ver === 'KJVW') { const k = ver + ':' + b.i; return memV[k] || (memV[k] = await loadStrongs(b, ver)); }
   if (!ver || ver === 'KJV') return loadBook(b);
   const k = ver + ':' + b.i; if (memV[k]) return memV[k];
   if (String(ver).startsWith('MS:')) { const d = await idb.get(ver + '-' + b.file); if (!d) throw new Error(b.name + ' is not in this MySword Bible.'); return (memV[k] = d); }
@@ -2900,7 +2921,7 @@ function paint(el, st) {
   if (kind === 'lyrics') { ref.innerHTML = esc(sl.title) + (sl.part ? `<small>${esc(sl.part)}</small>` : ''); txt.innerHTML = sl.lines.map(esc).join('<br>'); }
   else if (kind === 'ann') { ref.innerHTML = esc(sl.title); txt.textContent = sl.text || ''; }
   else if (kind === 'points') { ref.innerHTML = esc(sl.title) + (sl.part ? `<small>${esc(sl.part)}</small>` : ''); txt.innerHTML = sl.lines.map(l => `<div class="pt">${esc(l)}</div>`).join(''); }
-  else { if (!sl.verses) { el.classList.add('mode-logo'); return; } const par = sl.verses.some(v => v.t2); ref.innerHTML = esc(sl.ref || '') + '<small>' + esc(sl.ver || 'KJV') + (par ? ' · ' + esc(sl.ver2 || '') : '') + '</small>'; txt.innerHTML = sl.verses.map(v => `<sup>${v.n}</sup>${esc(v.t)}${v.t2 ? `<span class="par">${esc(v.t2)}</span>` : ''}`).join(par ? '' : ' '); }
+  else { if (!sl.verses) { el.classList.add('mode-logo'); return; } const par = sl.verses.some(v => v.t2); ref.innerHTML = esc(sl.ref || '') + '<small>' + esc(verLabel(sl.ver)) + (par ? ' · ' + esc(verLabel(sl.ver2)) : '') + '</small>'; txt.innerHTML = sl.verses.map(v => `<sup>${v.n}</sup>${esc(v.t)}${v.t2 ? `<span class="par">${esc(v.t2)}</span>` : ''}`).join(par ? '' : ' '); }
   // fit text: largest size that fits
   const lower = st.theme === 'lower';
   const W0 = el.offsetWidth || 1920, big = st.size >= 1.6, giant = st.size >= 2.8, maxH = lower ? 330 : 1080 - (giant ? 50 : big ? 90 : 160) - ref.offsetHeight - (giant ? 16 : 34) - (big ? 60 : 60), maxW = (lower ? 1640 : giant ? 1860 : big ? 1800 : 1660) - (1920 - W0);
@@ -2941,7 +2962,7 @@ function state() {
 }
 
 /* ================= PROJECTOR MODE ================= */
-const BUILD = '2027.01.01-strongs1';
+const BUILD = '2027.01.01-strongs2';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ekd-scripture') : null;
 const RQ = new URLSearchParams(location.search).get('remote'), QQ = new URLSearchParams(location.search).get('quiz');
 if (location.hash === '#stage') initStage();

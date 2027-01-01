@@ -494,7 +494,7 @@ kbd{background:#f2ece0;border:1px solid var(--line);border-bottom-width:2px;bord
         <label class="opt"><input type="checkbox" id="follow"> Follow Scripture Live automatically (whatever is projected there appears here)</label>
         <div class="row" style="margin-top:10px">
           <input id="refIn" placeholder="Type a scripture, e.g. John 3:16-18" style="flex:1" autocomplete="off">
-          <select id="refVer" title="Bible version" style="max-width:190px"><option value="KJV">KJV</option><option value="WEB">WEB</option><option value="ASV">ASV</option></select>
+          <select id="refVer" title="Bible version" style="max-width:190px"><option value="KJV">KJV</option><option value="WEB">WEB</option><option value="ASV">ASV</option><option value="KJVS">KJV + Strong's numbers</option><option value="KJVW">KJV + Greek/Hebrew words</option></select>
           <button class="btn dark" id="refGo">Show</button>
           <button class="btn" id="refHide">Hide</button>
         </div>
@@ -1870,15 +1870,40 @@ function idbSet(key, val) { try { const r = indexedDB.open(P + '-bible', 1); r.o
 const VSRC = 'https://cdn.jsdelivr.net/gh/midvash/bible-data@main/versions/en/';
 const OSIS = ['Gen','Exod','Lev','Num','Deut','Josh','Judg','Ruth','1Sam','2Sam','1Kgs','2Kgs','1Chr','2Chr','Ezra','Neh','Esth','Job','Ps','Prov','Eccl','Song','Isa','Jer','Lam','Ezek','Dan','Hos','Joel','Amos','Obad','Jonah','Mic','Nah','Hab','Zeph','Hag','Zech','Mal','Matt','Mark','Luke','John','Acts','Rom','1Cor','2Cor','Gal','Eph','Phil','Col','1Thess','2Thess','1Tim','2Tim','Titus','Phlm','Heb','Jas','1Pet','2Pet','1John','2John','3John','Jude','Rev'];
 const mysVers = () => { try { return JSON.parse(localStorage.getItem(P + '-mysword') || '[]'); } catch (e) { return []; } };
-const verName = v => v.startsWith('MS:') ? ((mysVers().find(x => x.id === v) || {}).abbr || v.slice(3)) : v;
+const verName = v => v === 'KJVS' ? 'KJV + Strong\u2019s' : v === 'KJVW' ? 'KJV + Greek/Hebrew' : v.startsWith('MS:') ? ((mysVers().find(x => x.id === v) || {}).abbr || v.slice(3)) : v;
 function refVersions() {
   const s = $('refVer'); if (!s) return; const cur = s.value;
   [...s.querySelectorAll('option[data-mys]')].forEach(o => o.remove());
   mysVers().forEach(v => { const o = document.createElement('option'); o.value = v.id; o.textContent = v.abbr; o.title = v.title; o.dataset.mys = '1'; s.appendChild(o); });
   if ([...s.options].some(o => o.value === cur)) s.value = cur;
 }
+const STR_SUP = { G: 'ᴳ', H: 'ᴴ' }, STR_DIG = '⁰¹²³⁴⁵⁶⁷⁸⁹', strMem = {};
+const strSup = n => STR_SUP[n[0]] + n.slice(1).replace(/\d/g, d => STR_DIG[d]);
+async function strJson(path, key) {
+  if (strMem[key]) return strMem[key];
+  let d = await idbGet(key);
+  if (!d) { const res = await fetch(path); if (!res.ok) throw new Error('Could not load the KJV with Strong\u2019s. Check the internet.'); d = await res.json(); idbSet(key, d); }
+  return (strMem[key] = d);
+}
+async function strongsBook(b, mode) {
+  const raw = await strJson('strongs/kjv/' + (b.i + 1) + '.json', 'KJVS-' + (b.i + 1)), lang = b.i >= 39 ? 'greek' : 'hebrew';
+  const dict = mode === 'KJVW' ? await strJson('strongs/' + lang + '.json', 'STRONGS-' + lang) : null;
+  return raw.map(c => c.map(t => String(t || '').replace(/\{([^}]*)\}/g, (m, g) => {
+    const ns = g.split(',').filter(x => x && x !== 'H853'); if (!ns.length) return '';
+    if (!dict) return ' ' + ns.map(strSup).join(' ');
+    const ws = ns.map(n => (dict[n] || {}).x).filter(Boolean); return ws.length ? ' (' + ws.join(', ') + ')' : '';
+  })));
+}
 async function passage(r, ver) {
   ver = ver || 'KJV';
+  if (ver === 'KJVS' || ver === 'KJVW') {
+    const chap = (await strongsBook(r.book, ver))[r.ch - 1]; if (!chap) throw new Error(r.book.name + ' has no chapter ' + r.ch + '.');
+    const a = r.v1 || 1; let z = r.v2 || (r.v1 ? r.v1 : Math.min(chap.length, a + 5));
+    if (a > chap.length) throw new Error(`${r.book.name} ${r.ch} has only ${chap.length} verses.`);
+    z = Math.min(z, chap.length, a + 15); const verses = []; for (let v = a; v <= z; v++) verses.push({ n: v, t: chap[v - 1] });
+    const nm = r.book.name === 'Psalms' ? 'Psalm' : r.book.name;
+    return { label: `${nm} ${r.ch}:${a}${z > a ? '–' + z : ''}`, verses };
+  }
   let data = ver === 'KJV' ? await idbGet(r.book.file) : await idbGet(ver + '-' + r.book.file);
   if (!data && ver.startsWith('MS:')) throw new Error(r.book.name + ' is not in the ' + verName(ver) + ' Bible on this computer. Add it in Scripture Live first.');
   if (!data && ver !== 'KJV') {
